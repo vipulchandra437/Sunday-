@@ -1,0 +1,67 @@
+# --- Secrets and environment files -----------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# --- Virtual environments and Python build artefacts ------------------------
+.venv/
+venv/
+env/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec
+
+# --- SUNDAY private runtime data --------------------------------------------
+logs/
+*.log
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+
+# --- AI model files and caches ----------------------------------------------
+models/
+*.gguf
+*.safetensors
+*.onnx
+*.tflite
+.cache/
+huggingface/
+
+# --- Browser automation profiles --------------------------------------------
+browser_profiles/
+brave_profile/
+brave-profile/
+
+# --- Audio recordings and transcripts ---------------------------------------
+recordings/
+audio/
+transcripts/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.pcm
+
+# --- OS / editor noise -------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/

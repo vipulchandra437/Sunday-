@@ -1,0 +1,121 @@
+{
+  "timestamp_utc": "2026-12-20T17:08:37.750156+00:00",
+  "base_url": "http://127.0.0.1:1234/v1",
+  "tests": {
+    "connectivity": {
+      "status": "PASS",
+      "http_status": 200,
+      "models": [
+        "huihui-qwen3-4b-instruct-2507-abliterated",
+        "text-embedding-nomic-embed-text-v1.5"
+      ]
+    },
+    "english": {
+      "status": "PASS",
+      "latency_s": 3.66,
+      "content": "The capital of India is New Delhi.",
+      "usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 9,
+        "total_tokens": 49,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "hindi": {
+      "status": "PASS",
+      "latency_s": 6.87,
+      "devanagari_chars": 24,
+      "content": "भारत की राजधानी नई दिल्ली है।",
+      "usage": {
+        "prompt_tokens": 95,
+        "completion_tokens": 29,
+        "total_tokens": 124,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "hinglish": {
+      "status": "PASS",
+      "latency_s": 6.15,
+      "content": "Python ek high-level, easy-to-learn programming language hai jo speed, simplicity aur readability ke liye famous hai. 😊",
+      "usage": {
+        "prompt_tokens": 51,
+        "completion_tokens": 27,
+        "total_tokens": 78,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "json_schema": {
+      "status": "PASS",
+      "latency_s": 20.85,
+      "raw_content": "{\n  \"action\": \"clarify\",\n  \"arguments\": {\n    \"request\": \"Mera system kitna RAM use kar raha hai?\",\n    \"context\": \"User wants to know the current RAM usage of their system, but no specific device or operating system has been mentioned.\",\n    \"next_steps\": \"Ask for clarification on whether they are referring to a laptop, desktop, mobile phone, or tablet. Also, inquire if they want a real-time chec",
+      "parsed": {
+        "action": "clarify",
+        "arguments": {
+          "request": "Mera system kitna RAM use kar raha hai?",
+          "context": "User wants to know the current RAM usage of their system, but no specific device or operating system has been mentioned.",
+          "next_steps": "Ask for clarification on whether they are referring to a laptop, desktop, mobile phone, or tablet. Also, inquire if they want a real-time check or a historical view of RAM usage."
+        },
+        "risk": "low"
+      },
+      "http_status": 200,
+      "error": null
+    },
+    "json_object_mode": {
+      "status": "FAIL",
+      "latency_s": 0.01,
+      "raw_content": "",
+      "http_status": 400
+    },
+    "tool_call_native": {
+      "status": "PASS",
+      "latency_s": 7.99,
+      "tool_calls": [
+        {
+          "name": "get_system_info",
+          "arguments": "{\"metric\":\"ram\"}"
+        }
+      ],
+      "content": "",
+      "finish_reason": "tool_calls",
+      "http_status": 200,
+      "error": null
+    },
+    "tool_result_roundtrip": {
+      "status": "PASS",
+      "latency_s": 35.24,
+      "content": "Mera RAM usage check kiya gaya hai:\n\n- **Total RAM**: 15.34 GB  \n- **Current Usage**: 89% (out of total)\n\nRAM बहुत उपयोगी है, लेकिन अब थोड़ा भारी है। यदि कोई और ऐप चलने लगे तो इसके बाद फ्री मेमोरी कम हो सकती है। आवश्यकता हो तो आप अपने ऐ"
+    },
+    "tool_call_no_false_trigger": {
+      "status": "PASS",
+      "latency_s": 10.1,
+      "content": "Thank you for asking! I'm doing great, thanks to the energy of every interaction like yours. How can I assist you today? 😊"
+    },
+    "latency_stream": {
+      "status": "PASS",
+      "ttft_s": 1.67,
+      "total_s": 8.231,
+      "completion_tokens": 39,
+      "tokens_per_s": 4.74,
+      "content_chunks": 38
+    }
+  },
+  "model": "huihui-qwen3-4b-instruct-2507-abliterated",
+  "summary": {
+    "connectivity": "PASS",
+    "english": "PASS",
+    "hindi": "PASS",
+    "hinglish": "PASS",
+    "json_schema": "PASS",
+    "json_object_mode": "FAIL",
+    "tool_call_native": "PASS",
+    "tool_result_roundtrip": "PASS",
+    "tool_call_no_false_trigger": "PASS",
+    "latency_stream": "PASS"
+  }
+}
