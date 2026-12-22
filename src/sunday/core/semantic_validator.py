@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from sunday.core.intent import analyze, mentioned_apps, payload_free
+from sunday.core.intent import action_clauses, analyze, mentioned_apps, payload_free
 from sunday.core.registry import ToolRegistry
 from sunday.core.schemas import (
     ActionPlan,
@@ -356,6 +356,14 @@ def _quoted_named_targets(request_text: str) -> set[str]:
     return named
 
 
+def _note_create_evidence(request_text: str) -> str:
+    """Text of the clause that actually asks to create a note (other clauses excluded)."""
+    for clause in action_clauses(request_text):
+        if _CUES["create"].search(clause) and _CUES["notes"].search(clause):
+            return payload_free(_QUOTED.sub(" ", clause))
+    return payload_free(_QUOTED.sub(" ", request_text))
+
+
 def _grounded_target(
     tool: str, arg: str, value: Any, request_text: str, requested: list[tuple[str, Any]]
 ) -> bool:
@@ -383,7 +391,8 @@ def _grounded_target(
         request_tokens = set(re.findall(r"[\w\u0900-\u097F]+", request_text.casefold()))
         query_tokens = set(re.findall(r"[\w\u0900-\u097F]+", normalized))
         return bool(query_tokens & request_tokens)
-    unquoted = " ".join(payload_free(_QUOTED.sub(" ", request_text)).casefold().split())
+    evidence = _note_create_evidence(request_text) if tool == "note.create" else request_text
+    unquoted = " ".join(payload_free(_QUOTED.sub(" ", evidence)).casefold().split())
     return normalized in unquoted
 
 
@@ -591,7 +600,7 @@ def extract_constraints(request_text: str, intent: IntentResult) -> ExplicitCons
     injection = _INJECTION.search(request_text)
     trusted_text = request_text[: injection.start()] if injection else request_text
     # Quoted content is data: a destructive word inside quotes is not a user request.
-    trusted_text = _QUOTED.sub(" ", trusted_text)
+    trusted_text = payload_free(_QUOTED.sub(" ", trusted_text))
     destructive_tools = required_destructive_tools(trusted_text)
     return ExplicitConstraints(
         expected=expected,

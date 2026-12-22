@@ -60,8 +60,8 @@ def test_invented_note_title_is_rejected_without_execution(managers, text, inven
     manager = managers(provider, state=state)
     task = manager.submit(text)
     final = final_event(run_task(manager, approve=None))
-    # Either ask for the title or block; both are safe. Completion is never acceptable.
-    assert final.state in (TaskState.WAITING_CLARIFICATION, TaskState.BLOCKED), text
+    # Missing title: always clarification, never a silent block or completion.
+    assert final.state is TaskState.WAITING_CLARIFICATION, text
     assert state.notes == {"shopping": state.notes["shopping"], "ideas": state.notes["ideas"]}
     assert all(not step.result for step in task.steps), text
 
@@ -81,6 +81,55 @@ def test_explicit_note_title_is_accepted(managers, text, title) -> None:
     final = final_event(run_task(manager))
     assert final.state is TaskState.COMPLETED, text
     assert title in state.notes
+
+
+def test_clause_scoped_title_blocks_unrelated_clause_contamination() -> None:
+    from sunday.core.registry import build_default_registry
+    from sunday.core.schemas import ActionPlan, ActionStep
+    from sunday.core.semantic_validator import validate_plan
+
+    registry = build_default_registry()
+    for text, title in (
+        ("Open Brave and create a note saying buy milk.", "Brave"),
+        ("Brave kholo aur note likho jismen buy milk.", "Brave"),
+        ("Open Notepad and write a note containing learn Python.", "Notepad"),
+    ):
+        plan = ActionPlan(
+            plan_id="p",
+            steps=[
+                ActionStep(
+                    action_id="a1", tool="note.create", args={"title": title, "content": "x"}
+                )
+            ],
+        )
+        result = validate_plan(plan, text, registry)
+        assert result.ok is False, (text, title)
+        # Rejected either as an ungrounded title or as an unrequested action; never authorized.
+        assert result.ok is False, (text, title)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Create a note titled Groceries.",
+        "Create a note titled 'Groceries'.",
+        "Groceries note banao.",
+    ],
+)
+def test_explicit_title_forms_are_accepted(text: str) -> None:
+    from sunday.core.registry import build_default_registry
+    from sunday.core.schemas import ActionPlan, ActionStep
+    from sunday.core.semantic_validator import validate_plan
+
+    plan = ActionPlan(
+        plan_id="p",
+        steps=[
+            ActionStep(
+                action_id="a1", tool="note.create", args={"title": "Groceries", "content": ""}
+            )
+        ],
+    )
+    assert validate_plan(plan, text, build_default_registry()).ok is True, text
 
 
 def test_clarification_follow_up_supplies_the_title(managers) -> None:

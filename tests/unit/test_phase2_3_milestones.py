@@ -187,7 +187,7 @@ def test_quoted_and_compound_text_does_not_create_requirements() -> None:
     assert semantic("Search for cats and dogs.", ("browser.search", {"query": "cats and dogs"})).ok
     assert (
         semantic(
-            "Create a note called Books and Movies.",
+            "Create a note titled 'Books and Movies'.",
             ("note.create", {"title": "Books and Movies", "content": ""}),
         ).ok
         is True

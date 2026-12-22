@@ -142,6 +142,11 @@ _FILE_READ_FINAL = re.compile(
 )
 
 
+def action_clauses(text: str) -> list[str]:
+    """Public wrapper over the clause splitter (quotes protected)."""
+    return _split_clauses(text)
+
+
 def payload_free(text: str) -> str:
     """Text up to an explicit note payload boundary; the rest is note content."""
     payload = _NOTE_PAYLOAD.search(text) or _NOTE_PAYLOAD_2.search(text)
