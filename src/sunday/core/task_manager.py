@@ -324,12 +324,16 @@ class AgentTaskManager:
 
     def _run_task(self, task: TaskRecord, history: list[ChatMessage]) -> None:
         self._deadline_expired.clear()
-        timer = threading.Timer(max(0.0, task.deadline_at - self._clock()), self._on_deadline)
+        timer = threading.Timer(
+            max(0.0, task.deadline_at - self._clock()), self._on_deadline, args=(task,)
+        )
         timer.daemon = True
         timer.start()
         try:
             self._pipeline(task, history)
         except ProviderCancelled:
+            if task.state in TERMINAL_STATES:
+                return  # already expired by the deadline
             if self._deadline_expired.is_set():
                 self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
             else:
@@ -344,13 +348,21 @@ class AgentTaskManager:
             timer.cancel()
             self._approvals.invalidate_task(task.task_id)
 
-    def _on_deadline(self) -> None:
-        """Ask the provider to stop at the deadline; never start anything else."""
-        self._deadline_expired.set()
+    def _on_deadline(self, task: TaskRecord) -> None:
+        """Expire the visible task at the deadline, then ask the provider to stop.
+
+        Worker ownership is retained until the provider actually returns; this only
+        publishes the truthful terminal state and signals cancellation.
+        """
         with self._lock:
             token = self._cancel_token
+            active = self._active
+        if active is not task:
+            return  # a stale timer from an older task
+        self._deadline_expired.set()
         if token is not None:
             token.cancel()
+        self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
 
     # ------------------------------------------------------------------ pipeline
     def _pipeline(self, task: TaskRecord, history: list[ChatMessage]) -> None:
@@ -392,6 +404,8 @@ class AgentTaskManager:
                 history=tuple(history),
                 cancel=self._cancel_token,
             )
+            if task.state in TERMINAL_STATES:
+                return  # expired while planning; a late reply cannot revive it
             if self._cancel.is_set():
                 return self._finish(task, TaskState.CANCELLED, "Cancelled while planning.")
             if self._clock() >= task.deadline_at:
