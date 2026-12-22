@@ -343,6 +343,76 @@ _GENERIC_TARGETS = frozenset(
         "ek file",
     }
 )
+# Every token of a title must not be generic/filler: "mera koi note" is not a target.
+_GENERIC_TOKENS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "my",
+        "me",
+        "one",
+        "any",
+        "some",
+        "this",
+        "that",
+        "these",
+        "those",
+        "note",
+        "notes",
+        "file",
+        "files",
+        "document",
+        "documents",
+        "folder",
+        "folders",
+        "app",
+        "apps",
+        "application",
+        "applications",
+        "personal",
+        "koi",
+        "ek",
+        "mera",
+        "meri",
+        "mere",
+        "sa",
+        "si",
+        "se",
+        "wala",
+        "wali",
+        "ko",
+        "ka",
+        "ki",
+        "ke",
+        "hai",
+        "hain",
+        "please",
+        "zara",
+        "\u0928\u094b\u091f",
+        "\u092b\u093c\u093e\u0907\u0932",
+        "\u092b\u093e\u0907\u0932",
+        "\u092e\u0947\u0930\u093e",
+        "\u092e\u0947\u0930\u0940",
+        "\u0915\u094b\u0908",
+        "\u090f\u0915",
+        "\u0915\u093f\u0938\u0940",
+        "\u0915\u094b",
+        "\u0915\u093e",
+        "\u0915\u0940",
+        "\u0926\u0938\u094d\u0924\u093e\u0935\u0947\u091c\u093c",
+        "\u0939\u0948",
+    }
+)
+
+
+def _is_generic_title(value: str) -> bool:
+    if value in _GENERIC_TARGETS:
+        return True
+    tokens = set(re.findall(r"[\w\u0900-\u097F]+", value.casefold()))
+    return bool(tokens) and tokens <= _GENERIC_TOKENS
+
+
 _NAMING = re.compile(r"(?:titled|named|called|title)\s*[\"']?$", re.I)
 
 
@@ -374,7 +444,7 @@ def _grounded_target(
     normalized = " ".join(value.casefold().split())
     if normalized in _quoted_named_targets(request_text):
         return True  # explicitly named, e.g. the note titled 'note'
-    if arg != "query" and normalized in _GENERIC_TARGETS:
+    if arg != "query" and _is_generic_title(normalized):
         # Free-text search terms are grounded by token overlap below, not by this set.
         return False
     # A trusted deterministic extraction (including a clarification follow-up) is evidence.
