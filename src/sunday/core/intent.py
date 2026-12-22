@@ -102,6 +102,30 @@ _URL_OPEN = re.compile(
     re.I,
 )
 _VERB = r"(?:read|open|padho|पढ़ो|खोलो|खोल)"
+_NAMING_LEAD = re.compile(
+    r"^(?:titled|named|called|with\s+the\s+title|title|naam\s+ka|naam\s+ki|\u0928\u093e\u092e\s+\u0915\u093e|"
+    r"\u0928\u093e\u092e\s+\u0915\u0940)(?:\s+|$)",
+    re.I,
+)
+_NAMING_TRAIL = re.compile(
+    r"\s+(?:naam\s+ka|naam\s+ki|\u0928\u093e\u092e\s+\u0915\u093e|\u0928\u093e\u092e\s+\u0915\u0940)$",
+    re.I,
+)
+
+
+def _clean_title(raw: str) -> str:
+    """Remove naming syntax only; a quoted title is kept verbatim."""
+    value = (raw or "").strip()
+    quoted = _QUOTES.fullmatch(value)
+    if quoted:
+        return quoted.group(0)[1:-1].strip()
+    value = _NAMING_TRAIL.sub("", _NAMING_LEAD.sub("", value)).strip()
+    quoted = _QUOTES.fullmatch(value)
+    if quoted:
+        return quoted.group(0)[1:-1].strip()
+    return value.rstrip(".,;!?\u0964").strip()
+
+
 _TITLE = r"[A-Za-z0-9._\u0900-\u097F-]+(?:\s+[A-Za-z0-9._\u0900-\u097F-]+)*?"
 _FILLER = re.compile(r"\s+(?:please|zara|ज़रा|pls)\s*$", re.I)
 _NOTE_READ = re.compile(
@@ -483,6 +507,8 @@ def _negated(clause: str, match_start: int) -> bool:
 def _command(
     tool: str, args: dict[str, object], source: str, problem: str | None = None
 ) -> DetectedCommand:
+    if tool == "note.read" and isinstance(args.get("title"), str):
+        args = {**args, "title": _clean_title(str(args["title"]))}
     return DetectedCommand(tool=tool, args=args, source_text=source[:200], problem=problem)
 
 
@@ -522,7 +548,7 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
             or note_match.group("title3")
             or "",
         )
-        title = title.strip().rstrip(".,;!?।")
+        title = _clean_title(title)
         if title.lower() in ("a", "an", "the"):
             title = ""
         if title:
