@@ -735,6 +735,15 @@ class AgentTaskManager:
             if title is not None:
                 return resolved("note.read", {"title": title})
             return None
+        if re.search(r"note|नोट", lower) and re.search(
+            r"write|create|likho|likha|banao|बनाओ", lower
+        ):
+            # A title supplied by the user completes the pending note creation; the
+            # content is preserved from the original request.
+            from sunday.core.intent import payload_free
+
+            content = pending.original_text[len(payload_free(pending.original_text)) :].strip()
+            return resolved("note.create", {"title": answer, "content": content[:500]})
         if re.search(r"file|फ़ाइल|फाइल", lower) and re.search(
             r"read|open|padho|पढ़ो|kholo|khol|खोलो|खोल", lower
         ):

@@ -294,6 +294,7 @@ _TARGET_ARGS: dict[str, tuple[str, ...]] = {
     "app.close": ("app_id",),
     "app.focus": ("app_id",),
     "note.read": ("title",),
+    "note.create": ("title",),
     "file.read": ("path",),
     "file.trash": ("path",),
     "file.rename": ("path", "new_name"),
@@ -382,7 +383,7 @@ def _grounded_target(
         request_tokens = set(re.findall(r"[\w\u0900-\u097F]+", request_text.casefold()))
         query_tokens = set(re.findall(r"[\w\u0900-\u097F]+", normalized))
         return bool(query_tokens & request_tokens)
-    unquoted = " ".join(_QUOTED.sub(" ", request_text).casefold().split())
+    unquoted = " ".join(payload_free(_QUOTED.sub(" ", request_text)).casefold().split())
     return normalized in unquoted
 
 
