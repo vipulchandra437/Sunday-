@@ -59,6 +59,7 @@ from sunday.services.audit import ActivityLog, redact_arguments
 from sunday.tools.base import Note, SimulationState
 
 MAX_PENDING_TASKS = 2
+TIMEOUT_MESSAGE = "This request took too long and was stopped. Nothing was executed."
 TASK_DEADLINE_SECONDS = 120.0
 CLARIFICATION_TTL_SECONDS = 120.0
 EVENT_QUEUE_MAXSIZE = 1024
@@ -212,6 +213,7 @@ class AgentTaskManager:
         self._cancel = threading.Event()
         self._cancel_token = CancelToken()
         self._pending_clarification: _PendingClarification | None = None
+        self._deadline_expired = threading.Event()
         self.events: queue.Queue[AgentEvent] = queue.Queue(maxsize=EVENT_QUEUE_MAXSIZE)
 
     # ------------------------------------------------------------------ public
@@ -321,16 +323,34 @@ class AgentTaskManager:
                     self._active = None
 
     def _run_task(self, task: TaskRecord, history: list[ChatMessage]) -> None:
+        self._deadline_expired.clear()
+        timer = threading.Timer(max(0.0, task.deadline_at - self._clock()), self._on_deadline)
+        timer.daemon = True
+        timer.start()
         try:
             self._pipeline(task, history)
         except ProviderCancelled:
-            self._finish(task, TaskState.CANCELLED, "Cancelled. No further simulated actions ran.")
+            if self._deadline_expired.is_set():
+                self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
+            else:
+                self._finish(
+                    task, TaskState.CANCELLED, "Cancelled. No further simulated actions ran."
+                )
         except SundayError as exc:
             self._finish(task, TaskState.FAILED, f"The task failed: {exc}", error=str(exc)[:1000])
         except Exception:  # noqa: BLE001 - the worker must never die silently
             self._finish(task, TaskState.FAILED, "Unexpected agent error.", error="unexpected")
         finally:
+            timer.cancel()
             self._approvals.invalidate_task(task.task_id)
+
+    def _on_deadline(self) -> None:
+        """Ask the provider to stop at the deadline; never start anything else."""
+        self._deadline_expired.set()
+        with self._lock:
+            token = self._cancel_token
+        if token is not None:
+            token.cancel()
 
     # ------------------------------------------------------------------ pipeline
     def _pipeline(self, task: TaskRecord, history: list[ChatMessage]) -> None:
@@ -378,7 +398,7 @@ class AgentTaskManager:
                 return self._finish(
                     task,
                     TaskState.EXPIRED,
-                    "This request took too long and was stopped. Nothing was executed.",
+                    TIMEOUT_MESSAGE,
                 )
             if outcome.kind == PlanKind.CHAT:
                 if intent.category in (IntentCategory.ACTION, IntentCategory.MULTI_ACTION):

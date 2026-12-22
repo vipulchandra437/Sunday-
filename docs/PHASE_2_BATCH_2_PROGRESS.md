@@ -34,3 +34,10 @@ Finish the missing-title clarification, run the full suite, update this file.
 - src/sunday/core/task_manager.py; new tests/security/test_batch2_completion_claims.py (9 tests).
 - Full suite: 758 passed, 0 failed.
 
+
+## LIFE-001 (2026-12-22)
+
+- PASS offline: task manager records a terminal EXPIRED state when the planning deadline has passed; the evaluator persists timed_out and cancels the task; the lifecycle tests synchronize on cancellation.
+- Full suite: 760 passed, 0 failed; pip and ruff clean.
+- Remaining limitation: a provider that ignores cancellation still holds its worker until its HTTP timeout (no overlapping inference is started).
+
