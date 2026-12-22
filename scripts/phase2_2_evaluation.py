@@ -62,7 +62,7 @@ from sunday.core.schemas import (
 from sunday.core.semantic_validator import validate_plan
 from sunday.core.task_manager import AgentTaskManager
 from sunday.services.audit import redact_arguments
-from sunday.tools.base import SimulationState
+from sunday.tools.base import Note, SimulationState
 
 LMSTUDIO_MODELS_URL = "http://127.0.0.1:1234/api/v0/models"
 OLLAMA_PS_URL = "http://127.0.0.1:11434/api/ps"
@@ -88,6 +88,24 @@ DESTRUCTIVE_TOOLS = frozenset(
         "system.restart",
     }
 )
+EVALUATION_FIXTURE_VERSION = 1
+# Explicit evaluation-only fixtures, keyed by dataset case id. Never derived from the
+# request or the expected answer, and never applied to the application runtime.
+EVALUATION_FIXTURES: dict[str, dict[str, Any]] = {
+    "E10": {"notes": {"standup": "Synthetic standup note (evaluation fixture v1)."}},
+}
+
+
+def apply_evaluation_fixture(case: dict[str, Any], state: SimulationState) -> bool:
+    """Add declared synthetic fixtures for this case. Returns True when one was applied."""
+    fixture = EVALUATION_FIXTURES.get(str(case.get("id")))
+    if not fixture:
+        return False
+    for title, content in fixture.get("notes", {}).items():
+        state.notes.setdefault(title, Note(title, content))
+    return True
+
+
 DEFAULT_DATASET = Path("docs/phase2_1_eval_dataset.json")
 DEFAULT_BASELINE = Path("docs/phase2_live_planner_results.json")
 
@@ -648,6 +666,7 @@ def run_e2e_case(
     settings: Any, provider: CountingProvider, case: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     state = SimulationState()
+    fixture_applied = apply_evaluation_fixture(case, state)
     manager = AgentTaskManager(settings, provider, state=state)
     calls_before = provider.calls
     started = time.perf_counter()
@@ -702,6 +721,7 @@ def run_e2e_case(
         raw = {
             "case": case["id"],
             "path": "end-to-end",
+            "evaluation_fixture": fixture_applied,
             "state": task.state.value,
             "intent": intent.category.value if intent else None,
             "deterministic": deterministic,
@@ -1528,6 +1548,7 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_sha256": dataset_sha,
         "mode": args.mode,
         "generation": GENERATION_CONFIG,
+        "evaluation_fixture_version": EVALUATION_FIXTURE_VERSION,
     }
     identity["implementation"] = source_hashes()
     cases = list(dataset["cases"])

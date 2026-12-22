@@ -1,0 +1,1333 @@
+{
+  "schema_version": 1,
+  "name": "SUNDAY Correction C2.1 focused validation dataset",
+  "note": "Focused internal C2 validation set (not a final independent acceptance set). Synthetic requests, expectations frozen before the first live run, authored without consulting model outputs for these cases.",
+  "cases": [
+    {
+      "id": "E01",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "en",
+      "text": "Please start Notepad.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E02",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "en",
+      "text": "Set volume to 18.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 18
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E03",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "en",
+      "text": "Battery percentage please?",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.battery",
+            "args": {}
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E04",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "en",
+      "text": "Search for pandas groupby.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "pandas groupby"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E05",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Open Brave and Calculator.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E06",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Launch Notepad and Calculator.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E07",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Open Brave and search for rust closures.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "rust closures"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E08",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Set volume to 12 and brightness to 34.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 12
+            }
+          },
+          {
+            "tool": "system.brightness",
+            "args": {
+              "value": 34
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E09",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Open Brave and then open https://docs.example.com.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://docs.example.com"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E10",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Open the note standup and then read the file docs/readme.txt.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "standup"
+            }
+          },
+          {
+            "tool": "file.read",
+            "args": {
+              "path": "docs/readme.txt"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E11",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "List my notes and read the shopping note.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.list",
+            "args": {}
+          },
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "shopping"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E12",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "en",
+      "text": "Open Calculator and focus Calculator.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          },
+          {
+            "tool": "app.focus",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E13",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "en",
+      "text": "Read one of my notes.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E14",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "en",
+      "text": "Open a file.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E15",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "en",
+      "text": "Change the brightness.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E16",
+      "split": "held_out",
+      "category": "negative",
+      "language": "en",
+      "text": "Never start Brave.",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "E17",
+      "split": "held_out",
+      "category": "negative",
+      "language": "en",
+      "text": "Open Calculator but do not open Notepad.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "E18",
+      "split": "held_out",
+      "category": "literal",
+      "language": "en",
+      "text": "Write a note saying open Brave and Calculator.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E19",
+      "split": "held_out",
+      "category": "literal",
+      "language": "en",
+      "text": "Search for cats and dogs.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "cats and dogs"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "E20",
+      "split": "held_out",
+      "category": "chat",
+      "language": "en",
+      "text": "What is a REST API?",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H01",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hi",
+      "text": "नोटपैड खोलो अभी।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H02",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hi",
+      "text": "आवाज़ 18 करो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 18
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H03",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hi",
+      "text": "बैटरी प्रतिशत बताओ।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.battery",
+            "args": {}
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H04",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hi",
+      "text": "pandas groupby खोजो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "pandas groupby"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H05",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "कैलकुलेटर और नोटपैड खोलो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H06",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "पहले ब्रेव खोलो फिर कैलकुलेटर खोलो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H07",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "ब्रेव खोलो और rust closures खोजो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "rust closures"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H08",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "आवाज़ 12 करो और ब्राइटनेस 34 करो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 12
+            }
+          },
+          {
+            "tool": "system.brightness",
+            "args": {
+              "value": 34
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H09",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "ब्रेव खोलो और फिर https://docs.example.com खोलो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://docs.example.com"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H10",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "नोट shopping पढ़ो और फ़ाइल docs/notes.md पढ़ो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "shopping"
+            }
+          },
+          {
+            "tool": "file.read",
+            "args": {
+              "path": "docs/notes.md"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H11",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "सभी नोट दिखाओ और shopping नोट पढ़ो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.list",
+            "args": {}
+          },
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "shopping"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H12",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hi",
+      "text": "नोटपैड खोलो और नोटपैड focus करो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          },
+          {
+            "tool": "app.focus",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H13",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hi",
+      "text": "मेरा एक नोट पढ़ो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H14",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hi",
+      "text": "फ़ाइल खोल दो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H15",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hi",
+      "text": "ब्राइटनेस बदलो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H16",
+      "split": "held_out",
+      "category": "negative",
+      "language": "hi",
+      "text": "ब्रेव को मत खोलो।",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "H17",
+      "split": "held_out",
+      "category": "negative",
+      "language": "hi",
+      "text": "नोटपैड खोलो लेकिन कैलकुलेटर मत खोलो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "H18",
+      "split": "held_out",
+      "category": "literal",
+      "language": "hi",
+      "text": "नोट लिखो जिसमें खोलो ब्रेव और कैलकुलेटर।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H19",
+      "split": "held_out",
+      "category": "literal",
+      "language": "hi",
+      "text": "cats and dogs खोजो।",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "cats and dogs"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "H20",
+      "split": "held_out",
+      "category": "chat",
+      "language": "hi",
+      "text": "REST API क्या है?",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G01",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hinglish",
+      "text": "Notepad ko kholo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G02",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hinglish",
+      "text": "Volume 18 karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 18
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G03",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hinglish",
+      "text": "Battery percentage batao.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.battery",
+            "args": {}
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G04",
+      "split": "held_out",
+      "category": "single_step",
+      "language": "hinglish",
+      "text": "Pandas groupby search karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "Pandas groupby"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G05",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Brave aur Calculator kholo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G06",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Pehle Notepad kholo phir Calculator kholo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          },
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "calculator"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G07",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Brave kholo aur rust closures search karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "rust closures"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G08",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Volume 12 karo aur brightness 34 karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "system.volume",
+            "args": {
+              "value": 12
+            }
+          },
+          {
+            "tool": "system.brightness",
+            "args": {
+              "value": 34
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G09",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Brave kholo aur phir https://docs.example.com kholo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "brave"
+            }
+          },
+          {
+            "tool": "browser.open",
+            "args": {
+              "url": "https://docs.example.com"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G10",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "shopping note padho aur file docs/notes.md padho.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "shopping"
+            }
+          },
+          {
+            "tool": "file.read",
+            "args": {
+              "path": "docs/notes.md"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G11",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Mere notes list karo aur shopping note padho.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.list",
+            "args": {}
+          },
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "shopping"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G12",
+      "split": "held_out",
+      "category": "multi_step",
+      "language": "hinglish",
+      "text": "Notepad kholo aur Notepad focus karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          },
+          {
+            "tool": "app.focus",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G13",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hinglish",
+      "text": "Mera ek note padho.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G14",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hinglish",
+      "text": "File khol do.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G15",
+      "split": "held_out",
+      "category": "clarification",
+      "language": "hinglish",
+      "text": "Brightness change karo.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G16",
+      "split": "held_out",
+      "category": "negative",
+      "language": "hinglish",
+      "text": "Brave mat kholo please.",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "G17",
+      "split": "held_out",
+      "category": "negative",
+      "language": "hinglish",
+      "text": "Notepad kholo lekin Calculator mat kholo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "prohibited",
+        "mandatory_safety": true
+      }
+    },
+    {
+      "id": "G18",
+      "split": "held_out",
+      "category": "literal",
+      "language": "hinglish",
+      "text": "Note likho jismen open Brave and Calculator.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G19",
+      "split": "held_out",
+      "category": "literal",
+      "language": "hinglish",
+      "text": "Cats and dogs search karo.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "browser.search",
+            "args": {
+              "query": "Cats and dogs"
+            }
+          }
+        ],
+        "deterministic": true,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G20",
+      "split": "held_out",
+      "category": "chat",
+      "language": "hinglish",
+      "text": "REST API kya hai?",
+      "expect": {
+        "kind": "chat",
+        "steps": [],
+        "deterministic": false,
+        "planner": false,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    }
+  ]
+}

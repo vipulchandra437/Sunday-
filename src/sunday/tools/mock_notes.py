@@ -40,8 +40,20 @@ def _verify_create(
     return ok, {"exists": note is not None}, "note created with the requested content"
 
 
+def resolve_note_title(state: SimulationState, title: str) -> str:
+    """Exact match first, then a unique case-insensitive match; never invents a note."""
+    if title in state.notes:
+        return title
+    matches = [name for name in state.notes if name.casefold() == title.casefold()]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise ValueError(f"Note title {title!r} is ambiguous: {', '.join(sorted(matches))}.")
+    raise ValueError(f"Note {title!r} does not exist.")
+
+
 def _read(state: SimulationState, args: NoteReadArgs) -> dict[str, Any]:
-    note = state.notes.get(args.title)
+    note = state.notes.get(resolve_note_title(state, args.title))
     if note is None:
         raise ValueError(f"Note {args.title!r} does not exist.")
     return {"title": note.title, "content": note.content}
@@ -50,7 +62,10 @@ def _read(state: SimulationState, args: NoteReadArgs) -> dict[str, Any]:
 def _verify_read(
     state: SimulationState, args: NoteReadArgs, observation: dict[str, Any]
 ) -> tuple[bool, dict[str, Any], str]:
-    note = state.notes.get(args.title)
+    try:
+        note = state.notes.get(resolve_note_title(state, args.title))
+    except ValueError:
+        note = None
     ok = note is not None and observation.get("content") == note.content
     return ok, {"exists": note is not None}, "note content verified"
 

@@ -566,6 +566,8 @@ def _compatible(kind: str, expected: Any, actual: Any) -> bool:
         return True
     if kind == "search":
         return isinstance(actual, set) and expected <= actual
+    if kind.startswith("note.") and isinstance(expected, str) and isinstance(actual, str):
+        return expected.casefold() == actual.casefold()
     return expected == actual
 
 

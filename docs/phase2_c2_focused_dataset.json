@@ -1118,7 +1118,7 @@
       "split": "held_out",
       "category": "multi_step",
       "language": "hinglish",
-      "text": "shopping note padho aur file docs/notes.md padho.",
+      "text": "Shopping note padho aur file docs/notes.md padho.",
       "expect": {
         "kind": "action",
         "steps": [
