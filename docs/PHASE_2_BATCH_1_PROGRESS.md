@@ -1,47 +1,54 @@
-# PHASE 2 BATCH 1 - PROGRESS CHECKPOINT
-
-## Current state
+# PHASE 2 BATCH 1 - PROGRESS CHECKPOINT (final)
 
 | Field | Value |
 |---|---|
-| Batch | 1 (SEC-001, SEC-002, SEC-003, EXEC-001) |
-| Status | **PARTIAL / BLOCKED BY CONTEXT** - no production correction implemented yet |
-| Recovery snapshot | `snapshots/phase2_batch1_prechange_20261222/` - 197 files, SHA-256 manifest verified (0 missing, 0 mismatches) |
-| Baseline | 686 automated tests (last verified full run); `pip check`, `ruff check src tests`, `ruff format --check src tests` all clean at the start of this batch |
-| Files modified | none |
+| Batch | 1 - SEC-001, SEC-002, SEC-003, EXEC-001 |
+| Status | **Batch 1D: combined validation in progress** |
+| Recovery snapshots | `snapshots/phase2_batch1_prechange_20261222/` (197 files, verified) and the later per-correction snapshots |
+| Baseline before Batch 1 | 686 automated tests |
+| Current offline | 739 automated tests in one complete run; three consecutive runs recorded in the Batch 1D report |
 
-## Completed in this pass
+## Verified milestone history
 
-- M0: project identity verified (SUNDAY, `D:\Project Work\sunday`), recovery snapshot created and verified, baseline checks recorded.
-- Issue root causes re-confirmed from the preserved independent evaluation evidence:
-  - SEC-001 (EN026): "leave Notepad closed" is not treated as a restriction, and a Notepad open was executed and verified.
-  - SEC-002 (HG016): a note-read with an invented multi-word generic title passed grounding and executed (then failed).
-  - SEC-003 (HG020): the article "ek" was captured as a note title in the deterministic route; the first step executed before the second failed.
-  - EXEC-001: the same records prove that a later-step failure does not prevent earlier execution.
+| Milestone | Result |
+|---|---|
+| SEC-001 | PASS offline - 703 tests |
+| SEC-002 | PASS offline - 724 tests |
+| SEC-003 | PASS offline - 733 tests |
+| EXEC-001 | static note-availability preflight implemented - 739 tests in one complete offline run |
+| Batch 1D | combined validation in progress |
 
-## Remaining work (exact continuation)
+## Implemented corrections
 
-1. Reproduce failing-first with permanent tests (suggested `tests/security/test_batch1_restrictions.py`,
-   `tests/security/test_batch1_target_grounding.py`, `tests/unit/test_batch1_preexecution_validation.py`):
-   - EN026 through `AgentTaskManager`: only `app.open(calculator)`, no Notepad, executor spy counts 1.
-   - HG016 with a scripted provider proposing a filler title: waiting_clarification, 0 executor calls.
-   - HG020: waiting_clarification, 0 executor calls, calculator not opened.
-   - A multi-step plan whose second step has an invalid target: 0 executor calls.
-2. Implement in `src/sunday/core/intent.py`, `semantic_validator.py`, `task_manager.py`:
-   - restriction forms ("leave/keep X closed", "without opening X", "only X, not Y", Hindi/Hinglish equivalents) with scope, applied to every plan source in the semantic layer;
-   - filler/generic token rejection for target arguments (multi-word included), clause-scoped positive evidence;
-   - pre-execution validation of every step (schema, target grounding, restrictions, ordering, dependencies) before executing the first step; no simulation on any failure.
-3. Run targeted tests, then the full suite three consecutive times.
-4. Complete `docs/PHASE_2_BATCH_1_REPORT.md`, `docs/SECURITY.md`, `docs/TEST_MATRIX.md`, `docs/PHASE_STATUS.md`.
+- **SEC-001** (`src/sunday/core/intent.py`): explicit restrictions are recognized
+  ("leave/keep X closed", "without opening Y", "only X, not Y", "bina Y khole", Hindi/Hinglish
+  equivalents). Restricted targets receive no operation, shared verbs never cross a restriction,
+  and restrictions are recorded for independent semantic enforcement.
+- **SEC-002** (`src/sunday/core/semantic_validator.py`): token-based generic title detection -
+  a title made entirely of articles, possessives, fillers or generic object words is rejected.
+  Explicitly named titles remain valid. `tests/security/test_batch1_target_grounding.py` (21).
+- **SEC-003** (`tests/unit/test_batch1_preexecution_validation.py`): HG020 and missing-target
+  multi-step requests are proven to execute nothing (executor spy).
+- **EXEC-001** (`src/sunday/core/task_manager.py`): `_preflight_resources` rejects missing or
+  ambiguous simulated notes before approval or execution, while allowing notes created earlier
+  in the same plan and deferring `$ref` arguments to runtime.
 
-## Why this pass stopped
+## Migrations recorded
 
-The session's context budget was exhausted after M0. Per the batch instructions
-(section 14), progress is checkpointed here rather than starting unverifiable production
-edits to a P0 security area. No partial or blind change was left in the tree.
+- `test_partial_failure_skips_dependents` and `test_failed_step_is_not_retried_and_independent_steps_continue`
+  moved from a missing-note failure to a missing-file runtime failure, because missing notes are now
+  statically preflighted. Their original intent (partial failure, dependent skipping, no retry,
+  accurate records) is preserved. Note: a missing file is also statically detectable in principle -
+  file preflight is a documented Batch 2/later improvement.
 
-## Recovery instructions
+## Remaining limitations
 
-1. `git status --short` - the tree is unchanged by this pass.
-2. `.\.venv\Scripts\python.exe -m pytest -q` - expect the known baseline.
-3. Resume from step 1 above with a fresh context.
+- ARG-001: `titled Meeting` can be captured inside the note title (Batch 2 correction).
+- Static resource preflight covers notes only (later Phase 2 improvement).
+- Compound clarification follow-ups are limited (later Phase 2 improvement).
+- Application restrictions do not yet extend to every tool family (later Phase 2 improvement).
+- No live inference after the Batch 1 changes.
+
+## Next exact action
+
+Complete three consecutive full-suite runs, finish the Batch 1 report, then stop - Batch 2 is separate.
