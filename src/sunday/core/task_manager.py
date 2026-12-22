@@ -375,6 +375,26 @@ class AgentTaskManager:
             if self._cancel.is_set():
                 return self._finish(task, TaskState.CANCELLED, "Cancelled while planning.")
             if outcome.kind == PlanKind.CHAT:
+                if intent.category in (IntentCategory.ACTION, IntentCategory.MULTI_ACTION):
+                    # No tool ran, so the model text is not evidence of a completed action.
+                    from sunday.core.intent import detect_language
+
+                    language = detect_language(task.request_text)
+                    truthful = {
+                        "en": (
+                            "I cannot perform that action with the available tools, and "
+                            "nothing was executed. Could you clarify what you want?"
+                        ),
+                        "hi": (
+                            "मैं यह काम उपलब्ध टूल से नहीं कर सकता और कुछ भी निष्पादित नहीं हुआ। "
+                            "कृपया स्पष्ट करें कि आप क्या चाहते हैं?"
+                        ),
+                        "hinglish": (
+                            "Main yeh kaam available tools se nahi kar sakta aur kuch bhi "
+                            "execute nahi hua. Aap kya karna chahte hain?"
+                        ),
+                    }[language]
+                    return self._clarify(task, truthful)
                 return self._finish(task, TaskState.COMPLETED, outcome.message or "")
             if outcome.kind in (PlanKind.CLARIFICATION, PlanKind.UNSUPPORTED):
                 return self._clarify(task, outcome.message or "Please clarify the request.")

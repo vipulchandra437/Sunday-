@@ -27,3 +27,10 @@
 ## Next exact action
 
 Finish the missing-title clarification, run the full suite, update this file.
+
+## CLAIM-001 (2026-12-22)
+
+- PASS offline: an action request whose planner outcome is chat no longer shows the model text as a completed action; it asks for clarification with a trusted message.
+- src/sunday/core/task_manager.py; new tests/security/test_batch2_completion_claims.py (9 tests).
+- Full suite: 758 passed, 0 failed.
+
