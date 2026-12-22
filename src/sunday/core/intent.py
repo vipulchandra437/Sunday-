@@ -225,7 +225,22 @@ _EDUCATIONAL = re.compile(
     r"(?:example|code|snippet|program|script|sample)\b|translate|convert|define)\b",
     re.I,
 )
-_NEGATION = re.compile(_token(r"do\s+not|don't|dont|never|no|not|mat|na|मत|नहीं|मना"), re.I)
+_NOT_APP_AFTER = re.compile(rf"(?P<app>{_APP})\s+(?:nahi|nahin|नहीं|not|mat)(?![A-Za-z])", re.I)
+_ONLY_APP = re.compile(rf"(?:only|just|sirf|सिर्फ)\s+(?P<app>{_APP})", re.I)
+_WITHOUT_APP = re.compile(
+    rf"(?:without\s+(?:opening\s+)?|bina\s+|बिना\s+)(?P<app>{_APP})"
+    rf"(?:\s+(?:khole|kholo|khol|खोले|खोलो|खोल))?",
+    re.I,
+)
+_NOT_APP = re.compile(rf"(?:not|except|nahi|नहीं)\s+(?P<app>{_APP})", re.I)
+_STATE_RESTRICTION = re.compile(
+    r"(?<![A-Za-z])(?:leave|keep|stay|remain|rehne|rehna|band\s+hi|closed|close\s+rakho|"
+    r"open\s+na|without\s+opening|बंद\s+ही|रहने|मत\s+खोल)(?![A-Za-z])|बंद\s+रह",
+    re.I,
+)
+_NEGATION = re.compile(
+    _token(r"do\s+not|don't|dont|never|no|not|mat|na|nahi|nahin|मत|नहीं|मना"), re.I
+)
 _QUOTES = re.compile(r"\"[^\"]*\"|'[^']*'|“[^”]*”|‘[^’]*’")
 
 _CLAUSE_SPLIT = re.compile(
@@ -558,6 +573,18 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
             matched = True
             commands.append(_command("file.read", {"path": path}, file_match.group(0)))
 
+    only_match = _ONLY_APP.search(text)
+    if only_match and not commands:
+        app = APP_ALIASES[only_match.group("app").lower()]
+        commands.append(_command("app.open", {"app_id": app}, only_match.group(0)))
+        matched = True
+
+    for pattern in (_WITHOUT_APP, _NOT_APP, _NOT_APP_AFTER):
+        for negative in pattern.finditer(text):
+            app = APP_ALIASES[negative.group("app").lower()]
+            restrictions.append(f"do not open {app}")
+            matched = True
+
     for query_pattern, tool in (
         (_BATTERY_QUERY, "system.battery"),
         (_MEMORY_QUERY, "system.memory"),
@@ -671,6 +698,12 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
             else:
                 commands.append(_command("browser.search", {"query": query}, search.group(0)))
 
+    # "Leave Notepad closed" is a restriction, never an open or close request.
+    if not commands and _STATE_RESTRICTION.search(text):
+        for app in mentioned_apps(text):
+            restrictions.append(f"do not open {app}")
+        matched = True
+
     # A negated clause that names no registered target is still an explicit restriction.
     if not commands and not restrictions and _NEGATION.search(text) and _ACTION_HINTS.search(text):
         restrictions.append(text[:200])
@@ -722,6 +755,8 @@ def _propagate_shared_open(matches: list[_Match], clauses: list[str]) -> list[_M
             return None
         clause = clauses[index]
         if _NEGATION.search(clause) or _QUOTES.search(clause):
+            return None
+        if _STATE_RESTRICTION.search(clause):
             return None
         if _ACTION_HINTS.search(clause):
             return None  # a verb-less clause only; "focus Calculator" must not become open
