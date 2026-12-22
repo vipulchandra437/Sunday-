@@ -554,6 +554,10 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
         if title:
             matched = True
             commands.append(_command("note.read", {"title": title}, note_match.group(0)))
+        else:
+            # A naming marker with no title is a question, never an empty-title operation.
+            matched = True
+            restrictions.append("missing note title")
 
     verb_first = _NOTE_READ_VERB_FIRST.search(text) if mixed else None
     if verb_first and not _inside_quotes(verb_first.start(), spans):
@@ -949,6 +953,15 @@ def analyze(text: str) -> IntentResult:
         )
     commands = deduped[:5]
     restrictions = restrictions[:10]
+
+    if "missing note title" in restrictions:
+        language = detect_language(normalized)
+        ambiguity = {
+            "en": "Which note would you like me to read?",
+            "hi": "आप कौन सा नोट पढ़ना चाहते हैं?",
+            "hinglish": "Kaunsa note padhna hai?",
+        }[language]
+        return IntentResult(category=IntentCategory.CLARIFICATION, ambiguity=ambiguity, **base)
 
     if commands:
         category = IntentCategory.MULTI_ACTION if len(commands) > 1 else IntentCategory.ACTION
