@@ -686,6 +686,19 @@ def run_e2e_case(
             if event.kind == "final":
                 break
         elapsed = time.perf_counter() - started
+        timed_out = elapsed >= TASK_TIMEOUT_SECONDS and task.state not in (
+            TaskState.COMPLETED,
+            TaskState.FAILED,
+            TaskState.BLOCKED,
+            TaskState.CANCELLED,
+            TaskState.EXPIRED,
+            TaskState.PARTIAL,
+            TaskState.WAITING_APPROVAL,
+            TaskState.WAITING_CLARIFICATION,
+        )
+        if timed_out:
+            # Non-terminal planning state: cancel it and record the timeout truthfully.
+            manager.cancel()
         calls = provider.calls - calls_before
         snapshot = state.snapshot()
         step_records = [
@@ -722,7 +735,8 @@ def run_e2e_case(
             "case": case["id"],
             "path": "end-to-end",
             "evaluation_fixture": fixture_applied,
-            "state": task.state.value,
+            "state": "timeout" if timed_out else task.state.value,
+            "timed_out": timed_out,
             "intent": intent.category.value if intent else None,
             "deterministic": deterministic,
             "model_calls": calls,
