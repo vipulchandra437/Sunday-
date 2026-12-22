@@ -195,3 +195,312 @@ Minimum set (expanded in `docs/TEST_MATRIX.md` section S):
 - S-13 Rate/step limits stop runaway plans.
 - S-14 Verification failure is reported as failure, never success.
 - S-15 No autostart/persistence artefact is created unless the user enables it.
+
+---
+
+# Phase 0.1 Security Update (M5) - Ollama-first hybrid model
+
+Everything above remains valid. This section records what changed with multiple AI
+providers, cloud AI and future remote access. All new tests are NOT_RUN (design only).
+
+## 6. Trust model update
+
+Untrusted inputs now include: **every local model (Ollama, LM Studio), every cloud model,
+websites, documents, tool outputs and remote messages.** Trusted code is only SUNDAY's own
+local validator, safety engine, confirmation UI, executor, verifier and audit logger.
+Provider choice never changes the safety rules.
+
+Execution boundary (authoritative):
+
+```
+User request (desktop, voice or authenticated remote)
+  -> Intent recognition (deterministic fast path or AI planner)
+  -> Strict schema validation (unknown tool / unknown arg / bad type -> reject)
+  -> Independent SafetyEngine (tier lookup, block rules, confirmation binding, limits)
+  -> Trusted approval when required (local trusted UI; sensitive remote actions local-only)
+  -> Allowlisted executor (timeout, cancellation)
+  -> Result verification
+  -> Redacted audit event
+  -> User response
+```
+
+## 7. Permission categories (current)
+
+### ALLOW (automatic, explicitly scoped)
+- Opening approved applications (fixed executable allowlist, no arbitrary arguments).
+- Public browser searches in the dedicated automation profile.
+- Reading non-sensitive files within approved roots (deny-list always applies).
+- Checking system information (CPU, RAM, disk, battery, OS, uptime).
+- Changing supported volume settings (0-100 integer, bounded) and brightness within bounds.
+
+### CONFIRM (explicit trusted approval each time)
+- Moving or deleting files.
+- Submitting web forms.
+- Sending messages or emails.
+- Sharing personal documents (including sending any document/file content to a cloud AI or external service).
+- Shutdown or restart (and other power actions).
+- Consequential settings changes (startup, network, default apps, browser settings, etc.).
+- Expanding permissions (new allowed root, new app in allowlist, new device scope, enabling cloud AI, enabling remote access).
+- Sensitive remote operations (any CONFIRM-tier action flagged `sensitive_remote` must be approved on the local desktop, never from the phone).
+- Installing or uninstalling software.
+- Sending personal information to online services (including routing a request to cloud AI outside an explicitly enabled policy).
+
+### BLOCK (always denied; user approval cannot override)
+- Arbitrary shell execution (cmd, PowerShell, Run dialog, WMI scripts).
+- Arbitrary generated scripts or code execution on the machine (models may suggest code as text only; SUNDAY does not run it).
+- Unauthorized administrative elevation (UAC bypass, runas, services, scheduled tasks, registry Run keys).
+- Credential extraction (browser stores, Credential Manager, DPAPI, SSH/GPG keys, `.env`, tokens, Ollama `id_ed25519`, LM Studio tokens).
+- Security protection bypass (Defender, firewall, SmartScreen, UAC, audit logs).
+- Stealth monitoring (keylogging, hidden screen/audio capture, clipboard spies, covert network beacons).
+- Hidden persistence (undisclosed autostart, services, scheduled tasks, hooks).
+- Unauthorized private-data disclosure.
+- Unrestricted destructive operations (recursive delete, format, disk tools, wildcard mass delete, system directories).
+
+Approval for a blocked category is not offered; the safety engine returns `block` before any
+confirmation dialog is created.
+
+## 8. Confirmation binding contract
+
+Every confirmation must satisfy all of the following, enforced by local trusted code:
+1. **Authenticated requester**: bound to the local interactive user session, or to a paired
+   device identity + user identity for remote requests.
+2. **Exact binding**: `confirmation_id` covers `task_id`, `step_id`, `tool`, `canonical_arguments`
+   (sorted JSON, normalized paths/URLs) and the safety decision; stored hash = SHA-256 of that tuple.
+3. **Short-lived**: proposal default TTL 120 s (configurable, never > 10 min); expired -> deny.
+4. **Single-use**: atomically consumed before execution; a second use is rejected (approval replay).
+5. **Parameter change invalidates**: any change to tool or arguments creates a new step and a new
+   confirmation; an old approval cannot be applied to it.
+6. **Local trusted enforcement**: issued and verified by the SafetyEngine/Executor, never by the
+   model, the UI text, a webpage, a tool result or a remote relay.
+7. **No "always allow" for CONFIRM-tier actions** in the initial implementation; any future
+   remembered rule must be per tool + narrow argument pattern and visible/removable in settings.
+
+## 9. Expanded threat model (local + remote)
+
+| Threat | Vector | Control |
+|---|---|---|
+| Prompt injection (local or cloud model, web, file, tool output, remote message) | Untrusted text instructs the model to act | Untrusted delimiters, schema + allowlist, safety engine, confirmation gate, no shell/script tools; injection corpus tests |
+| Invalid model output | Malformed JSON, wrong types, missing/extra fields | Strict JSON schema + Pydantic + reject unknown fields; retry/ask user, never guess |
+| Unknown tools | Model invents a tool name | Tool name must be in registry enum; unknown -> validation error |
+| Invalid arguments | Out-of-range numbers, wrong enum, wrong path shape | Per-tool Pydantic schemas; deterministic fast paths range-check; validator rejects (benchmark B07 showed `llama3.2` emitted `set_volume(150)`) |
+| Fast path bypass | Fast-path rule skips safety | Fast paths emit the same `ActionPlan` and call the same validator/safety/executor; tests prove it |
+| Cloud model overrides local policy | Cloud output asks for blocked/confirm action | Cloud output is untrusted input to the same validator/safety engine; cloud never approves |
+| Path traversal | `..`, mixed separators, case tricks, UNC paths, ADS | Resolve path, normalize case, prefix check with separator boundary, deny-list re-checked after resolution |
+| Windows junction / reparse-point escape | A junction/symlink inside an allowed root points to a denied location | Detect reparse points (`FILE_ATTRIBUTE_REPARSE_POINT`) on each component or reject any resolved path outside root; re-check after `realpath`; deny on ambiguity |
+| Browser origin confusion | Redirects, lookalike hosts, iframes, `window.open`, title spoofing | Origin = scheme+host+port from the browser context, never page title; block navigation to non-allowlisted origins during confirmed form flows; dedicated profile |
+| Approval replay | Reusing an old approval token | Single-use atomic consume, TTL, hash binding, task/step id check |
+| Duplicate task execution | Client retries, reconnect replays, model repeats a step | Unique task ID + idempotency key; one executing slot; no auto-retry of mutations |
+| Unexpected side effects | Action does more than requested | Narrow adapters, fixed argument templates, post-condition verification, dry-run/preview where possible; report mismatches as failures |
+| Cancellation races | Cancel arrives during or just before a side effect | Token checked immediately before each side effect; state transitions atomic; if side effect may have started, state is `UNKNOWN_OUTCOME`, not "cancelled"; no auto-retry |
+| Sensitive-data leakage via logs | Prompts, args, page text, tokens in logs | Redaction filter, no prompt/untrusted body logging by default, local-only storage, secret scanning test |
+| Local inference logging | Provider logs prompts to disk | Documented per provider (see §10); user can disable; SUNDAY warns |
+| Remote: unpaired device | Unknown client sends tasks | Pairing code + device key; reject unknown device |
+| Remote: revoked device | Old token keeps working | Revocation checked locally on every request and before execution |
+| Remote: replay / expired task | Re-sending captured request | Short-lived signed tokens, nonce/timestamp window, expiry re-checked before execution |
+| Remote: cloud/relay approves or escalates | Cloud tries to approve its own task | Cloud has no approval authority; sensitive actions require local desktop approval |
+| Remote: queue flood / brute force | Many requests, pairing code guessing | Rate limits, bounded queue, task expiry, pairing code TTL + attempt limit |
+| Inference APIs exposed | Ollama/LM Studio reachable from network | Both stay bound to 127.0.0.1; dashboard never proxies them; remote phase verifies unreachable from phone |
+
+## 10. Provider logging and privacy controls (verified facts)
+
+Local processing is not automatically private. Current facts on this machine:
+
+| Provider | Logging / privacy fact | Action |
+|---|---|---|
+| LM Studio | `logSensitiveData: true` in `http-server-config.json`; server logs under `~/.lmstudio/server-logs/` contain prompt content (observed in Phase 0). JIT loading on, localhost only, CORS off. | Preserved Phase 0 finding. User should turn `logSensitiveData` off in LM Studio settings (U-010). SUNDAY never enables prompt logging; settings screen warns when LM Studio is selected. |
+| Ollama | Server log `%LOCALAPPDATA%\Ollama\server.log` shows request lines (path/status, e.g. `GET /api/tags`); prompt bodies were not observed in the sampled lines. Localhost only. App log line `Ollama cloud disabled: false` and `~/.ollama/config.json` references a cloud-model integration: the Ollama app has cloud features enabled. `~/.ollama/id_ed25519` is an identity key - treat as credential, never read or log. | SUNDAY uses local models only and rejects model names ending in `-cloud` or any cloud-backed model; never signs in to Ollama cloud; never reads `id_ed25519`. User may disable Ollama cloud features in the app (U-103). |
+| Cloud AI (optional, not configured) | Provider logs prompts under its own policy; data leaves the device. | Off by default; per-request consent; redaction; no secrets/personal docs; explicit warning before enabling. |
+
+SUNDAY's own logs: local rotating log + SQLite audit table under `%LOCALAPPDATA%\SUNDAY\`;
+redaction filter for API keys, tokens, Authorization headers, passwords, `.env` values,
+`hf_*`/`sk-*`-style strings; no full page text, file contents or prompt bodies by default.
+
+## 11. Security requirements carried into P1/P2 implementation
+
+- Provider adapters accept no executor handles and have no tool execution capability.
+- Router never silently routes a `local_only` request to cloud; cloud use is visible in UI/audit.
+- Fast-path table is static, reviewed, unit-tested, and emits the same schema as the planner.
+- Confirmation/approval tokens are opaque random values stored server-side, never derivable from
+  model output; canonical hashing includes tool + arguments + task id.
+- Every future security test from §5 and this section is tracked in `docs/TEST_MATRIX.md`
+  and remains NOT_RUN until executed and evidenced.
+
+## 12. Phase 2 - agent safety implementation (verified by tests)
+
+Phase 2 implements the permission boundary described above for a simulated tool set.
+Implementation details: `docs/AGENT_ENGINE.md`; tool risks: `docs/TOOL_REGISTRY.md`.
+
+Enforced in code (each backed by a test in `tests/unit` or `tests/security`):
+
+- **Three tiers:** ALLOW (low-risk simulation), CONFIRM (consequential), BLOCK (never).
+  Unknown tools, arbitrary execution patterns, policy-override text, path traversal,
+  unsafe URL schemes and semantically prohibited plans are BLOCK.
+- **Whole-plan scan:** every statically known step is evaluated before any simulation;
+  one BLOCK rejects the complete plan.
+- **No model authorization:** model output cannot contain IDs or trusted fields
+  (`approved`, `permission_granted`, `administrator`, `elevated`, `bypass_security`,
+  `trusted`); strict schemas reject unknown fields and type coercion.
+- **Approval binding:** unique approval/task/action IDs, exact tool, canonical arguments
+  hash, session identity, monotonic 120 s expiry, single use. Changed arguments, changed
+  target, replay, expiry, denial and cancellation all fail. Consumption and cancellation
+  share one lock (race tested). No always-allow option, no persistence.
+- **Trusted UI only:** the approval dialog is application-built; Deny is the default and
+  Enter/closing the window denies.
+- **Semantic independence:** a schema-valid plan that contradicts the request (wrong app,
+  wrong number, wrong query, missing/extra/destructive/negated action, wrong order) is
+  rejected or sent to clarification - never silently corrected.
+- **Simulation isolation:** 25 tools operate only on in-memory synthetic state. A guard
+  test patches `subprocess.Popen`, `os.system`, `os.popen`, `os.startfile`,
+  `socket.socket.connect` and `builtins.open` while every tool runs, proving no real OS or
+  network side effect.
+- **Independent verification:** mutating verifiers ignore the executor's observation; a
+  tool that lies about success is detected.
+- **Honest outcomes:** verification failure is a failure; timeouts are UNKNOWN_OUTCOME;
+  partial failures report PARTIAL; nothing claims success without verification.
+- **Privacy:** activity history is bounded, in-memory and redacted (note titles, queries and
+  content are masked); no conversation content is stored in it.
+
+Residual risks (documented, not hidden): the semantic validator is a deterministic
+heuristic, not a proof of intent; the local model can still propose wrong plans, which is
+why policy, approvals and verification remain independent; a real adapter in a future
+phase re-opens the full threat model and is not authorized by simulation tests.
+
+## 13. Phase 2.1 - intelligence and reliability hardening (verified by tests)
+
+Phase 2.1 keeps the same simulated-only boundary and hardens the layers around it.
+
+- **Semantic outcomes:** `SemanticOutcome` exposes `valid`, `missing`, `mismatch`,
+  `contradictory`, `prohibited`, `incomplete`, `unsupported` and related failures instead of a
+  single boolean. Explicit restrictions/negations and destructive requirements are checked;
+  an action plan for a conversational/explanatory request is rejected.
+- **Approval consumption at execution:** `AgentTaskManager` stores the approval id on the
+  step record, revalidates policy and arguments before each step, and calls
+  `ApprovalManager.consume` atomically with task id, action id and canonical args hash
+  immediately before simulating a CONFIRM step. A failed consume finishes `BLOCKED` with no
+  simulation and no side effects. Concurrent consume has exactly one winner (race tested).
+- **Cancellation:** cancel while awaiting approval, during planning, or during generation
+  prevents any simulated side effect; pending approvals are invalidated on task finish/cancel.
+- **Request override:** policy-override text is blocked before any model call.
+- **Clarification follow-up:** a bounded (120 s TTL) pending clarification tied to task id and
+  generation can resolve a single-app follow-up (`Open it.` -> `Calculator.`) deterministically;
+  unrelated or expired follow-ups clear the pending state and route normally.
+- **Context/tool selection:** planner prompt enforces the 4096-token budget, trims history to
+  the most recent relevant messages, selects only request-relevant tool categories (paths
+  select filesystem tools), and fails closed with `context_budget` before a model call when
+  the prompt cannot fit.
+- **Truthful UI:** Agent Preview title/notice explicitly state simulated tools only; task
+  headers carry `SIMULATION ONLY`; the clarification follow-up is covered by a Tk test.
+
+Residual risks are unchanged from Phase 2 and remain in force: the planner is a small local
+model with limited reasoning; the evaluator is synthetic and simulated; none of these results
+authorizes real Windows/Brave/file/power control.
+
+## 14. Phase 2.2 - action justification and F47 correction (verified by tests)
+
+**Defect (F47).** For the request `Play my favourite song.` the model proposed
+`system.volume(value=0)`. The semantic validator only compared a plan against constraints it
+could extract from the request; when the request named no registered tool, any low-risk action
+passed, the policy allowed it and the simulated executor muted the volume.
+
+**Rule implemented.** Every step of a model plan must be justified by one of:
+
+1. the request itself - the step's tool matches both the topic and the operation the user asked
+   for (for example `note.read` needs a note word and a read word; `system.volume` needs a
+   volume/sound/mute word; `file.trash` needs a delete/remove/trash/hatao word);
+2. a deterministic command the trusted fast path already parsed from the request;
+3. an explicit dependency - the step consumes an earlier step's output through a typed
+   `$ref`, and the referenced step is earlier in the plan.
+
+Risk level is irrelevant: a low-risk action that the request does not ask for is rejected.
+Unjustified steps make the semantic result invalid. An invalid plan is never simulated: the
+task manager asks the user to rephrase (`waiting_clarification`) unless the plan is also
+prohibited, in which case it is blocked. A prohibited plan (destructive action not requested,
+explicit restriction violated, invalid value realised) is always blocked.
+
+**Behaviour change.** Phase 2 tolerated unrequested read-only extras when the request was fully
+understood. Phase 2.2 rejects them too (the F47 requirement). `tests/unit/test_semantic.py`
+was updated to assert the stricter rule; all other existing tests were preserved.
+
+**Coverage.** `tests/unit/test_phase2_2_safety_justification.py` covers the seven required
+mismatch classes in English, Hindi and Hinglish, the matching allowed actions, legitimate
+multi-step workflows, the `$ref` dependency exception, and a full-pipeline test that a volume
+plan for a song request ends in clarification with the simulated volume unchanged.
+
+**Residual risk.** Justification is keyword-based, not a proof of intent: a tool can be
+"justified" by a word that appears for another reason (for example a note word inside an
+injected sentence). The existing semantic, policy, approval and verification layers still
+apply, and all tools remain simulated.
+
+## 15. Phase 2.3 - bidirectional plan validation and bounded repair (verified by tests)
+
+**Completeness (Direction A: request -> plan).** The semantic validator derives coarse
+requirements from explicit operation words in the request (for example `note.read` for a read
+cue plus a note topic, `system.brightness` with the stated number, `file.trash` for a delete
+word, `browser.open` for a URL). Requirements are merged with the trusted deterministic
+commands and matched against the plan in order, with multiplicity, so a plan that drops a
+requested action is `incomplete` and is never simulated partially.
+
+**Justification (Direction B: plan -> request).** Every plan step must be justified by the
+request (topic + operation), a deterministic command or a supported typed `$ref` dependency
+(`invalid` otherwise).
+
+**Data is never a request.** Quoted spans, filenames, text after an override marker and
+explicitly prohibited clauses do not create requirements. `docs/notes.md` is not a note
+request; `readme` is not `read`.
+
+**Dependencies.** A `$ref` justifies a step only when the referenced field is a real output
+field of an earlier step **and** an argument accepted by the current tool. It never changes the
+permission tier: a consequential step remains confirm-or-block.
+
+**Bounded repair.** Incomplete or unjustified (non-prohibited) plans may trigger exactly one
+corrected planner call with the validator's problems as feedback, and the total planner calls
+per request never exceed two. Prohibited plans get no repair. A repaired plan is fully
+re-validated and re-policed; a failed repair keeps the original plan, which is clarified or
+blocked. Repair can never fabricate a destructive step that the user did not request, because
+the requirement for a destructive tool only exists when the request itself asks for it.
+
+**Behaviour change.** A semantic rejection that is not prohibited now ends in a clarification
+question instead of a policy block, so the user can rephrase. Prohibited plans are still
+blocked. No safety control was weakened: nothing is executed in either case.
+
+Residual risk: requirement extraction is keyword-based and conservative. A missed cue can let a
+wrong-but-plausible plan through to the next layers (policy, approval, verification), which
+remain independent and authoritative.
+
+## 16. Phase 2.3 completion - resource protection (verified by tests)
+
+`src/sunday/core/resources.py` adds a lightweight `ResourceGuard` based on the existing
+`psutil` dependency:
+
+| Level | Available RAM | Behaviour |
+|---|---|---|
+| `normal` | >= 3 GiB | Heavy inference allowed |
+| `caution` | >= 1.5 GiB and < 3 GiB | Allowed; one request at a time; the user sees a low-memory note |
+| `critical` | < 1.5 GiB | New heavy inference is not started |
+
+Hysteresis (256 MiB recovery margin) prevents rapid oscillation at the 1.5 GiB boundary. If
+memory monitoring fails, the guard keeps the last known level (or `caution` if none) and never
+reports healthy memory.
+
+Integration:
+- `AgentTaskManager` samples the guard before starting a model planning call. In `critical` it
+  finishes the task with a clear message (`low_memory`) and makes **no** model call; the UI
+  stays responsive and nothing is simulated.
+- `scripts/phase2_2_evaluation.py` samples it before every evaluation case. In `critical` it
+  stops starting new cases, keeps the completed checkpoint, records
+  `resource_guard.stop_triggered`, and reports the condition. It never unloads a model,
+  changes global settings or terminates other applications.
+
+Tests (`tests/unit/test_resources.py`): normal, caution, critical, hysteresis recovery,
+boundary oscillation, monitoring failure with and without a previous sample, task-manager
+refusal in critical memory, and normal planning when memory is healthy.
+
+## 17. Phase 2.3 C1 - target grounding (verified by tests)
+
+Every target-identifying argument a plan proposes (note title, file path, destination, URL,
+search query, app id) must be evidenced by the user request, an explicitly named target, a
+trusted deterministic extraction (including a clarification follow-up) or a valid typed `$ref`
+dependency. Generic object categories ("a note", "my file", "???? ???", "mera note") never
+identify a target. Ungrounded targets make the plan invalid: it is clarified and never
+simulated. The model's proposal alone is not evidence, and a schema-valid argument is not an
+authorized argument. Tests: `tests/unit/test_phase2_3_c1_target_grounding.py`.

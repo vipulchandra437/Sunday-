@@ -1,1 +1,1 @@
-"""Desktop frontend (CustomTkinter) and system tray integration."""
+"""Desktop UI package (CustomTkinter)."""

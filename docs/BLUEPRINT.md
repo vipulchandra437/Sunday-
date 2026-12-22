@@ -156,3 +156,47 @@ SUNDAY/
 - Do not install dependencies, download models or change system settings without approval.
 - Do not implement fake functionality or advance beyond the requested phase.
 - Document engineering decisions.
+
+---
+
+## 9. Phase 0.1 Amendment — Ollama-First Hybrid AI Architecture (approved direction)
+
+This section amends the provider and roadmap parts of the blueprint. Sections 1-8 remain the
+original Phase 0 record. Where they conflict, this amendment wins.
+
+### 9.1 Inference providers
+- **Ollama (primary local)**: installed 0.40.25 at `127.0.0.1:11434`, installed model `llama3.2:latest` (3.2B Q4_K_M, CPU-only on this laptop). Local models only; reject `-cloud`/cloud-backed models.
+- **LM Studio (optional local alternative)**: installed 0.4.31 at `127.0.0.1:1234`, model `huihui-qwen3-4b-instruct-2507-abliterated`; optional higher-discipline fallback; one heavy model loaded at a time.
+- **Optional cloud AI**: off by default; Gemini/Groq candidates via OpenAI-compatible HTTPS; pricing/quotas UNKNOWN; consent + redaction + no paid fallback.
+- OpenCode's own model/provider configuration is out of scope and must not be modified.
+
+### 9.2 Four logical components (one simple application)
+SUNDAY Desktop (UI, voice, approvals, e-stop) · SUNDAY Brain (providers, router, intent, planning, context) · SUNDAY Agent (registry, safety engine, Windows/Brave automation, files, executor, verifier, audit) · SUNDAY Cloud (optional cloud inference, future secure remote connectivity, dashboard).
+
+### 9.3 Operating modes
+`LOCAL_ONLY` (default) · `CLOUD_ONLY` · `HYBRID` · `REMOTE` (future authenticated access channel, disabled by default).
+
+### 9.4 Deterministic fast path
+Bounded commands (open calculator, check battery, open brave, check RAM, set volume to N) are
+recognized without an LLM call and produce the same validated action schema; they pass the
+same safety engine. Ambiguous/multi-intent commands use the planner.
+
+### 9.5 Security (unchanged core, extended)
+Execution boundary: request -> intent (fast path or planner) -> strict schema validation ->
+independent safety engine -> trusted approval when required -> allowlisted executor ->
+verification -> redacted audit -> response. All models, websites, documents, tool outputs and
+remote messages are untrusted. BLOCK categories cannot be overridden by approval.
+Details: `docs/SECURITY.md`.
+
+### 9.6 Remote access and dashboard (design only)
+- Remote: private networking (Tailscale recommended) + device pairing/keys + revocable per-device auth; task lifecycle with expiry, idempotency, no auto-retry of uncertain mutations; sensitive remote approvals require the local desktop; nothing implemented; disabled by default. See `docs/REMOTE_ACCESS.md`.
+- Dashboard: future FastAPI + React/TypeScript responsive PWA, dark navy/cyan theme, ten areas (chat, device status, system info, Brave tasks, approved file ops, task history, pending approvals, activity logs, emergency stop, settings). See `docs/CLOUD_ARCHITECTURE.md`.
+
+### 9.7 Roadmap
+P0 (done) -> P0.1 (this phase) -> P1 local provider integration + minimal chat -> P2 planning/safety/mock execution -> P3 Windows automation -> P4 Brave automation -> P5 desktop UI -> P6 voice/wake word -> P7 optional cloud AI + memory -> P8 background/startup -> P9 secure remote connectivity -> P10 mobile dashboard -> P11 integration/packaging/release. See `docs/ROADMAP.md` for dependencies and exit gates.
+
+### 9.8 Resource rules for 16 GB RAM
+Context budget 4096 tokens (prompt length separate from runtime KV allocation); one local model
+generation at a time; bounded outputs and planner steps; streaming; short system prompts; lazy
+voice/browser; no simultaneous Ollama + LM Studio models; measurable targets are design goals,
+not results. See `docs/ARCHITECTURE.md` §12 and `docs/MODEL_BENCHMARK.md`.

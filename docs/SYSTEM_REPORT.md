@@ -171,3 +171,26 @@ python scripts/phase0_behaviour_probe.py
 ```
 
 No system settings were changed. No packages were installed. No credentials were read.
+
+---
+
+## Phase 0.1 addendum — environment facts verified 2026-12-20
+
+Phase 0 sections above are preserved unchanged. New facts from Phase 0.1 (M1/M2):
+
+| Item | Verified fact |
+|---|---|
+| Ollama | Version 0.40.25; `C:\Users\ranav\AppData\Local\Programs\Ollama\ollama.exe`; API `http://127.0.0.1:11434` bound to localhost only; processes `ollama` and `ollama app` (~45-50 MB each when idle) |
+| Ollama model | Only `llama3.2:latest` (ID `a80c4f17acd5`, Llama 3.2 3.2B, Q4_K_M, 1.88 GB blob, max ctx 131072, capabilities completion + tools, Llama 3.2 Community License) |
+| Ollama acceleration | CPU-only by default; server log: `dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1` (AMD Radeon integrated); no `OLLAMA_*` env vars set |
+| Ollama cloud feature | App log `Ollama cloud disabled: false`; app config references a cloud model integration. SUNDAY must reject `-cloud`/cloud-backed model names. `~/.ollama/id_ed25519` is an identity key - never read/log |
+| Ollama logging | `%LOCALAPPDATA%\Ollama\server.log` shows request lines; prompt bodies not observed in sampled lines |
+| Benchmark (Phase 0.1, ctx 4096, temp 0, one model loaded) | Ollama `llama3.2`: median decode 7.98 tok/s, TTFT median 0.159 s, peak provider process 3,095 MB, min free RAM 4.97 GB, cold load 8.12 s. LM Studio Qwen3-4B (ctx 4096, 1 slot): median decode 6.43 tok/s, TTFT 0.197 s, peak provider 4,362 MB, min free RAM 4.39 GB, `lms load` 7.50 s |
+| LM Studio at ctx 32768 x 4 slots | Peak provider 8,497 MB, min free RAM 0.69 GB, 95% memory load - not sustainable on this laptop |
+| LM Studio state after Phase 0.1 | Still running on `127.0.0.1:1234`; model reloaded at ctx 8192, parallel 1 (`llama-server` ~4.17 GB WS, ~3.97 GB free RAM); `logSensitiveData=true` unchanged; Ollama has no model loaded |
+| Hardware / software | Unchanged from Phase 0 (Windows 11 Home Single Language 26300, Ryzen 5 5625U, 15.34 GB RAM, Python 3.12.10, OpenCode 1.19.6) |
+
+Details and raw evidence: `docs/MODEL_BENCHMARK.md`, `docs/phase0_1_ollama_bench.json`,
+`docs/phase0_1_lmstudio_bench.json`, `docs/phase0_1_lmstudio_bench_ctx32768_par4.json`,
+`docs/PHASE_0_1_PROGRESS.md`. No system settings were changed, nothing was installed,
+no model was downloaded.

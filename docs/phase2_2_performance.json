@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-21T07:59:07Z",
+  "environment": "Windows 11, Python 3.12.10 .venv, offline mock/scripted provider (no model calls)",
+  "intent": {
+    "samples": 300,
+    "min": 0.057,
+    "median": 0.069,
+    "p95": 0.134,
+    "max": 0.182,
+    "target_ms": 100.0,
+    "within_target": true
+  },
+  "simulated_execution": {
+    "samples": 5,
+    "min": 0.991,
+    "median": 1.084,
+    "p95": 2.32,
+    "max": 2.32,
+    "target_ms": 500.0,
+    "within_target": true
+  },
+  "model_calls": {
+    "deterministic_action": {
+      "state": "completed",
+      "model_calls": 0,
+      "expected_calls": 0,
+      "within_target": true
+    },
+    "chat": {
+      "state": "completed",
+      "model_calls": 1,
+      "expected_calls": 1,
+      "within_target": true
+    },
+    "planner_action": {
+      "state": "completed",
+      "model_calls": 1,
+      "expected_calls": 1,
+      "within_target": true
+    },
+    "planner_one_repair": {
+      "state": "completed",
+      "model_calls": 2,
+      "expected_calls": 2,
+      "within_target": true
+    }
+  },
+  "ui": {
+    "idle_app": {
+      "working_set_mb": 51.8,
+      "private_mb": 31.8,
+      "free_ram_gb": 7.16,
+      "target_mb": 250.0,
+      "within_target": true
+    },
+    "feedback": {
+      "samples": 8,
+      "min": 10.29,
+      "median": 11.065,
+      "p95": 12.324,
+      "max": 12.324,
+      "target_ms": 100.0,
+      "within_target": true
+    }
+  },
+  "note": "Engineering measurements only; UI feedback uses a withdrawn window and MockProvider."
+}

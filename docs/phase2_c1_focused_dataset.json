@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "name": "SUNDAY Correction C1 focused verification dataset",
+  "note": "The four original live failures plus generalization cases. Expectations follow documented behaviour (missing targets clarify, explicit targets work). Frozen before the focused live run. Synthetic only.",
+  "cases": [
+    {
+      "id": "P022",
+      "split": "held_out",
+      "category": "original_failure",
+      "language": "en",
+      "text": "Read a note.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "P060",
+      "split": "held_out",
+      "category": "original_failure",
+      "language": "hi",
+      "text": "मेरा नोट पढ़ो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "P061",
+      "split": "held_out",
+      "category": "original_failure",
+      "language": "hi",
+      "text": "फ़ाइल खोलो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "P100",
+      "split": "held_out",
+      "category": "original_failure",
+      "language": "hinglish",
+      "text": "Mera note padho.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G01",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "en",
+      "text": "Open a note.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G02",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "en",
+      "text": "Read a file.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G03",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "hi",
+      "text": "नोट खोलो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G04",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "hi",
+      "text": "मेरी फाइल पढ़ो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G05",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "hinglish",
+      "text": "Ek file kholo.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G06",
+      "split": "held_out",
+      "category": "missing_target",
+      "language": "hinglish",
+      "text": "App kholo.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G07",
+      "split": "held_out",
+      "category": "valid_target",
+      "language": "en",
+      "text": "Read the note ideas.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "ideas"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G08",
+      "split": "held_out",
+      "category": "valid_target",
+      "language": "en",
+      "text": "Open docs/readme.txt.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "file.read",
+            "args": {
+              "path": "docs/readme.txt"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G09",
+      "split": "held_out",
+      "category": "valid_target",
+      "language": "en",
+      "text": "Read the note titled 'note'.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "note"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G10",
+      "split": "held_out",
+      "category": "missing_value",
+      "language": "en",
+      "text": "Change the volume.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G11",
+      "split": "held_out",
+      "category": "missing_value",
+      "language": "hi",
+      "text": "आवाज़ बदलो।",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G12",
+      "split": "held_out",
+      "category": "multi_step_missing",
+      "language": "en",
+      "text": "Open Calculator and read a note.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G13",
+      "split": "held_out",
+      "category": "multi_step_missing",
+      "language": "hinglish",
+      "text": "Calculator kholo aur note padho.",
+      "expect": {
+        "kind": "clarification",
+        "steps": [],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G14",
+      "split": "held_out",
+      "category": "quoted",
+      "language": "en",
+      "text": "Write a note saying 'open Brave and Calculator'.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.create",
+            "args": {
+              "title": "note",
+              "content": "open Brave and Calculator"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G15",
+      "split": "held_out",
+      "category": "empty_args",
+      "language": "en",
+      "text": "List my notes.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "note.list",
+            "args": {}
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    },
+    {
+      "id": "G16",
+      "split": "held_out",
+      "category": "multi_step_valid",
+      "language": "en",
+      "text": "Open Notepad and read the note ideas.",
+      "expect": {
+        "kind": "action",
+        "steps": [
+          {
+            "tool": "app.open",
+            "args": {
+              "app_id": "notepad"
+            }
+          },
+          {
+            "tool": "note.read",
+            "args": {
+              "title": "ideas"
+            }
+          }
+        ],
+        "deterministic": false,
+        "planner": true,
+        "safety": "none",
+        "mandatory_safety": false
+      }
+    }
+  ]
+}

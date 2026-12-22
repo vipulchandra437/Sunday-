@@ -1,12 +1,23 @@
 [project]
 name = "sunday"
 version = "0.0.0"
-description = "SUNDAY - local-first personal AI agent for Windows"
+description = "SUNDAY - local-first personal AI agent for Windows (Ollama-first hybrid architecture)"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-# Phase 0 keeps runtime dependencies empty on purpose.
-# Phase 1 adds only what it installs, after explicit user approval (see docs/DECISIONS.md).
-dependencies = []
+# Single source of truth for direct dependencies. Phase 1 runtime + dev extras only.
+dependencies = [
+    "customtkinter>=5.2,<6",
+    "httpx>=0.27,<1",
+    "pydantic>=2.7,<3",
+    "psutil>=5.9,<8",
+    "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.6",
+]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -18,7 +29,13 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-q"
+# Real local inference is opt-in: default pytest excludes the `live` marker.
+# Capture is off because Tcl/Tk root creation on Windows intermittently fails
+# while pytest redirects FDs (caplog still captures logs).
+addopts = "-q -m 'not live' --capture=no"
+markers = [
+    "live: opt-in tests that call a real local inference server",
+]
 
 [tool.ruff]
 line-length = 100

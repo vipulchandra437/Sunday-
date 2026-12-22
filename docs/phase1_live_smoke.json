@@ -1,0 +1,41 @@
+{
+  "provider": "ollama",
+  "model": "llama3.2:latest",
+  "model_was_loaded_before": false,
+  "results": [
+    {
+      "lang": "en",
+      "phase": "cold",
+      "ok": true,
+      "ttft_s": 6.71,
+      "total_s": 13.833,
+      "chars": 373
+    },
+    {
+      "lang": "hi",
+      "phase": "warm",
+      "ok": true,
+      "ttft_s": 0.536,
+      "total_s": 19.992,
+      "chars": 383
+    },
+    {
+      "lang": "hinglish",
+      "phase": "warm",
+      "ok": true,
+      "ttft_s": 0.403,
+      "total_s": 6.839,
+      "chars": 245
+    }
+  ],
+  "memory": {
+    "samples": 153,
+    "peak_provider_process_mb": 2887.0,
+    "min_system_free_gb": 6.65,
+    "low_memory_warning_threshold_gb": 1.5,
+    "low_memory_warning_triggered": false,
+    "free_ram_before_gb": 9.08
+  },
+  "all_ok": true,
+  "note": "Synthetic prompts only; client-side measurements; no unload/load performed."
+}

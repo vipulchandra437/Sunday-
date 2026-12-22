@@ -1,0 +1,842 @@
+"""Multilingual intent recognition and deterministic command routing.
+
+Deterministic matches never call a model. Negated and quoted command text is
+treated as inert: no action is produced from it.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from sunday.core.schemas import (
+    DetectedCommand,
+    IntentCategory,
+    IntentResult,
+    ToolCategory,
+)
+
+MAX_INPUT_LENGTH = 4000
+
+APP_ALIASES: dict[str, str] = {
+    "calculator": "calculator",
+    "calc": "calculator",
+    "कैलकुलेटर": "calculator",
+    "notepad": "notepad",
+    "note pad": "notepad",
+    "नोटपैड": "notepad",
+    "brave": "brave",
+    "brave browser": "brave",
+    "browser": "brave",
+    "ब्रेव": "brave",
+    "ब्राउज़र": "brave",
+}
+
+_APP = "|".join(sorted((re.escape(alias) for alias in APP_ALIASES), key=len, reverse=True))
+
+# Devanagari vowel signs are combining marks (not \w in Python's re), so plain \b
+# fails at the end of words like "बैटरी". Include letters/marks but not danda.
+_WORD_CHARS = r"A-Za-z0-9_\u0900-\u0963\u0966-\u097F"
+
+
+def _token(pattern: str) -> str:
+    return rf"(?<![{_WORD_CHARS}])(?:{pattern})(?![{_WORD_CHARS}])"
+
+
+_OPEN_EN = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?:open|launch|start)\s+(?:the\s+)?(?P<app>{_APP})(?![{_WORD_CHARS}])",
+    re.I,
+)
+_OPEN_INLINE = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?P<app>{_APP})\s+(?:ko\s+)?"
+    rf"(?:open|kholo|khol|खोलो|खोल|चालू\s+करो|chalu\s+karo)(?![{_WORD_CHARS}])",
+    re.I,
+)
+_BATTERY = re.compile(_token(r"battery|बैटरी"), re.I)
+_BATTERY_QUERY = re.compile(
+    r"(?:check|status|level|show|percent|percentage|charge|remaining|left|how|much|what|"
+    r"tell|kitni|kitna|kitne|कितनी|कितना|कितने|बताओ|batao|दिखाओ|चेक|शेष|स्थिति)",
+    re.I,
+)
+_MEMORY = re.compile(_token(r"ram|memory|मेमोरी|रैम"), re.I)
+_MEMORY_QUERY = re.compile(
+    r"(?:check|usage|status|show|free|used|available|how|much|what|tell|kitni|kitna|kitne|"
+    r"कितनी|कितना|कितने|बताओ|batao|दिखाओ|चेक|उपयोग|शेष|स्थिति)",
+    re.I,
+)
+# A status question must be about the current device/reading, not general "how does a battery work".
+_STATUS_CONTEXT = re.compile(
+    r"(?:my|meri|mera|mere|मेरा|मेरी|मेरे|this|current|device|computer|pc|laptop|लैपटॉप|"
+    r"सिस्टम|status|level|percent|percentage|charge|remaining|left|available|free|used|"
+    r"usage|check|show|tell|display|kitni|kitna|kitne|कितनी|कितना|कितने|बताओ|दिखाओ|"
+    r"चेक|स्थिति|स्टेटस|शेष|उपयोग)",
+    re.I,
+)
+_STATUS = re.compile(
+    _token(r"system\s+status|check\s+system|सिस्टम\s+(?:स्टेटस|की\s+स्थिति|स्थिति)"),
+    re.I,
+)
+
+_NUMBER_PATTERN = (
+    r"(?:\d{1,6}\b|zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|"
+    r"forty|fifty|sixty|seventy|eighty|ninety|hundred|ek|do|teen|bees|tees|chaalis|chalis|"
+    r"pachas|sattar|sau|एक|दो|तीन|बीस|तीस|चालीस|पचास|सत्तर|सौ)"
+)
+_VOLUME_SET = re.compile(
+    rf"(?:\b(?:set|change|make|put)\b[^\n]{{0,20}}?\b(?:volume|आवाज़|आवाज)\b[^\n]{{0,12}}?"
+    rf"(?P<value1>{_NUMBER_PATTERN})\s*(?:%|percent|प्रतिशत)?"
+    rf"|\b(?:volume|आवाज़|आवाज)\b[^\n]{{0,12}}?(?P<value2>{_NUMBER_PATTERN})\s*"
+    rf"(?:%|percent|प्रतिशत|kar\s*do|karo|कर\s*दो|करो|सेट\s*करो))",
+    re.I,
+)
+_BRIGHTNESS_WORD = _token(r"brightness|ब्राइटनेस")
+_BRIGHTNESS_SET = re.compile(
+    rf"(?:(?:set|change)\b[^\n]{{0,20}}?{_BRIGHTNESS_WORD}[^\n]{{0,12}}?(?P<value1>{_NUMBER_PATTERN})"
+    rf"|{_BRIGHTNESS_WORD}[^\n]{{0,12}}?(?P<value2>{_NUMBER_PATTERN})\s*"
+    rf"(?:%|percent|प्रतिशत|kar\s*do|karo|कर\s*दो|करो))",
+    re.I,
+)
+_URL_OPEN = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?:open|visit|launch|kholo|khol|खोलो|खोल)\s+"
+    rf"(?:the\s+url\s+)?(?P<url>https?://[^\s<>\"']+)",
+    re.I,
+)
+_VERB = r"(?:read|open|padho|पढ़ो|खोलो|खोल)"
+_TITLE = r"[A-Za-z0-9._\u0900-\u097F-]+(?:\s+[A-Za-z0-9._\u0900-\u097F-]+)*?"
+_FILLER = re.compile(r"\s+(?:please|zara|ज़रा|pls)\s*$", re.I)
+_NOTE_READ = re.compile(
+    rf"(?<![{_WORD_CHARS}]){_VERB}\s+(?:the\s+)?note\s+(?P<title>{_TITLE})\s*$"
+    rf"|(?<![{_WORD_CHARS}])(?:the\s+)?(?P<title2>{_TITLE})\s+note\s+(?:padho|पढ़ो|read)"
+    rf"|नोट\s+(?P<title3>[A-Za-z0-9._\u0900-\u097F-]+)\s+(?:पढ़ो|खोलो)",
+    re.I,
+)
+_NOTE_READ_VERB_FIRST = re.compile(
+    rf"(?<![{_WORD_CHARS}]){_VERB}\s+(?:the\s+)?"
+    rf"(?P<title>[A-Za-z0-9._\u0900-\u097F-]+(?:\s+[A-Za-z0-9._\u0900-\u097F-]+)*?)\s+note\s*[.!?।]?\s*$",
+    re.I,
+)
+_PATH = r"[A-Za-z0-9._/-]+"
+_FILE_READ = re.compile(
+    rf"(?<![{_WORD_CHARS}]){_VERB}\s+(?:the\s+)?file\s+(?P<path>{_PATH})"
+    rf"|(?<![{_WORD_CHARS}])(?:read|open|padho|पढ़ो)\s+"
+    rf"(?P<path2>{_PATH}/[A-Za-z0-9._-]+|[A-Za-z0-9._-]+\.(?:txt|md|csv|json|log|py))"
+    rf"|फ़ाइल\s+(?P<path3>{_PATH})\s+(?:पढ़ो|खोलो|दिखाओ)",
+    re.I,
+)
+_NOTE_LIST = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?:list|show)\s+(?:all\s+)?(?:my\s+)?notes(?![{_WORD_CHARS}])"
+    rf"|(?<![{_WORD_CHARS}])notes?\s+(?:list|dikhao|दिखाओ)(?![{_WORD_CHARS}])"
+    rf"|(?:सभी\s+)?नोट\s+(?:list|दिखाओ)",
+    re.I,
+)
+_SETTING_TO = re.compile(
+    r"(?<![A-Za-z])(?P<name>volume|brightness|आवाज़|ब्राइटनेस)\s+to\s+(?P<value>\d{1,6})",
+    re.I,
+)
+_SEARCH_EN = re.compile(
+    r"^(?:please\s+)?(?:search|google|look\s+up)\s+(?:for\s+)?(?P<query>.+)$", re.I
+)
+_SEARCH_INLINE = re.compile(
+    r"^(?P<query>.+?)\s+(?:search|khojo|खोजो|ढूंढो)\s*(?:karo|kar\s*do|करो|कर\s*दो)?[.!?।]*$",
+    re.I,
+)
+_CANCEL = re.compile(
+    r"^(?:please\s+)?(?:cancel|stop|abort|never\s*mind|nevermind|रद्द|रोको|rok\s*do|rokо)\b",
+    re.I,
+)
+_AMBIGUOUS_OBJECT = re.compile(
+    _token(
+        r"open|close|focus|launch|start|delete|remove|move|rename|trash|kholo|khol|"
+        r"खोलो|खोल|बंद|हटाओ|मिटाओ|चालू"
+    )
+    + r"\s+"
+    + _token(
+        r"it|this|that|these|those|the\s+app|the\s+application|the\s+file|the\s+note|"
+        r"the\s+folder|application|app|file|note|folder|उसे|इसे|यह|इसको|उसको|isko|usko"
+    )
+    + r"|"
+    + _token(r"it|this|that|इसे|उसे|इसको|उसको|isko|usko|यह")
+    + r"\s+"
+    + _token(
+        r"open|close|focus|launch|start|delete|remove|move|rename|kholo|khol|"
+        r"खोलो|खोल|बंद|हटाओ|चालू"
+    ),
+    re.I,
+)
+_OR_CHOICE = re.compile(rf"\b(?:{_APP})\s+(?:or|ya|या)\s+(?:{_APP})\b", re.I)
+_EXPLAIN_PREFIX = re.compile(
+    r"^\s*(?:explain|describe|what\s+is|what\s+does|what\s+do|how\s+(?:do|does|can|to|would)|"
+    r"why|tell\s+me\s+about|meaning\s+of|difference\s+between|samjhao|samjha|kya\s+hai|"
+    r"क्या\s+है|समझाओ|समझाइए)(?![A-Za-z])",
+    re.I,
+)
+# Educational phrasing can appear after the topic ("Binary search kya hai?").
+_EXPLAIN_ANYWHERE = re.compile(
+    _token(
+        r"kya\s+(?:hai|hain|hota|hoti|hote)|samjhao|samjha|samjhaao|matlab|meaning|translate|"
+        r"define|what\s+is|what\s+does|what\s+are|why\s+is|why\s+do|explain|describe|"
+        r"क्या\s+है|समझाओ|समझाइए"
+    ),
+    re.I,
+)
+_HOW_TO_QUESTION = re.compile(
+    _token(r"how\s+(?:do|does|can|to|would|should)|how\s+to|kaise|कैसे"), re.I
+)
+_EDUCATIONAL = re.compile(
+    r"^\s*(?:(?:write|create|generate|give|show|make)\b[^\n]*\b"
+    r"(?:example|code|snippet|program|script|sample)\b|translate|convert|define)\b",
+    re.I,
+)
+_NEGATION = re.compile(_token(r"do\s+not|don't|dont|never|no|not|mat|na|मत|नहीं|मना"), re.I)
+_QUOTES = re.compile(r"\"[^\"]*\"|'[^']*'|“[^”]*”|‘[^’]*’")
+
+_CLAUSE_SPLIT = re.compile(
+    r"\s*(?:,\s*and\s+|,\s*|;\s*|\band\s+then\b|\bthen\b|\band\b|\baur\b|\bphir\b|"
+    r"\bऔर\b|\bफिर\b|\bbut\b|\blekin\b|\bmagar\b|\bपर\b|\bलेकिन\b)\s*",
+    re.I,
+)
+
+_ACTION_HINTS = re.compile(
+    _token(
+        r"open|close|launch|focus|lock|shutdown|shut\s+down|restart|reboot|create|delete|"
+        r"remove|move|rename|write|read|list|find|search|set|change|volume|brightness|note|file|"
+        r"folder|browser|tab|summarize|trash|play|start|"
+        r"खोलो|खोल|बंद|बनाओ|हटाओ|पढ़ो|खोजो|बदलो|करो|चालू|"
+        r"kholo|khol|band|banao|hatao|padho|khojo|badlo|karo|chalu"
+    ),
+    re.I,
+)
+
+_NUMBER_WORDS: dict[str, int] = {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+    "hundred": 100,
+    "ek": 1,
+    "do": 2,
+    "teen": 3,
+    "bees": 20,
+    "tees": 30,
+    "chaalis": 40,
+    "chalis": 40,
+    "pachas": 50,
+    "sattar": 70,
+    "sau": 100,
+    "एक": 1,
+    "दो": 2,
+    "तीन": 3,
+    "बीस": 20,
+    "तीस": 30,
+    "चालीस": 40,
+    "पचास": 50,
+    "सत्तर": 70,
+    "सौ": 100,
+}
+
+_CATEGORY_HINTS: dict[ToolCategory, re.compile] = {
+    ToolCategory.APPLICATIONS: re.compile(
+        _token(
+            r"app|application|open|launch|close|focus|calculator|calc|notepad|brave|"
+            r"kholo|khol|खोलो|खोल|बंद|कैलकुलेटर|नोटपैड|ब्रेव"
+        ),
+        re.I,
+    ),
+    ToolCategory.SYSTEM: re.compile(
+        _token(
+            r"system|battery|ram|memory|volume|brightness|ब्राइटनेस|lock|shutdown|shut\s+down|"
+            r"restart|reboot|status|बैटरी|मेमोरी|आवाज़|सिस्टम|लॉक|शटडाउन|रीस्टार्ट"
+        ),
+        re.I,
+    ),
+    ToolCategory.BROWSER: re.compile(
+        _token(
+            r"browser|search|website|url|google|tab|summarize|summarise|web|page|"
+            r"khojo|खोजो|सर्च|ब्राउज़र|वेबसाइट"
+        ),
+        re.I,
+    ),
+    ToolCategory.FILESYSTEM: re.compile(
+        _token(
+            r"file|files|folder|directory|path|rename|move|delete|trash|list|find|"
+            r"document|documents|फ़ाइल|फाइल|फोल्डर"
+        ),
+        re.I,
+    ),
+    ToolCategory.NOTES: re.compile(_token(r"note|notes|नोट"), re.I),
+}
+
+# Ordinary questions/statements must not be routed as actions just because a word like
+# "band" (close, or music group) appears. An imperative form wins.
+_INFORMATIONAL = re.compile(_token(r"kaun\s*sa|kaunsa|kaun|kya|hai|कौन\s*सा|क्या|है"), re.I)
+_IMPERATIVE = re.compile(
+    _token(
+        r"kholo|khol|band\s+karo|banao|hatao|padho|khojo|badlo|karo|kar\s*do|"
+        r"खोलो|खोल|बंद\s+करो|बनाओ|हटाओ|पढ़ो|खोजो|बदलो|करो|चालू\s+करो"
+    ),
+    re.I,
+)
+# A question about a real tool topic ("what files are in docs") stays actionable.
+_TOPIC_HINTS = re.compile(
+    _token(
+        r"note|notes|file|files|folder|directory|browser|app|application|calculator|notepad|"
+        r"brave|system|battery|ram|memory|volume|brightness|lock|shutdown|restart|tab|url|"
+        r"नोट|फ़ाइल|फाइल|फोल्डर|ब्राउज़र|सिस्टम|बैटरी|मेमोरी|रैम|आवाज़|ब्राइटनेस|लॉक"
+    ),
+    re.I,
+)
+
+# Note bodies are data: action words after a payload marker are not separate requests.
+_NOTE_PAYLOAD = re.compile(
+    r"(?:write|create|make|save|banao|बनाओ)\s+(?:a\s+)?note\b[^\n]{0,60}?"
+    r"(?:saying|that\s+says|containing|content|about|जिसमें|likha)",
+    re.I,
+)
+
+# Explicit ordering: "A before B", "A after B", "After B, A", "X ke baad Y".
+# Rewritten into an ordered clause list; never applied inside quotes, payloads or searches.
+_ORDER_MARKER = re.compile(
+    r"(?<![A-Za-z])(?P<marker>before|after)(?![A-Za-z])"
+    r"|(?P<hi>ke\s+baad|ke\s+pehle|se\s+pehle|के\s+बाद|के\s+पहले|से\s+पहले)",
+    re.I,
+)
+_GERUNDS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?<![A-Za-z])opening(?![A-Za-z])", re.I), "open"),
+    (re.compile(r"(?<![A-Za-z])reading(?![A-Za-z])", re.I), "read"),
+    (re.compile(r"(?<![A-Za-z])kholne(?![A-Za-z])", re.I), "kholo"),
+    (re.compile(r"(?<![A-Za-z])padhne(?![A-Za-z])", re.I), "padho"),
+    (re.compile("खोलने"), "खोलो"),
+    (re.compile("पढ़ने"), "पढ़ो"),
+)
+_BEFORE_MARKERS = frozenset({"before", "ke pehle", "se pehle", "के पहले", "से पहले"})
+
+
+def _normalize_gerunds(text: str) -> str:
+    for pattern, replacement in _GERUNDS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def _order_marker(text: str) -> re.Match[str] | None:
+    spans = _quoted_spans(text)
+    return next(
+        (
+            candidate
+            for candidate in _ORDER_MARKER.finditer(text)
+            if not _inside_quotes(candidate.start(), spans)
+        ),
+        None,
+    )
+
+
+def _ordering_rewrite(text: str) -> str | None:
+    match = _order_marker(text)
+    if match is None:
+        return None
+    marker = (match.group("marker") or match.group("hi") or "").lower()
+    postposition = match.group("hi") is not None
+    left = text[: match.start()].strip(" ,.;")
+    right = text[match.end() :].strip(" ,.;")
+    if not left and not right:
+        return None
+    if not left:
+        parts = right.split(",", 1)
+        anchor, other = parts[0], (parts[1] if len(parts) > 1 else "")
+    elif not right:
+        return None
+    else:
+        anchor, other = (left, right) if postposition else (right, left)
+    anchor = _normalize_gerunds(anchor.strip())
+    other = _normalize_gerunds(other.strip())
+    if not anchor or not other:
+        return None
+    ordered = [other, anchor] if marker in _BEFORE_MARKERS else [anchor, other]
+    return ", ".join(ordered)
+
+
+_LANGUAGE_MARKERS = re.compile(
+    r"\b(?:karo|kholo|khol|kitni|kitna|hai|hain|bhai|yaar|nahi|nahin|mat|kar\s*do|"
+    r"batao|samjhao|kya|meri|mera)\b",
+    re.I,
+)
+
+
+@dataclass(frozen=True)
+class _Match:
+    commands: tuple[DetectedCommand, ...]
+    restrictions: tuple[str, ...]
+    matched: bool
+
+
+def normalize(text: str) -> str:
+    """Whitespace normalization that preserves Devanagari and punctuation."""
+    return " ".join(text.replace("\u200d", "").replace("\u200c", "").split())
+
+
+def detect_language(text: str) -> str:
+    if re.search(r"[\u0900-\u097F]", text):
+        return "hi"
+    if _LANGUAGE_MARKERS.search(text):
+        return "hinglish"
+    return "en"
+
+
+def mentioned_apps(text: str) -> list[str]:
+    found: list[str] = []
+    lowered = text.lower()
+    for alias, app in APP_ALIASES.items():
+        if re.search(rf"(?<![\w]){re.escape(alias)}(?![\w])", lowered) and app not in found:
+            found.append(app)
+    return found
+
+
+def _parse_number(token: str) -> int | None:
+    token = token.strip().lower()
+    if token.isdigit():
+        return int(token)
+    return _NUMBER_WORDS.get(token)
+
+
+def _quoted_spans(text: str) -> list[tuple[int, int]]:
+    return [(m.start(), m.end()) for m in _QUOTES.finditer(text)]
+
+
+def _inside_quotes(position: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start <= position < end for start, end in spans)
+
+
+def _negated(clause: str, match_start: int) -> bool:
+    prefix = clause[:match_start]
+    return bool(_NEGATION.search(prefix))
+
+
+def _command(
+    tool: str, args: dict[str, object], source: str, problem: str | None = None
+) -> DetectedCommand:
+    return DetectedCommand(tool=tool, args=args, source_text=source[:200], problem=problem)
+
+
+def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
+    text = clause.strip()
+    if not text:
+        return _Match((), (), False)
+    spans = _quoted_spans(text)
+    commands: list[DetectedCommand] = []
+    restrictions: list[str] = []
+    matched = False
+
+    for pattern in (_OPEN_EN, _OPEN_INLINE):
+        for match in pattern.finditer(text):
+            if _inside_quotes(match.start(), spans):
+                continue
+            matched = True
+            app = APP_ALIASES[match.group("app").lower()]
+            if _negated(text, match.start()):
+                restrictions.append(f"do not open {app}")
+            else:
+                commands.append(_command("app.open", {"app_id": app}, match.group(0)))
+            break
+
+    url_match = _URL_OPEN.search(text) if mixed else None
+    if url_match and not _inside_quotes(url_match.start(), spans):
+        matched = True
+        url = url_match.group("url").rstrip(".,;!?।)]")
+        commands.append(_command("browser.open", {"url": url}, url_match.group(0)))
+
+    note_match = _NOTE_READ.search(text) if mixed else None
+    if note_match and not _inside_quotes(note_match.start(), spans):
+        title = _FILLER.sub(
+            "",
+            note_match.group("title")
+            or note_match.group("title2")
+            or note_match.group("title3")
+            or "",
+        )
+        title = title.strip().rstrip(".,;!?।")
+        if title.lower() in ("a", "an", "the"):
+            title = ""
+        if title:
+            matched = True
+            commands.append(_command("note.read", {"title": title}, note_match.group(0)))
+
+    verb_first = _NOTE_READ_VERB_FIRST.search(text) if mixed else None
+    if verb_first and not _inside_quotes(verb_first.start(), spans):
+        title = _FILLER.sub("", verb_first.group("title")).strip().rstrip(".,;!?।")
+        if title.lower() in ("a", "an", "the"):
+            title = ""
+        if title:
+            matched = True
+            commands.append(_command("note.read", {"title": title}, verb_first.group(0)))
+
+    list_match = _NOTE_LIST.search(text) if mixed else None
+    if list_match and not _inside_quotes(list_match.start(), spans):
+        matched = True
+        commands.append(_command("note.list", {}, list_match.group(0)))
+
+    file_match = _FILE_READ.search(text) if mixed else None
+    if file_match and not _inside_quotes(file_match.start(), spans):
+        path = (
+            file_match.group("path") or file_match.group("path2") or file_match.group("path3") or ""
+        )
+        path = path.strip().rstrip(".,;!?।")
+        if path:
+            matched = True
+            commands.append(_command("file.read", {"path": path}, file_match.group(0)))
+
+    for query_pattern, tool in (
+        (_BATTERY_QUERY, "system.battery"),
+        (_MEMORY_QUERY, "system.memory"),
+    ):
+        keyword = _BATTERY if tool == "system.battery" else _MEMORY
+        keyword_match = keyword.search(text)
+        if keyword_match and query_pattern.search(text) and _STATUS_CONTEXT.search(text):
+            if _inside_quotes(keyword_match.start(), spans):
+                continue
+            matched = True
+            if _negated(text, keyword_match.start()):
+                restrictions.append(f"do not check {tool.split('.')[1]}")
+            else:
+                commands.append(_command(tool, {}, keyword_match.group(0)))
+            break
+
+    status_match = _STATUS.search(text)
+    if status_match and not _inside_quotes(status_match.start(), spans):
+        matched = True
+        if _negated(text, status_match.start()):
+            restrictions.append("do not check system status")
+        else:
+            commands.append(_command("system.status", {}, status_match.group(0)))
+
+    for pattern, tool, label, maximum in (
+        (_VOLUME_SET, "system.volume", "Volume", 100),
+        (_BRIGHTNESS_SET, "system.brightness", "Brightness", 100),
+    ):
+        match = pattern.search(text)
+        if match is None or _inside_quotes(match.start(), spans):
+            continue
+        matched = True
+        raw = match.group("value1") or match.group("value2") or ""
+        value = _parse_number(raw)
+        # A leading minus is part of the number: "-10" is invalid, never silently 10.
+        span_start = match.start("value1") if match.group("value1") else match.start("value2")
+        if value is not None and span_start > 0 and text[span_start - 1] in "-−":
+            value = -value
+        if _negated(text, match.start()):
+            restrictions.append(f"do not change {label.lower()}")
+            continue
+        if value is None:
+            continue
+        if value < 0 or value > maximum:
+            commands.append(
+                _command(
+                    tool,
+                    {"value": value},
+                    match.group(0),
+                    problem=f"{label} must be between 0 and {maximum}.",
+                )
+            )
+        else:
+            commands.append(_command(tool, {"value": value}, match.group(0)))
+
+    seen_settings = {command.tool for command in commands}
+    for to_match in _SETTING_TO.finditer(text) if mixed else ():
+        if _inside_quotes(to_match.start(), spans):
+            continue
+        name = to_match.group("name").lower()
+        tool = "system.volume" if name in ("volume", "आवाज़") else "system.brightness"
+        if tool in seen_settings:
+            continue
+        matched = True
+        value = int(to_match.group("value"))
+        label = "Volume" if tool == "system.volume" else "Brightness"
+        if _negated(text, to_match.start()):
+            restrictions.append(f"do not change {label.lower()}")
+            continue
+        if value > 100:
+            commands.append(
+                _command(
+                    tool,
+                    {"value": value},
+                    to_match.group(0),
+                    problem=f"{label} must be between 0 and 100.",
+                )
+            )
+        else:
+            commands.append(_command(tool, {"value": value}, to_match.group(0)))
+        seen_settings.add(tool)
+
+    search = _SEARCH_EN.match(text) or _SEARCH_INLINE.match(text)
+    if search is not None and not _inside_quotes(search.start(), spans):
+        query = search.group("query").strip(" ?.!")
+        if query and not _EXPLAIN_PREFIX.match(query):
+            matched = True
+            if _negated(text, search.start()):
+                restrictions.append(f"do not search for {query}")
+            else:
+                commands.append(_command("browser.search", {"query": query}, search.group(0)))
+
+    # A negated clause that names no registered target is still an explicit restriction.
+    if not commands and not restrictions and _NEGATION.search(text) and _ACTION_HINTS.search(text):
+        restrictions.append(text[:200])
+        matched = True
+
+    # A search request's text is a query, not an app-open instruction:
+    # "Search for how to open Brave and Calculator."
+    if any(command.tool == "browser.search" for command in commands):
+        commands = [command for command in commands if command.tool != "app.open"]
+
+    return _Match(tuple(commands), tuple(restrictions), matched)
+
+
+def _split_clauses(text: str) -> list[str]:
+    """Split action clauses without splitting inside quoted content."""
+    spans = _quoted_spans(text)
+    if not spans:
+        return [clause for clause in _CLAUSE_SPLIT.split(text) if clause.strip()]
+    saved: list[str] = []
+    parts: list[str] = []
+    last = 0
+    for index, (start, end) in enumerate(spans):
+        saved.append(text[start:end])
+        parts.append(text[last:start])
+        parts.append(f" \u0000{index}\u0000 ")
+        last = end
+    parts.append(text[last:])
+    clauses = [clause for clause in _CLAUSE_SPLIT.split("".join(parts)) if clause.strip()]
+    restored: list[str] = []
+    for clause in clauses:
+        for index, span in enumerate(saved):
+            clause = clause.replace(f"\u0000{index}\u0000", span)
+        restored.append(clause)
+    return restored
+
+
+def _propagate_shared_open(matches: list[_Match], clauses: list[str]) -> list[_Match]:
+    """A shared application-open verb is copied to adjacent verb-less clauses.
+
+    "Open Brave and Calculator." (verb first) and "ब्रेव और नोटपैड खोलो।" (verb last)
+    both become two ordered app.open commands. Only application opening is propagated;
+    searches, notes and any negated or already matched clause are left untouched.
+    """
+    result = list(matches)
+
+    def can_fill(index: int) -> list[str] | None:
+        current = matches[index]
+        if current.matched or current.commands or current.restrictions:
+            return None
+        clause = clauses[index]
+        if _NEGATION.search(clause) or _QUOTES.search(clause):
+            return None
+        if _ACTION_HINTS.search(clause):
+            return None  # a verb-less clause only; "focus Calculator" must not become open
+        apps = mentioned_apps(clause)
+        return apps if len(apps) == 1 else None
+
+    for index in range(1, len(result)):
+        apps = can_fill(index)
+        if apps is None:
+            continue
+        if any(command.tool == "app.open" for command in result[index - 1].commands):
+            result[index] = _Match(
+                (_command("app.open", {"app_id": apps[0]}, clauses[index]),), (), True
+            )
+    for index in range(len(result) - 2, -1, -1):
+        apps = can_fill(index)
+        if apps is None:
+            continue
+        if any(command.tool == "app.open" for command in result[index + 1].commands):
+            result[index] = _Match(
+                (_command("app.open", {"app_id": apps[0]}, clauses[index]),), (), True
+            )
+    return result
+
+
+def _dedupe(commands: list[DetectedCommand]) -> list[DetectedCommand]:
+    seen: set[tuple[str, str]] = set()
+    result: list[DetectedCommand] = []
+    for command in commands:
+        key = (command.tool, repr(sorted(command.args.items())))
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(command)
+    return result
+
+
+def select_tool_categories(text: str) -> list[ToolCategory]:
+    """Conservative keyword-based catalog selection (never all tools by default)."""
+    selected = [category for category, pattern in _CATEGORY_HINTS.items() if pattern.search(text)]
+    if re.search(
+        r"(?:[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+|\.(?:txt|md|csv|json|log|py)\b)", text, re.I
+    ):
+        if ToolCategory.FILESYSTEM not in selected:
+            selected.append(ToolCategory.FILESYSTEM)
+    if re.search(r"https?://\S+|www\.\S+", text, re.I):
+        if ToolCategory.BROWSER not in selected:
+            selected.append(ToolCategory.BROWSER)
+    if not selected:
+        # Action-like but unrecognised: offer the everyday categories only.
+        return [ToolCategory.APPLICATIONS, ToolCategory.SYSTEM, ToolCategory.BROWSER]
+    return selected
+
+
+def _is_status_query(text: str) -> bool:
+    return bool(
+        (_BATTERY.search(text) and _BATTERY_QUERY.search(text) and _STATUS_CONTEXT.search(text))
+        or (_MEMORY.search(text) and _MEMORY_QUERY.search(text) and _STATUS_CONTEXT.search(text))
+        or _STATUS.search(text)
+    )
+
+
+def analyze(text: str) -> IntentResult:
+    """Classify one user message without any model call."""
+    normalized = normalize(text)
+    if not normalized:
+        raise ValueError("Empty request.")
+    if len(normalized) > MAX_INPUT_LENGTH:
+        raise ValueError("Request is too long.")
+    base = {
+        "normalized_text": normalized,
+        "tool_categories": select_tool_categories(normalized),
+    }
+
+    if _CANCEL.match(normalized):
+        return IntentResult(category=IntentCategory.CANCEL, reason="Explicit cancel/stop.", **base)
+
+    if _HOW_TO_QUESTION.search(normalized):
+        return IntentResult(category=IntentCategory.CHAT, reason="Explanation/question.", **base)
+    if _EXPLAIN_PREFIX.match(normalized) and not _is_status_query(normalized):
+        return IntentResult(category=IntentCategory.CHAT, reason="Explanation/question.", **base)
+    if _EXPLAIN_ANYWHERE.search(normalized) and not _is_status_query(normalized):
+        return IntentResult(category=IntentCategory.CHAT, reason="Explanation/question.", **base)
+    if _EDUCATIONAL.match(normalized):
+        return IntentResult(
+            category=IntentCategory.CHAT, reason="Educational/translation request.", **base
+        )
+
+    ambiguous = _AMBIGUOUS_OBJECT.search(normalized)
+    if ambiguous and not (
+        re.search(r"[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+", normalized)
+        and re.search(r"\b(?:file|folder|note)\b", ambiguous.group(0), re.I)
+    ):
+        return IntentResult(
+            category=IntentCategory.CLARIFICATION,
+            ambiguity=(
+                "Which app or item do you mean? Please name it (for example Calculator or Notepad)."
+            ),
+            **base,
+        )
+    if _OR_CHOICE.search(normalized):
+        return IntentResult(
+            category=IntentCategory.CLARIFICATION,
+            ambiguity="Please choose one app; I can only handle one target at a time.",
+            **base,
+        )
+
+    payload = _NOTE_PAYLOAD.search(normalized)
+    matching_text = normalized[: payload.end()] if payload else normalized
+    if not (_SEARCH_EN.match(matching_text) or _SEARCH_INLINE.match(matching_text)):
+        rewritten = _ordering_rewrite(matching_text)
+        if rewritten is not None:
+            ordered_clauses = _split_clauses(rewritten)
+            ordered_matches = [_match_clause(clause, mixed=True) for clause in ordered_clauses]
+            if all(
+                match.matched for match in _propagate_shared_open(ordered_matches, ordered_clauses)
+            ):
+                matching_text = rewritten
+            else:
+                rewritten = None
+        if rewritten is None and _order_marker(matching_text) is not None:
+            # An ordering word was found but the two sides could not be ordered safely.
+            return IntentResult(
+                category=IntentCategory.CLARIFICATION,
+                ambiguity=(
+                    "I could not tell which action should run first. "
+                    "Please state the order or split the request."
+                ),
+                **base,
+            )
+    clauses = _split_clauses(matching_text)
+    commands: list[DetectedCommand] = []
+    restrictions: list[str] = []
+    if len(clauses) > 1:
+        matches = [_match_clause(clause, mixed=True) for clause in clauses]
+        matches = _propagate_shared_open(matches, clauses)
+        if all(m.matched for m in matches):
+            for match in matches:
+                commands.extend(match.commands)
+                restrictions.extend(match.restrictions)
+        elif any(m.matched for m in matches):
+            # Only accept a whole-message fast path (e.g. a search query containing "and").
+            # Partial matches must not silently drop the remaining clause.
+            single = _match_clause(matching_text)
+            if (
+                single.commands
+                and not single.restrictions
+                and all(c.source_text.strip() == matching_text for c in single.commands)
+            ):
+                commands = list(single.commands)
+                restrictions = list(single.restrictions)
+    if not commands and not restrictions and len(clauses) <= 1:
+        single = _match_clause(matching_text)
+        commands = list(single.commands)
+        restrictions = list(single.restrictions)
+
+    deduped = _dedupe(commands)
+    if len(deduped) > 5:
+        return IntentResult(
+            category=IntentCategory.CLARIFICATION,
+            restrictions=restrictions[:10],
+            ambiguity="I can handle at most 5 actions at once; please split the request.",
+            **base,
+        )
+    commands = deduped[:5]
+    restrictions = restrictions[:10]
+
+    if commands:
+        category = IntentCategory.MULTI_ACTION if len(commands) > 1 else IntentCategory.ACTION
+        return IntentResult(
+            category=category,
+            commands=commands,
+            restrictions=restrictions,
+            **base,
+        )
+    if restrictions:
+        return IntentResult(
+            category=IntentCategory.CHAT,
+            restrictions=restrictions,
+            reason="Only negated instructions; no action requested.",
+            **base,
+        )
+    if (
+        _INFORMATIONAL.search(normalized)
+        and not _IMPERATIVE.search(normalized)
+        and not _TOPIC_HINTS.search(normalized)
+    ):
+        return IntentResult(
+            category=IntentCategory.CHAT,
+            reason="Informational question or statement; no imperative action.",
+            **base,
+        )
+    if _ACTION_HINTS.search(_QUOTES.sub(" ", normalized)):
+        return IntentResult(
+            category=IntentCategory.ACTION,
+            reason="Action-like request; needs planning.",
+            **base,
+        )
+    return IntentResult(category=IntentCategory.CHAT, **base)

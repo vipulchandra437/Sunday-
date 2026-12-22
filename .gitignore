@@ -65,3 +65,6 @@ Desktop.ini
 .DS_Store
 .idea/
 .vscode/
+
+# --- Local recovery snapshots (Phase 2.1) -----------------------------------
+snapshots/
