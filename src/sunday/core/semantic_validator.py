@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from sunday.core.intent import analyze, mentioned_apps
+from sunday.core.intent import analyze, mentioned_apps, payload_free
 from sunday.core.registry import ToolRegistry
 from sunday.core.schemas import (
     ActionPlan,
@@ -412,7 +412,7 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
     Deliberately conservative: it only derives a requirement from an explicit operation
     word, optionally with a target. It never invents a capability and quoted text is inert.
     """
-    text = _QUOTED.sub(" ", request_text)
+    text = payload_free(_QUOTED.sub(" ", request_text))
     for restriction in intent.restrictions:
         text = re.sub(re.escape(restriction), " ", text, flags=re.I)  # not a request
     injection = _INJECTION.search(text)
@@ -726,7 +726,7 @@ def validate_plan(
 
     # Every action must be justified by the request or by an earlier step's result.
     requested_tools = {command.tool for command in intent.commands}
-    cue = _cues(_QUOTED.sub(" ", request_text))  # quoted text is inert, never a request
+    cue = _cues(payload_free(_QUOTED.sub(" ", request_text)))  # quoted/note text is data
     unjustified = [
         step.tool
         for index, step in enumerate(plan.steps, start=1)

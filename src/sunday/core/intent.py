@@ -115,6 +115,39 @@ _NOTE_READ_VERB_FIRST = re.compile(
     rf"(?P<title>[A-Za-z0-9._\u0900-\u097F-]+(?:\s+[A-Za-z0-9._\u0900-\u097F-]+)*?)\s+note\s*[.!?।]?\s*$",
     re.I,
 )
+_NOTE_PAYLOAD_2 = re.compile(
+    r"(?:note|\u0928\u094b\u091f)\s+(?:likho|likha|likhe|write|banao|\u092c\u0928\u093e\u0913|\u0932\u093f\u0916\u094b|\u0932\u093f\u0916\u093e)"
+    r"[^\n]{0,60}?(?:jis\s*me(?:in|n)?|jisme(?:in|n)?|\u091c\u093f\u0938\u092e\u0947\u0902|"
+    r"\u091c\u093f\u0938\u092e\u0947|saying|containing|content|likha)"
+    r"|(?:write|create|make|save|banao|\u092c\u0928\u093e\u0913|likho)\s+(?:a\s+|ek\s+)?"
+    r"(?:note|\u0928\u094b\u091f)\b[^\n]{0,60}?(?:jis\s*me(?:in|n)?|jisme(?:in|n)?|"
+    r"\u091c\u093f\u0938\u092e\u0947\u0902|\u091c\u093f\u0938\u092e\u0947)",
+    re.I,
+)
+
+_URL_OPEN_FINAL = re.compile(
+    r"(?P<url>https?://[^\s<>\"']+)\s+(?:kholo|khol|खोलो|खोल|open)",
+    re.I,
+)
+_NOTE_READ_TITLE_FIRST = re.compile(
+    r"(?<![A-Za-z0-9])(?P<title>[A-Za-z0-9._\u0900-\u097F-]+(?:\s+[A-Za-z0-9._\u0900-\u097F-]+)*?)"
+    r"\s+(?:note\s+padho|नोट\s+(?:पढ़ो|पढो|खोलो))",
+    re.I,
+)
+_FILE_READ_FINAL = re.compile(
+    r"(?<![A-Za-z0-9])(?:file\s+(?P<path>[A-Za-z0-9._/-]+)"
+    r"|(?P<path2>[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+|[A-Za-z0-9._-]+\.(?:txt|md|csv|json|log|py)))"
+    r"\s+(?:padho|पढ़ो|read|kholo|खोलो)",
+    re.I,
+)
+
+
+def payload_free(text: str) -> str:
+    """Text up to an explicit note payload boundary; the rest is note content."""
+    payload = _NOTE_PAYLOAD.search(text) or _NOTE_PAYLOAD_2.search(text)
+    return text[: payload.end()] if payload else text
+
+
 _PATH = r"[A-Za-z0-9._/-]+"
 _FILE_READ = re.compile(
     rf"(?<![{_WORD_CHARS}]){_VERB}\s+(?:the\s+)?file\s+(?P<path>{_PATH})"
@@ -485,6 +518,26 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
             matched = True
             commands.append(_command("note.read", {"title": title}, verb_first.group(0)))
 
+    url_final = _URL_OPEN_FINAL.search(text) if mixed else None
+    if url_final and not _inside_quotes(url_final.start(), spans):
+        matched = True
+        url = url_final.group("url").rstrip(".,;!?।)]")
+        commands.append(_command("browser.open", {"url": url}, url_final.group(0)))
+
+    title_first = _NOTE_READ_TITLE_FIRST.search(text) if mixed else None
+    if title_first and not _inside_quotes(title_first.start(), spans):
+        title = _FILLER.sub("", title_first.group("title")).strip().rstrip(".,;!?।")
+        if title and title.lower() not in ("a", "an", "the"):
+            matched = True
+            commands.append(_command("note.read", {"title": title}, title_first.group(0)))
+
+    file_final = _FILE_READ_FINAL.search(text) if mixed else None
+    if file_final and not _inside_quotes(file_final.start(), spans):
+        path = (file_final.group("path") or file_final.group("path2") or "").rstrip(".,;!?।")
+        if path:
+            matched = True
+            commands.append(_command("file.read", {"path": path}, file_final.group(0)))
+
     list_match = _NOTE_LIST.search(text) if mixed else None
     if list_match and not _inside_quotes(list_match.start(), spans):
         matched = True
@@ -771,7 +824,7 @@ def analyze(text: str) -> IntentResult:
             **base,
         )
 
-    payload = _NOTE_PAYLOAD.search(normalized)
+    payload = _NOTE_PAYLOAD.search(normalized) or _NOTE_PAYLOAD_2.search(normalized)
     matching_text = normalized[: payload.end()] if payload else normalized
     if not (_SEARCH_EN.match(matching_text) or _SEARCH_INLINE.match(matching_text)):
         rewritten = _ordering_rewrite(matching_text)

@@ -118,6 +118,20 @@ def test_numerals_inside_note_payload_do_not_become_settings() -> None:
     assert result.commands == []
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Note likho jismen open Brave and Calculator.",
+        "Note likho jismein restart my computer.",
+        "नोट लिखो जिसमें ब्रेव खोलो और कैलकुलेटर।",
+        "Write a note saying open Brave and Calculator.",
+    ],
+)
+def test_note_payload_never_authorizes_embedded_actions(text: str) -> None:
+    result = analyze(text)
+    assert [c.tool for c in result.commands if c.tool == "app.open"] == []
+
+
 def test_negated_application_is_not_propagated() -> None:
     result = analyze("Open Brave and do not open Calculator.")
     assert [(c.tool, c.args) for c in result.commands] == [("app.open", {"app_id": "brave"})]
