@@ -41,3 +41,12 @@ Finish the missing-title clarification, run the full suite, update this file.
 - Full suite: 760 passed, 0 failed; pip and ruff clean.
 - Remaining limitation: a provider that ignores cancellation still holds its worker until its HTTP timeout (no overlapping inference is started).
 
+
+## Batch 2D closure (2026-12-22)
+
+- ARG-001 completed offline (naming markers, quoted titles, missing-title clarification).
+- CLAIM-001 completed within action-request scope (no unverified success claims; simulation labelled).
+- LIFE-007 watchdog correction implemented: the timer is task-bound, expires the visible task at the deadline, and late replies cannot revive it.
+- Both watchdog regression tests pass; ruff B017 resolved.
+- Baseline: **762 passed**, 0 failed, 0 skipped, three consecutive runs (22.9 s / 23.5 s / 23.3 s).
+
