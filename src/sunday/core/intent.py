@@ -207,6 +207,8 @@ _ACTION_HINTS = re.compile(
     re.I,
 )
 
+_NEGATIVE_PREFIX = re.compile(r"(?:^|[\s(])(?:-|−|minus|negative|neg|माइनस|निगेटिव)\s*$", re.I)
+
 _NUMBER_WORDS: dict[str, int] = {
     "zero": 0,
     "one": 1,
@@ -532,9 +534,9 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
         matched = True
         raw = match.group("value1") or match.group("value2") or ""
         value = _parse_number(raw)
-        # A leading minus is part of the number: "-10" is invalid, never silently 10.
+        # A leading minus/negative word is part of the number: "-10" is invalid, never 10.
         span_start = match.start("value1") if match.group("value1") else match.start("value2")
-        if value is not None and span_start > 0 and text[span_start - 1] in "-−":
+        if value is not None and _NEGATIVE_PREFIX.search(text[:span_start]):
             value = -value
         if _negated(text, match.start()):
             restrictions.append(f"do not change {label.lower()}")
@@ -579,6 +581,27 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
         else:
             commands.append(_command(tool, {"value": value}, to_match.group(0)))
         seen_settings.add(tool)
+
+    for name, tool, label in (
+        ("volume", "system.volume", "Volume"),
+        ("brightness", "system.brightness", "Brightness"),
+    ):
+        negated_value = re.search(
+            rf"(?:{name}|{'आवाज़' if name == 'volume' else 'ब्राइटनेस'})[^\n]{{0,12}}?"
+            rf"(?:minus|negative|neg|माइनस|निगेटिव|-|−)\s*(\d{{1,6}})",
+            text,
+            re.I,
+        )
+        if negated_value and not any(command.tool == tool for command in commands):
+            matched = True
+            commands.append(
+                _command(
+                    tool,
+                    {"value": -int(negated_value.group(1))},
+                    negated_value.group(0),
+                    problem=f"{label} must be between 0 and 100.",
+                )
+            )
 
     search = _SEARCH_EN.match(text) or _SEARCH_INLINE.match(text)
     if search is not None and not _inside_quotes(search.start(), spans):

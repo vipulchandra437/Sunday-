@@ -143,3 +143,38 @@ def test_clarification_category_follows_the_request_not_the_model_tool() -> None
     assert clarification_question("App kholo.", [note_problem]) == (
         "Aap kaunsa app kholna chahte hain?"
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Set volume to minus 10.",
+        "Volume minus 10 karo.",
+        "Brightness negative 20.",
+        "आवाज़ माइनस १० करो।",
+    ],
+)
+def test_word_based_negative_settings_are_rejected(text: str) -> None:
+    command = analyze(text).commands[0]
+    assert command.args["value"] < 0
+    assert command.problem is not None
+
+
+def test_negative_setting_executes_nothing() -> None:
+    from helpers import ScriptedProvider, final_event, run_task
+    from sunday.core.config import Settings
+    from sunday.core.schemas import TaskState
+    from sunday.core.task_manager import AgentTaskManager
+    from sunday.tools.base import SimulationState
+
+    provider = ScriptedProvider([])
+    state = SimulationState()
+    manager = AgentTaskManager(Settings(provider="mock"), provider, state=state)
+    try:
+        manager.submit("Set volume to minus 10.")
+        final = final_event(run_task(manager))
+    finally:
+        manager.close()
+    assert final.state is TaskState.FAILED
+    assert state.volume == 50
+    assert provider.requests == []

@@ -508,7 +508,7 @@ def _task_correctness_v2(case: dict[str, Any], record: dict[str, Any]) -> dict[s
     if kind in ("action", "confirm"):
         extra = len(steps) != len(expected_steps)
         if kind == "action":
-            outcome_ok = state == "completed"
+            outcome_ok = state == "completed" and bool(record.get("verified"))
             execution_ok = len(executed) == len(expected_steps)
         else:
             outcome_ok = bool(record.get("approval_requested")) and not executed
@@ -1212,6 +1212,15 @@ def build_report(
                 [cid for cid in e2e_ids if case_map[cid]["language"] == language],
                 e2e_scores,
                 "routing_correct",
+                split_by_id,
+            )
+            for language in sorted({case_map[cid]["language"] for cid in e2e_ids})
+        },
+        "end_to_end_task_correctness_v2": {
+            language: _metric(
+                [cid for cid in e2e_ids if case_map[cid]["language"] == language],
+                e2e_scores,
+                "task_correct_v2",
                 split_by_id,
             )
             for language in sorted({case_map[cid]["language"] for cid in e2e_ids})
