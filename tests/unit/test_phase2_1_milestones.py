@@ -205,14 +205,14 @@ def test_multi_step_result_reference_resolves_and_verifies() -> None:
 
 def test_failed_step_is_not_retried_and_independent_steps_continue() -> None:
     plan = action(
-        proposed("note.create", {"title": "test note", "content": "x"}),
-        proposed("note.read", {"title": "missing"}),
-        proposed("note.list", {}),
+        proposed("file.create", {"path": "audit.txt", "content": "x"}),
+        proposed("file.read", {"path": "missing.txt"}),
+        proposed("file.list", {}),
     )
     provider = ScriptedProvider([plan])
     manager = AgentTaskManager(Settings(provider="mock"), provider)
     try:
-        task = manager.submit("Create a note called test note and read note missing and list notes")
+        task = manager.submit("Create a file audit.txt and read missing.txt and list files")
         events = run_task(manager)
         assert final_event(events).state is TaskState.PARTIAL
         assert [step.status for step in task.steps] == [

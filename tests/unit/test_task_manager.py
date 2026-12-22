@@ -178,13 +178,14 @@ def test_cancel_during_approval(managers) -> None:
 
 
 def test_partial_failure_skips_dependents(managers) -> None:
+    # A runtime-only failure (missing file, not statically preflighted) still yields PARTIAL.
     plan = action(
-        proposed("note.create", {"title": "test note", "content": "x"}),
-        proposed("note.read", {"title": "missing"}),
-        proposed("note.list", {}, depends_on=[2]),
+        proposed("file.create", {"path": "audit.txt", "content": "x"}),
+        proposed("file.read", {"path": "missing.txt"}),
+        proposed("file.list", {}, depends_on=[2]),
     )
     manager = managers(ScriptedProvider([plan]))
-    task = manager.submit("Create a note called test note and read note missing then list notes")
+    task = manager.submit("Create a file audit.txt and read missing.txt then list files")
     events = run_task(manager)
     assert final_event(events).state is TaskState.PARTIAL
     statuses = [step.status for step in task.steps]

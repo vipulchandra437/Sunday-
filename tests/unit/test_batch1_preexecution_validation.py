@@ -142,3 +142,61 @@ def test_valid_multi_step_workflows_still_execute(managers, text, expected) -> N
     assert [(s.tool, s.args) for s in task.plan.steps] == expected, text
     assert len(calls) == len(expected), text
     assert all(step.verification and step.verification.verified for step in task.steps), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Open Calculator and read the note titled Meeting.",
+        "Open Calculator and read the note titled Nonexistent.",
+    ],
+)
+def test_missing_note_is_preflighted_before_any_execution(managers, text: str) -> None:
+    task, final, state, calls = run_with_spy(managers, ScriptedProvider([]), text)
+    assert final.state is TaskState.FAILED, text
+    assert calls == [], text
+    assert "calculator" not in state.running_apps, text
+    assert all(not step.result for step in task.steps), text
+
+
+def test_missing_note_as_first_operation_is_preflighted(managers) -> None:
+    provider = ScriptedProvider([action(("note.read", {"title": "Meeting"}))])
+    _task, final, _state, calls = run_with_spy(managers, provider, "Read the note Meeting.")
+    assert final.state is TaskState.FAILED
+    assert calls == []
+
+
+def test_ambiguous_case_insensitive_note_is_preflighted(managers) -> None:
+    state = SimulationState()
+    state.notes["Alpha"] = state.notes.pop("ideas")
+    state.notes["alpha"] = type(state.notes["Alpha"])("alpha", "second")
+    provider = ScriptedProvider([action(("note.read", {"title": "ALPHA"}))])
+    _task, final, _state, calls = run_with_spy(
+        managers, provider, "Read the note ALPHA.", state=state
+    )
+    assert final.state is TaskState.FAILED
+    assert calls == []
+
+
+def test_valid_case_insensitive_note_executes(managers) -> None:
+    provider = ScriptedProvider([action(("note.read", {"title": "SHOPPING"}))])
+    _task, final, _state, calls = run_with_spy(managers, provider, "Read the note SHOPPING.")
+    assert final.state is TaskState.COMPLETED
+    assert len(calls) == 1
+
+
+def test_created_note_can_be_read_in_the_same_plan(managers) -> None:
+    provider = ScriptedProvider(
+        [
+            action(
+                ("note.create", {"title": "fresh", "content": "x"}),
+                ("note.read", {"title": "fresh"}),
+            )
+        ]
+    )
+    task, final, _state, calls = run_with_spy(
+        managers, provider, "Create a note called fresh and read the note fresh."
+    )
+    assert final.state is TaskState.COMPLETED
+    assert len(calls) == 2
+    assert task.plan is not None

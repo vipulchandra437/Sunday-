@@ -56,7 +56,7 @@ from sunday.core.schemas import (
 from sunday.core.semantic_validator import clarification_question, validate_plan
 from sunday.core.verification import IndependentVerifier
 from sunday.services.audit import ActivityLog, redact_arguments
-from sunday.tools.base import SimulationState
+from sunday.tools.base import Note, SimulationState
 
 MAX_PENDING_TASKS = 2
 TASK_DEADLINE_SECONDS = 120.0
@@ -431,6 +431,13 @@ class AgentTaskManager:
             self._emit_step_records(task)
             return self._clarify(task, self._semantic_question(semantic, task.request_text))
 
+        missing = self._preflight_resources(plan)
+        if missing is not None:
+            self._emit_step_records(task)
+            return self._finish(
+                task, TaskState.FAILED, f"I cannot run that: {missing}", error=missing
+            )
+
         self._emit_step_records(task)
         if any(decision.level == PermissionLevel.CONFIRM for decision in decisions):
             self._transition(task, TaskState.WAITING_APPROVAL)
@@ -641,6 +648,28 @@ class AgentTaskManager:
             data=request.model_dump(),
         )
         return self._approvals.wait_for_decision(request.approval_id, cancel=self._cancel.is_set)
+
+    def _preflight_resources(self, plan: ActionPlan) -> str | None:
+        """Static, side-effect-free availability check for simulated note reads.
+
+        Notes created by an earlier step of the same plan are considered available;
+        genuinely dynamic arguments ($ref) are deferred to runtime validation.
+        """
+        from sunday.tools.mock_notes import resolve_note_title
+
+        available = set(self._state.notes)
+        for step in plan.steps:
+            title = step.args.get("title")
+            if step.tool == "note.create" and isinstance(title, str):
+                available.add(title)
+            elif step.tool == "note.read" and isinstance(title, str):
+                probe = SimulationState()
+                probe.notes = {name: Note(name, "") for name in available}
+                try:
+                    resolve_note_title(probe, title)
+                except ValueError as exc:
+                    return str(exc)
+        return None
 
     def _semantic_question(self, semantic: SemanticValidationResult, request_text: str) -> str:
         question = clarification_question(request_text, semantic.problems)
