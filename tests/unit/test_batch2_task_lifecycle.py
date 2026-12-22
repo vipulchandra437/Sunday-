@@ -86,16 +86,16 @@ def test_planning_timeout_is_recorded_and_cancelled(monkeypatch) -> None:
     assert record["step_records"] == []
     assert score["task_correct_v2"] is False
     assert record["snapshot"]["running_apps"] == []
+    deadline = time.monotonic() + 3
+    while not provider._inner.cancelled and time.monotonic() < deadline:
+        time.sleep(0.05)
     assert provider._inner.cancelled is True
 
 
 def test_normal_planning_completes_without_timeout(monkeypatch) -> None:
     ev = load_evaluator()
     monkeypatch.setattr(ev, "TASK_TIMEOUT_SECONDS", 10)
-    reply = (
-        '{"schema_version": 1, "kind": "clarification", '
-        '"message": "Which note?", "steps": []}'
-    )
+    reply = '{"schema_version": 1, "kind": "clarification", "message": "Which note?", "steps": []}'
     provider = ev.CountingProvider(ScriptedProvider([reply]))
     record, _score = ev.run_e2e_case(Settings(provider="mock"), provider, CASE)
     assert record["timed_out"] is False

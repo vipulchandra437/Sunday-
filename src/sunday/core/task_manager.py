@@ -374,6 +374,12 @@ class AgentTaskManager:
             )
             if self._cancel.is_set():
                 return self._finish(task, TaskState.CANCELLED, "Cancelled while planning.")
+            if self._clock() >= task.deadline_at:
+                return self._finish(
+                    task,
+                    TaskState.EXPIRED,
+                    "This request took too long and was stopped. Nothing was executed.",
+                )
             if outcome.kind == PlanKind.CHAT:
                 if intent.category in (IntentCategory.ACTION, IntentCategory.MULTI_ACTION):
                     # No tool ran, so the model text is not evidence of a completed action.

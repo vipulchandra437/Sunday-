@@ -768,6 +768,7 @@ def run_e2e_case(
             "case": raw["case"],
             "path": raw["path"],
             "state": raw["state"],
+            "timed_out": raw["timed_out"],
             "intent": raw["intent"],
             "deterministic": raw["deterministic"],
             "model_calls": raw["model_calls"],
