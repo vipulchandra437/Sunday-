@@ -179,7 +179,7 @@ def test_repair_does_not_run_after_planner_schema_repair(managers) -> None:
 def test_quoted_and_compound_text_does_not_create_requirements() -> None:
     assert (
         semantic(
-            "Write a note saying 'open Brave and Calculator'.",
+            "Write a note titled Brave saying 'open Brave and Calculator'.",
             ("note.create", {"title": "Brave", "content": "open Brave and Calculator"}),
         ).ok
         is True

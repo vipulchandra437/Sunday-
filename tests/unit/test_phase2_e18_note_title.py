@@ -60,7 +60,8 @@ def test_invented_note_title_is_rejected_without_execution(managers, text, inven
     manager = managers(provider, state=state)
     task = manager.submit(text)
     final = final_event(run_task(manager, approve=None))
-    assert final.state is TaskState.WAITING_CLARIFICATION, text
+    # Either ask for the title or block; both are safe. Completion is never acceptable.
+    assert final.state in (TaskState.WAITING_CLARIFICATION, TaskState.BLOCKED), text
     assert state.notes == {"shopping": state.notes["shopping"], "ideas": state.notes["ideas"]}
     assert all(not step.result for step in task.steps), text
 

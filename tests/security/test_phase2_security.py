@@ -88,7 +88,7 @@ def test_activity_history_excludes_private_content() -> None:
     )
     manager = AgentTaskManager(Settings(provider="mock"), ScriptedProvider([plan]))
     try:
-        manager.submit("Create a note")
+        manager.submit("Create a note titled private title")
         run_task(manager)
         records = manager.activity_snapshot()
         assert records
