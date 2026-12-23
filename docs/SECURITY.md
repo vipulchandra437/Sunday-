@@ -530,3 +530,11 @@ authorized argument. Tests: `tests/unit/test_phase2_3_c1_target_grounding.py`.
 - Records written by an older evaluator version are ignored rather than mixed into a new report.
 - Limitation: SUNDAY's own preview text without plan arguments may still be stored (up to 200 characters).
 
+
+## 21. Batch 7B - multiplicity, repetition and test determinism (verified by tests)
+
+- Requested operations are never silently collapsed: deterministic and coarse requirements reconcile one-to-one, preserving repeated instances.
+- Explicit repetition of a supported operation is clarified before planning or execution (recognition-only probe; its commands are discarded).
+- Possessive or filler wording alone is never a note target.
+- Offline tests inject deterministic memory readings; production ResourceGuard thresholds are unchanged.
+

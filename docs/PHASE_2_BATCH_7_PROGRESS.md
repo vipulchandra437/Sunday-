@@ -97,3 +97,11 @@ Final verified run after the clause-scoped fix: **828 passed**, 0 failed, 0 skip
 - Full suite: 846 collected, **841 passed**, only the 5 known repetition regressions fail; pip, ruff and format clean.
 - The approval test passed 10/10 repeated runs after the correction.
 
+
+## Batch 7B closure (2026-12-23)
+
+- PASS OFFLINE within the tested scope: 846 tests passed (repeatedly; three consecutive runs before the final lint-only edits), repetition suite 9/9, ruff and format clean (102 files), pip clean.
+- Root causes corrected: requirement-merge multiplicity, possessive titles, repetition of parsed operations, live-RAM dependence of offline tests.
+- OPEN: file/browser resource preflight, in-flight concurrency verification, operation-family executor coverage, residual preview privacy risk, live AI acceptance, manual GUI verification.
+- Report: docs/PHASE_2_BATCH_7B_REPORT.md.
+

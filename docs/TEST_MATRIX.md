@@ -667,3 +667,17 @@ Full suite: **817 passed** in three consecutive runs, 0 failed, 0 skipped; pip a
 | B6C-05 | Failure preview redacts plan argument values; kind recorded | PASS |
 | B6C-06 | 2.2.3 records ignored by a 2.2.4 run | PASS |
 
+
+## 19. Batch 7B tests (2026-12-23)
+
+Full suite: **846 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
+
+| ID | Check | Status |
+|---|---|---|
+| B7-01 | Merge preserves multiplicity and repeated requirements | PASS |
+| B7-02 | Possessive wording is never a title; named generic title works when present, fails safely when absent | PASS |
+| B7-03 | Repetition of a supported operation is clarified (EN/HI/Hinglish) | PASS |
+| B7-04 | Offline tests are independent of live system RAM | PASS |
+| B7-05 | Executor-level coverage for file/app/browser/setting families | OPEN (validator-level only) |
+| B7-06 | In-flight operation concurrency verification | OPEN |
+

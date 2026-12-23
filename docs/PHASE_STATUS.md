@@ -261,3 +261,9 @@ preview: no real Windows, browser, file or power actions exist.
 - OPEN: residual preview privacy risk, same-family compound detection, in-flight concurrency, multi-step planner accuracy, live acceptance, manual GUI.
 - Phase 2 remains CONDITIONAL; comprehensive privacy protection is not claimed.
 
+
+## Batch 7B (2026-12-23)
+
+- PASS OFFLINE within the tested scope: 846 automated tests, repetition safety, deterministic offline tests independent of live RAM.
+- Phase 2 remains CONDITIONAL; no live model acceptance after these changes.
+
