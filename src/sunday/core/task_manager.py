@@ -72,6 +72,8 @@ class _PendingClarification:
     expires_at: float
     original_text: str
     intent: IntentResult
+    operation: str | None = None
+    missing_argument: str | None = None
 
 
 TERMINAL_STATES: frozenset[TaskState] = frozenset(
@@ -809,6 +811,7 @@ class AgentTaskManager:
                 task.state = TaskState.WAITING_CLARIFICATION
         task.final_message = message[:4000]
         if task.intent is not None:
+            _operation, _missing = self._pending_operation(task.request_text)
             with self._lock:
                 self._pending_clarification = _PendingClarification(
                     task_id=task.task_id,
@@ -816,6 +819,8 @@ class AgentTaskManager:
                     expires_at=self._clock() + CLARIFICATION_TTL_SECONDS,
                     original_text=task.request_text,
                     intent=task.intent,
+                    operation=_operation,
+                    missing_argument=_missing,
                 )
         self._emit(task, "final", state=TaskState.WAITING_CLARIFICATION, message=message)
 
@@ -849,6 +854,30 @@ class AgentTaskManager:
             )
         )
 
+    @staticmethod
+    def _pending_operation(text: str) -> tuple[str | None, str | None]:
+        """Trusted request interpretation: (operation, missing argument) or (None, None)."""
+        lowered = text.casefold()
+        if re.search(
+            r"file|\u092b\u093c\u093e\u0907\u0932|\u092b\u093e\u0907\u0932", lowered
+        ) and re.search(
+            r"read|open|padho|\u092a\u0922\u093c\u094b|kholo|\u0916\u094b\u0932\u094b", lowered
+        ):
+            return "file.read", "path"
+        if re.search(r"note|\u0928\u094b\u091f", lowered):
+            if re.search(r"write|create|likho|likha|banao|\u092c\u0928\u093e\u0913", lowered):
+                return "note.create", "title"
+            if re.search(
+                r"read|open|padho|\u092a\u0922\u093c\u094b|kholo|\u0916\u094b\u0932\u094b", lowered
+            ):
+                return "note.read", "title"
+        if re.search(
+            r"app|application|open|launch|kholo|\u0916\u094b\u0932\u094b|brave|notepad|calculator",
+            lowered,
+        ):
+            return "app.open", "app_id"
+        return None, None
+
     def _resolve_clarification(self, task: TaskRecord) -> IntentResult | None:
         with self._lock:
             pending = self._pending_clarification
@@ -859,6 +888,21 @@ class AgentTaskManager:
         if not answer:
             return None
         lower = pending.original_text.casefold()
+        if pending.operation == "file.read":
+            if re.search(r"^(?:open|launch|start|kholo|\u0916\u094b\u0932\u094b)", answer, re.I):
+                return None  # a genuine new application-open request, not a file path
+            return IntentResult(
+                category=IntentCategory.ACTION,
+                normalized_text=task.request_text,
+                commands=[
+                    DetectedCommand(
+                        tool="file.read", args={"path": answer}, source_text=answer[:200]
+                    )
+                ],
+                restrictions=list(pending.intent.restrictions),
+                tool_categories=list(pending.intent.tool_categories),
+                reason="Resolved clarification follow-up.",
+            )
 
         def resolved(tool: str, args: dict) -> IntentResult:
             return IntentResult(
