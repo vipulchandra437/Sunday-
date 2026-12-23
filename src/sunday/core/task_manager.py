@@ -819,6 +819,29 @@ class AgentTaskManager:
                 )
         self._emit(task, "final", state=TaskState.WAITING_CLARIFICATION, message=message)
 
+    @staticmethod
+    def _path_like(answer: str) -> bool:
+        """A path or filename is never an application identifier."""
+        return bool(re.search(r"[\\/]|\.[A-Za-z0-9]{1,5}$", answer.strip()))
+
+    @staticmethod
+    def _unrelated_answer(answer: str) -> bool:
+        """Does this look like a new question/request rather than a note title?"""
+        from sunday.core.intent import _QUOTES
+
+        if _QUOTES.fullmatch(answer.strip()):
+            return False  # an explicitly quoted title is always a title
+        if "?" in answer:
+            return True
+        return bool(
+            re.match(
+                r"\s*(?:what|how|why|when|where|who|open|close|list|show|delete|set|change|"
+                r"kya|kaise|kyun|kaun|kitna|kitni|kholo|band|banao|likho)\b",
+                answer,
+                re.I,
+            )
+        )
+
     def _resolve_clarification(self, task: TaskRecord) -> IntentResult | None:
         with self._lock:
             pending = self._pending_clarification
@@ -842,7 +865,7 @@ class AgentTaskManager:
 
         if re.search(r"(?:open|launch|start|kholo|khol|खोलो|खोल|चालू)", lower):
             apps = mentioned_apps(answer)
-            if len(apps) == 1:
+            if len(apps) == 1 and not self._path_like(answer):
                 return resolved("app.open", {"app_id": apps[0]})
         if re.search(r"note|नोट", lower) and re.search(
             r"read|open|padho|पढ़ो|kholo|khol|खोलो|खोल", lower
@@ -863,6 +886,8 @@ class AgentTaskManager:
             from sunday.core.intent import payload_free
 
             content = pending.original_text[len(payload_free(pending.original_text)) :].strip()
+            if self._unrelated_answer(answer):
+                return None  # a new request is not a note title; pending state is cleared
             return resolved("note.create", {"title": answer, "content": content[:500]})
         if re.search(r"file|फ़ाइल|फाइल", lower) and re.search(
             r"read|open|padho|पढ़ो|kholo|khol|खोलो|खोल", lower
