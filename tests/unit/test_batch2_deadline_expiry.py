@@ -9,7 +9,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from helpers import final_event, run_task
+from helpers import ScriptedProvider, final_event, run_task
 from sunday.brain.providers.base import (
     CancelToken,
     ChatProvider,
@@ -124,4 +124,33 @@ def test_late_response_cannot_revive_and_next_request_works(stubborn) -> None:
         assert wait_for(lambda: next_task.state is TaskState.COMPLETED)
     finally:
         stubborn.release.set()
+        manager.close()
+
+
+def test_delayed_executor_cannot_mutate_after_expiry() -> None:
+    """The mutation boundary re-checks the deadline after a blocked dispatch."""
+    state = SimulationState()
+    manager = AgentTaskManager(
+        Settings(provider="mock"), ScriptedProvider([]), state=state, task_deadline_seconds=0.4
+    )
+    entered = threading.Event()
+    release = threading.Event()
+    real_execute = manager._executor.execute
+
+    def blocking(*args, **kwargs):
+        entered.set()
+        release.wait(timeout=10)
+        return real_execute(*args, **kwargs)
+
+    manager._executor.execute = blocking  # type: ignore[method-assign]
+    try:
+        task = manager.submit("Open Calculator.")
+        assert entered.wait(timeout=10)
+        assert wait_for(lambda: task.state is TaskState.EXPIRED)
+        release.set()
+        assert wait_for(lambda: not manager.is_busy)
+        assert "calculator" not in state.running_apps
+        assert task.state is TaskState.EXPIRED
+    finally:
+        release.set()
         manager.close()

@@ -363,6 +363,8 @@ class AgentTaskManager:
         if token is not None:
             token.cancel()
         self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
+        # Immediate: do not wait for provider or worker cleanup.
+        self._approvals.invalidate_task(task.task_id)
 
     # ------------------------------------------------------------------ pipeline
     def _pipeline(self, task: TaskRecord, history: list[ChatMessage]) -> None:
@@ -578,6 +580,20 @@ class AgentTaskManager:
             return self._finish(task, TaskState.BLOCKED, f"Blocked: {detail}", error=detail)
         for index, step in enumerate(plan.steps, start=1):
             record = task.steps[index - 1]
+            if self._deadline_expired.is_set() or self._clock() >= task.deadline_at:
+                # Mutation boundary: an expired task never starts another operation.
+                record.status = StepStatus.CANCELLED
+                done = sum(1 for item in task.steps if item.result is not None)
+                return self._finish(
+                    task,
+                    TaskState.EXPIRED,
+                    f"Stopped before step {index}: the deadline expired. "
+                    + (
+                        f"{done} completed step(s) are recorded."
+                        if done
+                        else "Nothing was executed."
+                    ),
+                )
             if self._cancel.is_set():
                 record.status = StepStatus.CANCELLED
                 return self._finish(
@@ -623,12 +639,22 @@ class AgentTaskManager:
                     record.status = StepStatus.BLOCKED
                     return self._finish(task, TaskState.BLOCKED, f"Blocked: {exc}", error=str(exc))
             resolved = resolve_step_args(step.args, outputs)
+
+            def _expired() -> bool:
+                return (
+                    self._deadline_expired.is_set()
+                    or self._cancel.is_set()
+                    or self._clock() >= task.deadline_at
+                )
+
             result = self._executor.execute(
-                step, task.task_id, resolved_args=resolved, cancel=self._cancel.is_set
+                step, task.task_id, resolved_args=resolved, cancel=_expired
             )
             record.result = result
             if result.status == ToolStatus.CANCELLED:
                 record.status = StepStatus.CANCELLED
+                if self._deadline_expired.is_set() or self._clock() >= task.deadline_at:
+                    return self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
                 return self._finish(task, TaskState.CANCELLED, "Cancelled during a simulated step.")
             self._transition(task, TaskState.VERIFYING)
             verification = self._verifier.verify(step, result, resolved_args=resolved)

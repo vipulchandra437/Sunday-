@@ -36,3 +36,10 @@ negated application is not opened; unknown targets are not resolved.
 ## Next exact action
 
 Collect the three run counts and finish the Batch 5B report.
+
+## Final validation (2026-12-23)
+
+- Three consecutive full-suite runs: **777 passed** each (0 failed, 0 skipped), 23.4 / 23.4 / 23.5 s.
+- pip check, ruff check and ruff format --check clean.
+- Verdict: PASS offline. Report: docs/PHASE_2_BATCH_5B_REPORT.md.
+
