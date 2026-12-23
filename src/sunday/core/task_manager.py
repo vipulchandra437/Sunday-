@@ -918,7 +918,11 @@ class AgentTaskManager:
         file_pending = bool(re.search(r"file|फ़ाइल|फाइल", lower)) and not re.search(
             r"app|application|brave|notepad|calculator|ऐप", lower
         )
-        if not file_pending and re.search(r"(?:open|launch|start|kholo|khol|खोलो|खोल|चालू)", lower):
+        if (
+            pending.operation in (None, "app.open")
+            and not file_pending
+            and re.search(r"(?:open|launch|start|kholo|khol|खोलो|खोल|चालू)", lower)
+        ):
             apps = mentioned_apps(answer)
             if len(apps) == 1 and not self._path_like(answer):
                 return resolved("app.open", {"app_id": apps[0]})
