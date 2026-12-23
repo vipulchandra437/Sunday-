@@ -89,3 +89,11 @@ No production defect was confirmed, so no source change was made. C and D need p
 
 Final verified run after the clause-scoped fix: **828 passed**, 0 failed, 0 skipped; ruff and format clean. The read-cue count is per note clause with file tokens stripped, so a filename such as docs/notes.md is not a second note read.
 
+
+## 7B-4A test isolation (2026-12-23)
+
+- Root cause confirmed: offline tests inherited the real-memory ResourceGuard; the approval test flips to FAILED when available RAM is below the 1.5 GiB critical threshold (measured: passed at 1.65/1.66 GB caution, failed at 1.44/1.45 GB critical).
+- Correction: an autouse fixture in tests/conftest.py injects a deterministic healthy-memory guard for ordinary tests; dedicated ResourceGuard tests construct the class directly with their own readers, so threshold coverage is unchanged.
+- Full suite: 846 collected, **841 passed**, only the 5 known repetition regressions fail; pip, ruff and format clean.
+- The approval test passed 10/10 repeated runs after the correction.
+
