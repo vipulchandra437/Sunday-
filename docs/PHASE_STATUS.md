@@ -253,3 +253,11 @@ preview: no real Windows, browser, file or power actions exist.
 - Suite: 811 passed in three consecutive runs.
 - Phase 2 remains CONDITIONAL (live quality and manual GUI checks open).
 
+
+## Batch 6C (2026-12-23)
+
+- PASS OFFLINE within its tested scope: clarification scoring from the actual message, raw/normalized dataset identities, persisted-record redaction, evaluator 2.2.4 with checkpoint isolation.
+- 817 tests passed in three consecutive runs; pip, ruff and format clean.
+- OPEN: residual preview privacy risk, same-family compound detection, in-flight concurrency, multi-step planner accuracy, live acceptance, manual GUI.
+- Phase 2 remains CONDITIONAL; comprehensive privacy protection is not claimed.
+

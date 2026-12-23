@@ -653,3 +653,17 @@ Full suite: **811 passed**, 0 failed, 0 skipped; pip and ruff clean.
 | B6B-11 | Same-family compound detection | OPEN (documented risk) |
 | B6B-12 | In-flight concurrency verification | OPEN (carried from 6A) |
 
+
+## 18. Batch 6C tests (2026-12-23)
+
+Full suite: **817 passed** in three consecutive runs, 0 failed, 0 skipped; pip and ruff clean.
+
+| ID | Check | Status |
+|---|---|---|
+| B6C-01 | Wrong clarification subject fails V2; correct passes; generic unverified | PASS |
+| B6C-02 | LF vs CRLF: different raw hashes, identical normalized hashes; content change alters normalized | PASS |
+| B6C-03 | Report records both dataset hashes and encoding metadata | PASS |
+| B6C-04 | Persisted snapshot stores no note titles; canary title/body absent; scoring intact | PASS |
+| B6C-05 | Failure preview redacts plan argument values; kind recorded | PASS |
+| B6C-06 | 2.2.3 records ignored by a 2.2.4 run | PASS |
+

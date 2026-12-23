@@ -521,3 +521,12 @@ authorized argument. Tests: `tests/unit/test_phase2_3_c1_target_grounding.py`.
 - Compound requests are not resolved into a single missing operation: SUNDAY asks the user to restate the complete request, and a later reply cannot revive the old plan.
 - Compound detection is a two-or-more operation-family heuristic: same-family compounds are a known open risk.
 
+
+## 20. Batch 6C - evaluation privacy and identity (verified by tests)
+
+- Persisted evaluation records store counts and non-identifying state instead of note titles, file paths or tab identifiers.
+- Plan argument values are removed from persisted previews; the diagnostic category is kept separately.
+- The dataset identity is recorded both as LF-normalized text (checkpoint compatibility) and as raw bytes (line endings included).
+- Records written by an older evaluator version are ignored rather than mixed into a new report.
+- Limitation: SUNDAY's own preview text without plan arguments may still be stored (up to 200 characters).
+
