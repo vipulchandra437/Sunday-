@@ -193,3 +193,41 @@ def test_cancel_during_planning_never_simulates() -> None:
         assert state.power_request is None
     finally:
         manager.close()
+
+
+def test_expiry_while_waiting_for_approval_invalidates_it() -> None:
+    """The deadline watchdog invalidates an outstanding approval before cleanup."""
+    from sunday.core.schemas import ApprovalOutcome, ApprovalRequest
+
+    reply = json.dumps(
+        {
+            "schema_version": 1,
+            "kind": "action",
+            "steps": [{"tool": "file.trash", "args": {"path": "docs/readme.txt"}}],
+        }
+    )
+    provider = ScriptedProvider([reply])
+    state = SimulationState()
+    manager = AgentTaskManager(
+        Settings(provider="mock"), provider, state=state, task_deadline_seconds=2.0
+    )
+    try:
+        manager.submit("Delete the file docs/readme.txt")
+        approval_id = None
+        final = None
+        while True:
+            event = manager.events.get(timeout=20)
+            if event.kind == "approval":
+                approval_id = ApprovalRequest.model_validate(event.data).approval_id
+            if event.kind == "final":
+                final = event
+                break
+        assert approval_id is not None
+        assert final is not None
+        assert final.state is TaskState.EXPIRED
+        with pytest.raises(ApprovalError):
+            manager.decide_approval(approval_id, ApprovalOutcome.APPROVED)
+        assert "docs/readme.txt" in state.files
+        assert state.trashed == {}
+    finally:
+        manager.close()
