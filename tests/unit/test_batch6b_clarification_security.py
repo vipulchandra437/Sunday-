@@ -97,3 +97,46 @@ def test_explicit_title_completes_the_note_with_its_content(managers) -> None:
     assert follow_up.plan.steps[0].tool == "note.create"
     assert follow_up.plan.steps[0].args["title"] == "Shopping"
     assert "buy milk" in str(follow_up.plan.steps[0].args.get("content", ""))
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "\u0905\u092d\u0940 \u0915\u093f\u0924\u0928\u0947 \u092c\u091c\u0947 \u0939\u0948\u0902",
+        "\u0906\u092a \u0915\u0948\u0938\u0947 \u0939\u0948\u0902",
+        "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b",
+        "Abhi kitne baje hain",
+        "Kaise ho",
+        "Calculator kholo",
+    ],
+)
+def test_multilingual_unrelated_answer_is_not_a_note_title(managers, answer: str) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider(
+        [action(("note.create", {"title": "Buy milk", "content": "buy milk"})), CLARIFY]
+    )
+    manager = managers(provider, state=state)
+    manager.submit("Write a note saying buy milk.")
+    final_event(run_task(manager))
+    before = dict(state.notes)
+    manager.submit(answer)
+    run_task(manager)
+    assert state.notes == before, answer
+
+
+def test_quoted_question_style_title_is_accepted(managers) -> None:
+    from sunday.core.task_manager import AgentTaskManager
+
+    assert AgentTaskManager._unrelated_answer('"What time is it?"') is False
+
+
+def test_pending_file_request_never_becomes_an_app_open(managers) -> None:
+    state = SimulationState()
+    manager = managers(ScriptedProvider([]), state=state)
+    manager.submit("Open the file.")
+    final_event(run_task(manager))
+    follow_up = manager.submit("Brave")
+    run_task(manager)
+    assert state.running_apps == {}
+    assert follow_up.plan is not None
+    assert [step.tool for step in follow_up.plan.steps] == ["file.read"]

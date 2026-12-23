@@ -833,10 +833,17 @@ class AgentTaskManager:
             return False  # an explicitly quoted title is always a title
         if "?" in answer:
             return True
+        if re.search(
+            r"(?:kholo|karo|\u0916\u094b\u0932\u094b|\u0915\u0930\u094b)\s*[.!]?\s*$", answer, re.I
+        ):
+            return True
         return bool(
             re.match(
                 r"\s*(?:what|how|why|when|where|who|open|close|list|show|delete|set|change|"
-                r"kya|kaise|kyun|kaun|kitna|kitni|kholo|band|banao|likho)\b",
+                r"kya|kaise|kyun|kaun|kitna|kitni|kholo|band|banao|likho|abhi|aap|kitne|"
+                r"baje|hain|ho|\u0905\u092d\u0940|\u0906\u092a|\u0915\u094d\u092f\u093e|"
+                r"\u0915\u0948\u0938\u0947|\u0915\u093f\u0924\u0928\u0947|\u092c\u091c\u0947|"
+                r"\u0939\u0948\u0902|\u0939\u094b|\u0916\u094b\u0932\u094b|\u0915\u0930\u094b)\b",
                 answer,
                 re.I,
             )
@@ -863,7 +870,11 @@ class AgentTaskManager:
                 reason="Resolved clarification follow-up.",
             )
 
-        if re.search(r"(?:open|launch|start|kholo|khol|खोलो|खोल|चालू)", lower):
+        # The pending operation decides: a file request never becomes an app open.
+        file_pending = bool(re.search(r"file|फ़ाइल|फाइल", lower)) and not re.search(
+            r"app|application|brave|notepad|calculator|ऐप", lower
+        )
+        if not file_pending and re.search(r"(?:open|launch|start|kholo|khol|खोलो|खोल|चालू)", lower):
             apps = mentioned_apps(answer)
             if len(apps) == 1 and not self._path_like(answer):
                 return resolved("app.open", {"app_id": apps[0]})
@@ -893,7 +904,7 @@ class AgentTaskManager:
             r"read|open|padho|पढ़ो|kholo|khol|खोलो|खोल", lower
         ):
             # Only a path-like answer is a safe follow-up.
-            if "/" in answer or re.search(r"\.\w{1,5}$", answer):
+            if file_pending or "/" in answer or re.search(r"\.\w{1,5}$", answer):
                 return resolved("file.read", {"path": answer})
             return None
         return None
