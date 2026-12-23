@@ -246,3 +246,10 @@ preview: no real Windows, browser, file or power actions exist.
 - No live evaluation after these corrections; complete concurrency safety is not claimed.
 - Phase 2 remains CONDITIONAL.
 
+
+## Batch 6B (2026-12-23)
+
+- PASS OFFLINE within the tested scope: clarification follow-ups are bound to a stored operation/missing argument, unrelated replies are not used as note titles, and compound requests get an explicit restatement request with zero fragment execution.
+- Suite: 811 passed in three consecutive runs.
+- Phase 2 remains CONDITIONAL (live quality and manual GUI checks open).
+

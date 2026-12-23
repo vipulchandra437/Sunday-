@@ -512,3 +512,12 @@ authorized argument. Tests: `tests/unit/test_phase2_3_c1_target_grounding.py`.
 - A decision for a finished task is refused before the approval manager is consulted, closing the window between EXPIRED publication and invalidation.
 - Operations already in flight are reported as uncertain and never retried; no rollback is claimed.
 
+
+## 19. Batch 6B - clarification binding (verified by tests)
+
+- Pending clarifications store the expected operation and missing argument from trusted request interpretation; an answer cannot change the operation (a file question never becomes an application open, even for a plain app name).
+- An ambiguous descriptor authorizes nothing.
+- Unrelated questions/commands are never consumed as note titles; quoted question-style titles remain valid.
+- Compound requests are not resolved into a single missing operation: SUNDAY asks the user to restate the complete request, and a later reply cannot revive the old plan.
+- Compound detection is a two-or-more operation-family heuristic: same-family compounds are a known open risk.
+

@@ -633,3 +633,23 @@ Full suite: **780 passed**, 0 failed, 0 skipped.
 | B6A-03 | Approval refused inside the expiry window (invalidation blocked) | PASS |
 | B6A-04 | In-flight operation with uncertain outcome | NOT RUN (documented limit) |
 
+
+## 17. Batch 6B tests (2026-12-23)
+
+Full suite: **811 passed**, 0 failed, 0 skipped; pip and ruff clean.
+
+| ID | Check | Status |
+|---|---|---|
+| B6B-01 | File clarification answer (path or app name) never opens an app | PASS |
+| B6B-02 | Genuine app clarification still works | PASS |
+| B6B-03 | Unrelated EN/HI/Hinglish answers are not note titles | PASS |
+| B6B-04 | Quoted question-style title accepted; explicit title preserves content | PASS |
+| B6B-05 | Descriptor is authoritative; ambiguous descriptor authorizes nothing | PASS |
+| B6B-06 | Expired (controlled clock), cancelled, cross-session, repeated answer, unrelated clearing, exactly-once note creation | PASS |
+| B6B-07 | Compound follow-up never executes a fragment; explicit restatement is requested | PASS |
+| B6B-08 | Multilingual and non-app compound detection | PASS |
+| B6B-09 | Unrelated request while compound pending is independent | PASS |
+| B6B-10 | Reply after restatement cannot revive the old operation | PASS |
+| B6B-11 | Same-family compound detection | OPEN (documented risk) |
+| B6B-12 | In-flight concurrency verification | OPEN (carried from 6A) |
+

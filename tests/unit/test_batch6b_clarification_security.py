@@ -276,7 +276,10 @@ def test_compound_clarification_never_executes_a_fragment(managers, text: str, f
     ("text", "follow"),
     [
         (
-            "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b \u0914\u0930 \u090f\u0915 \u0928\u094b\u091f \u092a\u0922\u093c\u094b\u0964",
+            "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 "
+            "\u0916\u094b\u0932\u094b \u0914\u0930 "
+            "\u090f\u0915 \u0928\u094b\u091f "
+            "\u092a\u0922\u093c\u094b\u0964",
             "Shopping.",
         ),
         ("Calculator kholo aur ek note padho.", "Shopping."),

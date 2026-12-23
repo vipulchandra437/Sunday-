@@ -40,3 +40,11 @@ Add the lifecycle and compound-request tests, run three consecutive suites, then
 - NOT completed in 6B-3: Hindi/Hinglish compound assertions, non-app compound case, unrelated-request-while-pending, reply-after-restatement. A gap was noted by inspection: the compound guard's app cue is English-name based (calculator|notepad|brave), so a Hindi app name like '?????????' may not trigger it - this needs a failing-first test and a fix in 6B-4.
 - Remaining limitations: full compound-workflow reconstruction deferred; in-flight concurrency verification open (from 6A); no live model evaluation; Phase 2 acceptance remains CONDITIONAL.
 
+
+## Final validation (2026-12-23)
+
+- Full suite: **811 passed** in three consecutive runs (0 failed, 0 skipped).
+- pip check, ruff check and ruff format --check: clean (the E501 test string was split).
+- Batch 6B: PASS OFFLINE within its tested scope. Report: docs/PHASE_2_BATCH_6B_REPORT.md.
+- OPEN: same-family compound detection, in-flight concurrency verification, full compound-workflow reconstruction, live model acceptance.
+
