@@ -1,0 +1,45 @@
+# PHASE 2 BATCH 7 - PROGRESS CHECKPOINT
+
+| Field | Value |
+|---|---|
+| Batch | 7A - complete-request intelligence and plan validation |
+| Status | **PARTIAL** - baseline verified; no new implementation completed in this pass |
+| Local HEAD at start | `6724b15` (remote reported `c94c1c0`; the local branch is ahead by the Batch 6C documentation commit) |
+| Baseline | **817 passed** in three consecutive runs; evaluator 2.2.4 |
+| Working tree | clean at start |
+
+## Existing protections (already in the codebase and covered by tests)
+
+- Bidirectional semantic validation: every explicitly requested operation must appear (missing step -> `incomplete`), and every planned step must be justified (extra/unrelated step -> `invalid`). `src/sunday/core/semantic_validator.py`.
+- Target grounding: invented or generic note titles, file paths and search queries are rejected; a typed `$ref` is accepted only when it names an earlier step's real output field and a current-tool argument.
+- Restrictions: explicit prohibitions are recorded and independently enforced (SEC-001).
+- Repeated operations: requirements are matched with multiplicity, so two distinct operations of the same type remain distinct.
+- Bounded repair: at most one corrected planner call; the repaired plan is fully re-validated.
+- Pre-execution validation and static note preflight: incomplete or invalid plans never start (EXEC-001).
+- Regression tests: `tests/unit/test_phase2_3_milestones.py`, `test_phase2_2_safety_justification.py`, `test_batch1_preexecution_validation.py`.
+
+## Scenarios A-F from the task
+
+| Scenario | Expected | Existing evidence |
+|---|---|---|
+| A missing requested operation | no execution | covered by requirement extraction + incomplete-plan tests |
+| B unrequested extra operation | rejected | covered by justification tests |
+| C wrong target/argument | rejected | covered by grounding and exact-argument tests |
+| D wrong order | rejected | covered by ordering tests and plan comparison |
+| E repeated operations | both distinct | covered by multiplicity matching |
+| F missing information | nothing executes | covered by pre-execution validation and clarification tests |
+
+No **confirmed remaining deficiency** was reproduced in this pass, so no failing-first test was added and no production code was changed.
+
+## Remaining work
+
+- Reproduce each scenario with scripted providers against the real task manager and record any confirmed gap.
+- Implement only confirmed corrections.
+- Multilingual regression and the full-suite run after changes.
+- Batch 7E owns the repeated final validation.
+
+## Recovery instructions
+
+1. Read `AGENTS.md` and this file.
+2. `.\.venv\Scripts\python.exe -m pytest -q` (expect the 817 baseline).
+3. Continue from the scenario reproduction above.
