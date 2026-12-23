@@ -890,6 +890,13 @@ class AgentTaskManager:
         lower = pending.original_text.casefold()
         if pending.operation is None or pending.missing_argument is None:
             return None  # never guess an operation from the answer
+        if pending.operation in ("note.read", "note.create", "file.read") and re.search(
+            r"(?:open|launch|start|kholo|khol|\u0916\u094b\u0932\u094b)\s+(?:the\s+)?"
+            r"(?:calculator|notepad|brave|\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930)",
+            lower,
+        ):
+            # Compound request: never execute a fragment of the original plan.
+            return None
         if pending.operation == "file.read":
             if re.search(r"^(?:open|launch|start|kholo|\u0916\u094b\u0932\u094b)", answer, re.I):
                 return None  # a genuine new application-open request, not a file path

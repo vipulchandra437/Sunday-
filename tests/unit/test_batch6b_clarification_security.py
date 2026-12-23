@@ -249,3 +249,26 @@ def test_valid_answer_creates_exactly_one_note_with_content(managers) -> None:
     run_task(manager)
     assert len(state.notes) == before + 1
     assert state.notes["Groceries"].content.startswith("buy milk")
+
+
+@pytest.mark.parametrize(
+    ("text", "follow"),
+    [
+        ("Open Calculator and read a note.", "Shopping."),
+        ("Open Brave and write a note saying buy milk.", "Groceries."),
+    ],
+)
+def test_compound_clarification_never_executes_a_fragment(managers, text: str, follow: str) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider([action(("app.open", {"app_id": "calculator"})), CLARIFY])
+    manager = managers(provider, state=state)
+    manager.submit(text)
+    assert final_event(run_task(manager, approve=None)).state is TaskState.WAITING_CLARIFICATION
+    after = manager.submit(follow)
+    run_task(manager)
+    assert state.running_apps == {}
+    assert after.plan is None or [step.tool for step in after.plan.steps] not in (
+        ["note.read"],
+        ["note.create"],
+        ["app.open"],
+    )
