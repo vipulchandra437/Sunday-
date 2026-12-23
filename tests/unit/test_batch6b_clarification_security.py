@@ -325,3 +325,22 @@ def test_reply_after_restatement_cannot_revive_the_old_operation(managers) -> No
     run_task(manager)
     assert state.running_apps == {}
     assert again.plan is None or all(step.tool != "note.read" for step in again.plan.steps)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Read the note ideas and read a note.",
+        "Ideas note padho aur ek note padho.",
+    ],
+)
+def test_same_family_compound_does_not_resolve_a_fragment(managers, text: str) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider([action(("note.read", {"title": "invented"})), CLARIFY])
+    manager = managers(provider, state=state)
+    manager.submit(text)
+    final_event(run_task(manager, approve=None))
+    after = manager.submit("Shopping.")
+    final = final_event(run_task(manager))
+    assert after.plan is None, text
+    assert "restate" in final.message.lower(), text

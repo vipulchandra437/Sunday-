@@ -855,8 +855,31 @@ class AgentTaskManager:
         )
 
     @staticmethod
+    def _clause_is_active(clause: str) -> bool:
+        lowered = clause.casefold()
+        if re.search(
+            r"note|\u0928\u094b\u091f|file|\u092b\u093c\u093e\u0907\u0932|\u092b\u093e\u0907\u0932"
+            r"|browser|web|url|tab|search|volume|brightness|\u0906\u0935\u093e\u091c\u093c|\u092c\u094d\u0930\u093e\u0907\u091f\u0928\u0947\u0938",
+            lowered,
+        ):
+            return True
+        return bool(
+            re.search(
+                r"open|launch|start|kholo|khol|\u0916\u094b\u0932\u094b|\u091a\u093e\u0932\u0942",
+                lowered,
+            )
+        ) and bool(mentioned_apps(clause))
+
+    @staticmethod
     def _compound_pending(text: str) -> bool:
-        """Does the pending request ask for more than one operation family?"""
+        """Does the pending request ask for more than one operation instance?"""
+        from sunday.core.intent import action_clauses
+
+        active = [
+            clause for clause in action_clauses(text) if AgentTaskManager._clause_is_active(clause)
+        ]
+        if len(active) >= 2:
+            return True
         lowered = text.casefold()
         families = set()
         if mentioned_apps(text) and re.search(

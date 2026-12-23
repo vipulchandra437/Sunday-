@@ -66,3 +66,12 @@ No production defect was confirmed, so no source change was made. C and D need p
 - Full suite: **820 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
 - No production defect was confirmed in any A-F scenario, so no source change was made.
 
+
+## 7B same-family compound safety (2026-12-23)
+
+- Confirmed defect: compound detection counted operation families, so two operations of one family (e.g. two note reads with one missing title) were treated as single-operation and a follow-up could resolve into a fragment.
+- Correction: `_compound_pending` now counts active clauses (each clause carrying an operation cue counts as one instance) in addition to families; `_clause_is_active` reuses the multilingual app recognition.
+- Tests: `test_same_family_compound_does_not_resolve_a_fragment` (English and Hinglish) - the follow-up now produces no plan and an explicit restatement request.
+- Full suite: **822 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
+- No model or dataset change; no live inference.
+
