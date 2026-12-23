@@ -59,3 +59,10 @@ Probe through the real AgentTaskManager with scripted providers:
 
 No production defect was confirmed, so no source change was made. C and D need planner-routed requests (not deterministic ones) for a model-path probe.
 
+
+## 7A model-path probes (2026-12-23)
+
+- tests/unit/test_batch7a_plan_validation.py added (3 tests): wrong target on the model path rejected (Notepad never opened), wrong order rejected (nothing executed), correct order executes.
+- Full suite: **820 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
+- No production defect was confirmed in any A-F scenario, so no source change was made.
+
