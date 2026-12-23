@@ -66,7 +66,7 @@ from sunday.tools.base import Note, SimulationState
 
 LMSTUDIO_MODELS_URL = "http://127.0.0.1:1234/api/v0/models"
 OLLAMA_PS_URL = "http://127.0.0.1:11434/api/ps"
-EVALUATOR_VERSION = "2.2.3"
+EVALUATOR_VERSION = "2.2.4"
 GENERATION_CONFIG: dict[str, Any] = {
     "temperature": 0.0,
     "seed": 42,

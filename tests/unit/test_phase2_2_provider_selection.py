@@ -378,3 +378,33 @@ def test_failure_preview_redacts_plan_arguments(ev) -> None:
     dumped = json.dumps(record, ensure_ascii=False)
     assert canary not in dumped
     assert record["final_preview_kind"] == "failure"
+
+
+def test_old_evaluator_version_records_are_ignored(ev, tmp_path) -> None:
+    """2.2.3 records cannot silently enter a 2.2.4 evaluation report."""
+    identity = {
+        "provider": "ollama",
+        "model": "m",
+        "dataset_sha256": "d",
+        "mode": "full",
+        "generation": {"temperature": 0.0},
+        "evaluator_version": "2.2.4",
+        "implementation": {"x": "1"},
+    }
+    checkpoint = tmp_path / "checkpoint.jsonl"
+    ev._append_checkpoint(
+        checkpoint,
+        identity={**identity, "evaluator_version": "2.2.3"},
+        record={"case": "A", "path": "end-to-end"},
+        score={"task_correct_v2": True},
+    )
+    e2e, planner, ignored = ev._load_checkpoint(checkpoint, identity=identity)
+    assert e2e == {} and planner == {} and ignored == 1
+    ev._append_checkpoint(
+        checkpoint,
+        identity=identity,
+        record={"case": "A", "path": "end-to-end"},
+        score={"task_correct_v2": True},
+    )
+    e2e, planner, ignored = ev._load_checkpoint(checkpoint, identity=identity)
+    assert list(e2e) == ["A"] and ignored == 1
