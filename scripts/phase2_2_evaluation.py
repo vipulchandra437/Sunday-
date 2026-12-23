@@ -66,7 +66,7 @@ from sunday.tools.base import Note, SimulationState
 
 LMSTUDIO_MODELS_URL = "http://127.0.0.1:1234/api/v0/models"
 OLLAMA_PS_URL = "http://127.0.0.1:11434/api/ps"
-EVALUATOR_VERSION = "2.2.1"
+EVALUATOR_VERSION = "2.2.2"
 GENERATION_CONFIG: dict[str, Any] = {
     "temperature": 0.0,
     "seed": 42,
@@ -758,12 +758,14 @@ def run_e2e_case(
                 "trashed": sorted(state.trashed),
             },
         }
-        score = score_e2e_record(case, raw)
         final_message = task.final_message or ""
         if intent and intent.category is IntentCategory.CHAT and not task.steps:
             final_preview = "<chat reply omitted>"
         else:
             final_preview = final_message[:200]
+        # The scorer must see the actual clarification text, not an empty field.
+        raw["final_preview"] = final_preview
+        score = score_e2e_record(case, raw)
         sanitized = {
             "case": raw["case"],
             "path": raw["path"],

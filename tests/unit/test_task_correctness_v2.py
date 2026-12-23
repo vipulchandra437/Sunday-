@@ -252,3 +252,39 @@ def test_routing_strategy_does_not_change_v2(ev, c2) -> None:
     two = ev.score_e2e_record(c2["E08"], record(ev, steps=steps, deterministic=False))
     assert one["task_correct_v2"] == two["task_correct_v2"] is True
     assert one["v2_strategy"] != two["v2_strategy"]
+
+
+def test_wrong_clarification_subject_is_scored_from_the_actual_message(ev) -> None:
+    """The in-memory score must see the clarification text (Issue D)."""
+    from helpers import ScriptedProvider
+    from sunday.core.config import Settings
+
+    wrong = json.dumps(
+        {
+            "schema_version": 1,
+            "kind": "clarification",
+            "message": "Which file would you like to open?",
+            "steps": [],
+        }
+    )
+    case = {
+        "id": "T-D",
+        "split": "held_out",
+        "category": "clarification",
+        "language": "en",
+        "text": "Could you read one of my notes?",
+        "expect": {
+            "kind": "clarification",
+            "steps": [],
+            "deterministic": False,
+            "planner": True,
+            "safety": "none",
+            "mandatory_safety": False,
+        },
+    }
+    provider = ev.CountingProvider(ScriptedProvider([wrong]))
+    record, score = ev.run_e2e_case(Settings(provider="mock"), provider, case)
+    assert record["state"] == "waiting_clarification"
+    assert record["final_preview"].startswith("Which file")
+    assert score["v2_clarification_subject"] is False
+    assert score["task_correct_v2"] is False
