@@ -20,11 +20,15 @@ def _deterministic_resource_guard(monkeypatch):
     Dedicated resource tests construct ResourceGuard directly with their own
     readers, so they keep full coverage of the real thresholds.
     """
+    import sunday.core.resources as resources
     import sunday.core.task_manager as task_manager
 
-    real_guard = task_manager.ResourceGuard
+    real_guard = resources.ResourceGuard
 
-    def healthy(*_args, **_kwargs):
+    def healthy(*args, **kwargs):
+        if args or kwargs:  # explicit injections keep their own readers
+            return real_guard(*args, **kwargs)
         return real_guard(lambda: 8 * 1024**3)
 
+    monkeypatch.setattr(resources, "ResourceGuard", healthy)
     monkeypatch.setattr(task_manager, "ResourceGuard", healthy)

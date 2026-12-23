@@ -982,20 +982,22 @@ def analyze(text: str) -> IntentResult:
         }[language]
         return IntentResult(category=IntentCategory.CLARIFICATION, ambiguity=ambiguity, **base)
 
-    if (
-        commands
-        and not all(command.tool == "browser.search" for command in commands)
-        and _REPETITION.search(_QUOTES.sub(" ", matching_text))
-    ):
-        # Repetition of a parsed operation cannot be represented: ask instead of halving it.
-        return IntentResult(
-            category=IntentCategory.CLARIFICATION,
-            ambiguity=(
-                "I can perform each action only once per request. "
-                "Please repeat the request or split it into separate steps."
-            ),
-            **base,
-        )
+    if _REPETITION.search(_QUOTES.sub(" ", matching_text)):
+        # Recognition-only probe: never execute its commands, never change routing.
+        probe = [
+            command
+            for clause in _split_clauses(matching_text)
+            for command in _match_clause(_REPETITION.sub(" ", clause), mixed=True).commands
+        ]
+        if probe and not all(command.tool == "browser.search" for command in probe):
+            return IntentResult(
+                category=IntentCategory.CLARIFICATION,
+                ambiguity=(
+                    "I can perform each action only once per request. "
+                    "Please repeat the request or split it into separate steps."
+                ),
+                **base,
+            )
 
     if commands:
         category = IntentCategory.MULTI_ACTION if len(commands) > 1 else IntentCategory.ACTION
