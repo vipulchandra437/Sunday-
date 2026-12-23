@@ -43,3 +43,19 @@ No **confirmed remaining deficiency** was reproduced in this pass, so no failing
 1. Read `AGENTS.md` and this file.
 2. `.\.venv\Scripts\python.exe -m pytest -q` (expect the 817 baseline).
 3. Continue from the scenario reproduction above.
+
+## 7A focused verification (2026-12-23)
+
+Probe through the real AgentTaskManager with scripted providers:
+
+| Scenario | Result |
+|---|---|
+| A missing operation | rejected, 0 executor calls, notes unchanged |
+| B extra operation | rejected, 0 executor calls |
+| C wrong target | not reproducible through the deterministic route (Calculator opened correctly); model-path mismatch is covered by existing semantic tests |
+| D wrong order | deterministic ordering rewrite opened Calculator then Notepad in the requested order; the scripted reversed plan was not used |
+| E repeated operations | both opened, 2 executor calls |
+| F missing argument | rejected, 0 executor calls, nothing opened |
+
+No production defect was confirmed, so no source change was made. C and D need planner-routed requests (not deterministic ones) for a model-path probe.
+
