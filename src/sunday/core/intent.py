@@ -460,6 +460,13 @@ def _ordering_rewrite(text: str) -> str | None:
     return ", ".join(ordered)
 
 
+_REPETITION = re.compile(
+    _token(
+        r"twice|two\s+times|again|do\s+baar|\u0926\u094b\s+\u092c\u093e\u0930|\u0926\u0941\u092c\u093e\u0930\u093e"
+    ),
+    re.I,
+)
+
 _LANGUAGE_MARKERS = re.compile(
     r"\b(?:karo|kholo|khol|kitni|kitna|hai|hain|bhai|yaar|nahi|nahin|mat|kar\s*do|"
     r"batao|samjhao|kya|meri|mera)\b",
@@ -974,6 +981,21 @@ def analyze(text: str) -> IntentResult:
             "hinglish": "Kaunsa note padhna hai?",
         }[language]
         return IntentResult(category=IntentCategory.CLARIFICATION, ambiguity=ambiguity, **base)
+
+    if (
+        commands
+        and not all(command.tool == "browser.search" for command in commands)
+        and _REPETITION.search(_QUOTES.sub(" ", matching_text))
+    ):
+        # Repetition of a parsed operation cannot be represented: ask instead of halving it.
+        return IntentResult(
+            category=IntentCategory.CLARIFICATION,
+            ambiguity=(
+                "I can perform each action only once per request. "
+                "Please repeat the request or split it into separate steps."
+            ),
+            **base,
+        )
 
     if commands:
         category = IntentCategory.MULTI_ACTION if len(commands) > 1 else IntentCategory.ACTION
