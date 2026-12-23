@@ -52,6 +52,14 @@ _OPEN_INLINE = re.compile(
     rf"(?:open|kholo|khol|खोलो|खोल|चालू\s+करो|chalu\s+karo)(?![{_WORD_CHARS}])",
     re.I,
 )
+_OPEN_INLINE_HINDI = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?P<app>{_APP})\s+को\s+(?:खोलो|खोल|चालू\s+करो)(?![{_WORD_CHARS}])",
+    re.I,
+)
+_OPEN_APP_START = re.compile(
+    rf"(?<![{_WORD_CHARS}])(?P<app>{_APP})\s+app\s+(?:start|launch|open)\s+karo(?![{_WORD_CHARS}])",
+    re.I,
+)
 _BATTERY = re.compile(_token(r"battery|बैटरी"), re.I)
 _BATTERY_QUERY = re.compile(
     r"(?:check|status|level|show|percent|percentage|charge|remaining|left|how|much|what|"
@@ -521,7 +529,7 @@ def _match_clause(clause: str, *, mixed: bool = False) -> _Match:
     restrictions: list[str] = []
     matched = False
 
-    for pattern in (_OPEN_EN, _OPEN_INLINE):
+    for pattern in (_OPEN_EN, _OPEN_INLINE, _OPEN_INLINE_HINDI, _OPEN_APP_START):
         for match in pattern.finditer(text):
             if _inside_quotes(match.start(), spans):
                 continue
