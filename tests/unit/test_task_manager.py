@@ -177,19 +177,40 @@ def test_cancel_during_approval(managers) -> None:
     assert final.state is TaskState.CANCELLED
 
 
+def _registry_with_failing_read(attempts: dict) -> ToolRegistry:
+    """Test-only registry: file.read keeps its schema but raises at execution."""
+    from dataclasses import replace
+
+    from sunday.core.schemas import ToolCategory
+
+    base = build_default_registry()
+
+    def boom(state, args):
+        attempts["read"] += 1
+        raise ValueError("Injected runtime failure")
+
+    specs = [
+        replace(spec, execute=boom) if spec.tool_id == "file.read" else spec
+        for spec in base.catalog(list(ToolCategory))
+    ]
+    return ToolRegistry(specs)
+
+
 def test_partial_failure_skips_dependents(managers) -> None:
-    # A runtime-only failure (missing file, not statically preflighted) still yields PARTIAL.
+    # A runtime-only failure (injected at execution) still yields PARTIAL.
+    attempts = {"read": 0}
     plan = action(
         proposed("file.create", {"path": "audit.txt", "content": "x"}),
-        proposed("file.read", {"path": "missing.txt"}),
+        proposed("file.read", {"path": "docs/readme.txt"}),
         proposed("file.list", {}, depends_on=[2]),
     )
-    manager = managers(ScriptedProvider([plan]))
-    task = manager.submit("Create a file audit.txt and read missing.txt then list files")
+    manager = managers(ScriptedProvider([plan]), registry=_registry_with_failing_read(attempts))
+    task = manager.submit("Create a file audit.txt and read docs/readme.txt then list files")
     events = run_task(manager)
     assert final_event(events).state is TaskState.PARTIAL
     statuses = [step.status for step in task.steps]
     assert statuses == [StepStatus.VERIFIED, StepStatus.FAILED, StepStatus.SKIPPED]
+    assert attempts["read"] == 1
 
 
 def test_invalid_state_transition_rejected() -> None:

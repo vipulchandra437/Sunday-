@@ -204,15 +204,31 @@ def test_multi_step_result_reference_resolves_and_verifies() -> None:
 
 
 def test_failed_step_is_not_retried_and_independent_steps_continue() -> None:
+    from dataclasses import replace
+
+    from sunday.core.registry import ToolRegistry, build_default_registry
+    from sunday.core.schemas import ToolCategory
+
+    attempts = {"read": 0}
+    base = build_default_registry()
+
+    def boom(state, args):
+        attempts["read"] += 1
+        raise ValueError("Injected runtime failure")
+
+    specs = [
+        replace(spec, execute=boom) if spec.tool_id == "file.read" else spec
+        for spec in base.catalog(list(ToolCategory))
+    ]
     plan = action(
         proposed("file.create", {"path": "audit.txt", "content": "x"}),
-        proposed("file.read", {"path": "missing.txt"}),
+        proposed("file.read", {"path": "docs/readme.txt"}),
         proposed("file.list", {}),
     )
     provider = ScriptedProvider([plan])
-    manager = AgentTaskManager(Settings(provider="mock"), provider)
+    manager = AgentTaskManager(Settings(provider="mock"), provider, registry=ToolRegistry(specs))
     try:
-        task = manager.submit("Create a file audit.txt and read missing.txt and list files")
+        task = manager.submit("Create a file audit.txt and read docs/readme.txt and list files")
         events = run_task(manager)
         assert final_event(events).state is TaskState.PARTIAL
         assert [step.status for step in task.steps] == [
@@ -220,6 +236,8 @@ def test_failed_step_is_not_retried_and_independent_steps_continue() -> None:
             StepStatus.FAILED,
             StepStatus.VERIFIED,
         ]
+        assert attempts["read"] == 1
+        assert len(provider.requests) == 1
         assert len(provider.requests) == 1
     finally:
         manager.close()

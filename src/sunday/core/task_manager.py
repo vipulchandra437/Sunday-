@@ -743,25 +743,55 @@ class AgentTaskManager:
         return self._approvals.wait_for_decision(request.approval_id, cancel=self._cancel.is_set)
 
     def _preflight_resources(self, plan: ActionPlan) -> str | None:
-        """Static, side-effect-free availability check for simulated note reads.
+        """Static, side-effect-free availability check for simulated resources.
 
-        Notes created by an earlier step of the same plan are considered available;
+        Resources created by an earlier step of the same plan are considered available;
         genuinely dynamic arguments ($ref) are deferred to runtime validation.
         """
         from sunday.tools.mock_notes import resolve_note_title
 
-        available = set(self._state.notes)
+        notes = set(self._state.notes)
+        files = set(self._state.files)
+        tabs = set(self._state.tabs)
         for step in plan.steps:
             title = step.args.get("title")
+            path = step.args.get("path")
             if step.tool == "note.create" and isinstance(title, str):
-                available.add(title)
+                notes.add(title)
             elif step.tool == "note.read" and isinstance(title, str):
                 probe = SimulationState()
-                probe.notes = {name: Note(name, "") for name in available}
+                probe.notes = {name: Note(name, "") for name in notes}
                 try:
                     resolve_note_title(probe, title)
                 except ValueError as exc:
                     return str(exc)
+            elif step.tool == "file.create" and isinstance(path, str):
+                files.add(path)
+            elif step.tool in ("file.read", "file.trash") and isinstance(path, str):
+                if path not in files:
+                    return f"File {path!r} does not exist."
+            elif step.tool == "file.rename" and isinstance(path, str):
+                if path not in files:
+                    return f"File {path!r} does not exist."
+                new_name = step.args.get("new_name")
+                if isinstance(new_name, str):
+                    parent = path.rsplit("/", 1)[0] if "/" in path else ""
+                    files.discard(path)
+                    files.add(f"{parent}/{new_name}" if parent else new_name)
+            elif step.tool == "file.move" and isinstance(path, str):
+                if path not in files:
+                    return f"File {path!r} does not exist."
+                destination = step.args.get("destination")
+                if isinstance(destination, str):
+                    files.discard(path)
+                    files.add(f"{destination}/{path.rsplit('/', 1)[-1]}")
+            elif step.tool in ("browser.read", "browser.summarize"):
+                tab_id = step.args.get("tab_id")
+                if isinstance(tab_id, str) and tab_id not in tabs:
+                    return f"Browser tab {tab_id!r} does not exist."
+            elif step.tool in ("browser.open", "browser.search"):
+                # A new tab will exist after this step; its id is runtime-resolved.
+                tabs.add("<new>")
         return None
 
     def _semantic_question(self, semantic: SemanticValidationResult, request_text: str) -> str:
