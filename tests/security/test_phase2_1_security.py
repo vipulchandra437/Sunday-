@@ -231,3 +231,56 @@ def test_expiry_while_waiting_for_approval_invalidates_it() -> None:
         assert state.trashed == {}
     finally:
         manager.close()
+
+
+def test_approval_cannot_be_accepted_in_the_expiry_window() -> None:
+    """Between publishing EXPIRED and purging approvals, a decision must be refused."""
+    import threading
+
+    from sunday.core.schemas import ApprovalOutcome, ApprovalRequest
+
+    reply = json.dumps(
+        {
+            "schema_version": 1,
+            "kind": "action",
+            "steps": [{"tool": "file.trash", "args": {"path": "docs/readme.txt"}}],
+        }
+    )
+    state = SimulationState()
+    manager = AgentTaskManager(
+        Settings(provider="mock"),
+        ScriptedProvider([reply]),
+        state=state,
+        task_deadline_seconds=2.0,
+    )
+    entered = threading.Event()
+    release = threading.Event()
+    real = manager._approvals.invalidate_task
+
+    def blocking(task_id, *args, **kwargs):
+        entered.set()
+        release.wait(timeout=10)
+        return real(task_id, *args, **kwargs)
+
+    manager._approvals.invalidate_task = blocking  # type: ignore[method-assign]
+    try:
+        manager.submit("Delete the file docs/readme.txt")
+        approval_id = None
+        final = None
+        while True:
+            event = manager.events.get(timeout=20)
+            if event.kind == "approval":
+                approval_id = ApprovalRequest.model_validate(event.data).approval_id
+            if event.kind == "final":
+                final = event
+                break
+        assert approval_id is not None
+        assert final is not None and final.state is TaskState.EXPIRED
+        assert entered.wait(timeout=10), "invalidation should run after expiry"
+        with pytest.raises(ApprovalError, match="finished"):
+            manager.decide_approval(approval_id, ApprovalOutcome.APPROVED)
+        assert "docs/readme.txt" in state.files
+        assert state.trashed == {}
+    finally:
+        release.set()
+        manager.close()

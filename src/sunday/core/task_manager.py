@@ -253,6 +253,11 @@ class AgentTaskManager:
             return task
 
     def decide_approval(self, approval_id: str, outcome: ApprovalOutcome) -> None:
+        with self._lock:
+            task = self._active
+        if task is not None and task.state in TERMINAL_STATES:
+            # A finished task can never be authorized, even before its approvals are purged.
+            raise ApprovalError("This task has already finished.")
         self._approvals.decide(approval_id, outcome)
 
     def cancel(self) -> bool:
