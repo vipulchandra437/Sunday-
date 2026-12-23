@@ -896,7 +896,17 @@ class AgentTaskManager:
             lower,
         ):
             # Compound request: never execute a fragment of the original plan.
-            return None
+            return IntentResult(
+                category=IntentCategory.CLARIFICATION,
+                normalized_text=task.request_text,
+                ambiguity=(
+                    "I can't safely apply that answer to the whole request. "
+                    "Please restate the complete request with the missing information."
+                ),
+                restrictions=list(pending.intent.restrictions),
+                tool_categories=list(pending.intent.tool_categories),
+                reason="Compound clarification requires restatement.",
+            )
         if pending.operation == "file.read":
             if re.search(r"^(?:open|launch|start|kholo|\u0916\u094b\u0932\u094b)", answer, re.I):
                 return None  # a genuine new application-open request, not a file path

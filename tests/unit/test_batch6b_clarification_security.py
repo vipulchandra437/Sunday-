@@ -265,10 +265,8 @@ def test_compound_clarification_never_executes_a_fragment(managers, text: str, f
     manager.submit(text)
     assert final_event(run_task(manager, approve=None)).state is TaskState.WAITING_CLARIFICATION
     after = manager.submit(follow)
-    run_task(manager)
+    final = final_event(run_task(manager))
     assert state.running_apps == {}
-    assert after.plan is None or [step.tool for step in after.plan.steps] not in (
-        ["note.read"],
-        ["note.create"],
-        ["app.open"],
-    )
+    assert after.plan is None
+    assert final.state is TaskState.WAITING_CLARIFICATION
+    assert "restate" in final.message.lower()
