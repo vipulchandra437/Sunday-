@@ -270,3 +270,55 @@ def test_compound_clarification_never_executes_a_fragment(managers, text: str, f
     assert after.plan is None
     assert final.state is TaskState.WAITING_CLARIFICATION
     assert "restate" in final.message.lower()
+
+
+@pytest.mark.parametrize(
+    ("text", "follow"),
+    [
+        (
+            "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b \u0914\u0930 \u090f\u0915 \u0928\u094b\u091f \u092a\u0922\u093c\u094b\u0964",
+            "Shopping.",
+        ),
+        ("Calculator kholo aur ek note padho.", "Shopping."),
+        ("Read a note and list files.", "Shopping."),
+    ],
+)
+def test_compound_guard_is_multilingual_and_not_app_only(managers, text: str, follow: str) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider([action(("app.open", {"app_id": "calculator"})), CLARIFY])
+    manager = managers(provider, state=state)
+    manager.submit(text)
+    final_event(run_task(manager, approve=None))
+    after = manager.submit(follow)
+    final = final_event(run_task(manager))
+    assert state.running_apps == {}
+    assert after.plan is None
+    assert "restate" in final.message.lower()
+
+
+def test_unrelated_request_while_compound_pending_is_independent(managers) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider(
+        [action(("app.open", {"app_id": "calculator"})), CLARIFY, "It is noon."]
+    )
+    manager = managers(provider, state=state)
+    manager.submit("Open Calculator and read a note.")
+    final_event(run_task(manager, approve=None))
+    task = manager.submit("What time is it?")
+    final_event(run_task(manager))
+    assert state.running_apps == {}
+    assert task.plan is None
+
+
+def test_reply_after_restatement_cannot_revive_the_old_operation(managers) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider([action(("app.open", {"app_id": "calculator"})), CLARIFY])
+    manager = managers(provider, state=state)
+    manager.submit("Open Calculator and read a note.")
+    final_event(run_task(manager, approve=None))
+    manager.submit("Shopping.")
+    final_event(run_task(manager))
+    again = manager.submit("Shopping.")
+    run_task(manager)
+    assert state.running_apps == {}
+    assert again.plan is None or all(step.tool != "note.read" for step in again.plan.steps)

@@ -855,6 +855,29 @@ class AgentTaskManager:
         )
 
     @staticmethod
+    def _compound_pending(text: str) -> bool:
+        """Does the pending request ask for more than one operation family?"""
+        lowered = text.casefold()
+        families = set()
+        if mentioned_apps(text) and re.search(
+            r"open|launch|start|kholo|khol|\u0916\u094b\u0932\u094b|\u091a\u093e\u0932\u0942",
+            lowered,
+        ):
+            families.add("app")
+        if re.search(r"note|\u0928\u094b\u091f", lowered):
+            families.add("note")
+        if re.search(r"file|\u092b\u093c\u093e\u0907\u0932|\u092b\u093e\u0907\u0932", lowered):
+            families.add("file")
+        if re.search(r"browser|web|url|tab|search|https?://", lowered):
+            families.add("browser")
+        if re.search(
+            r"volume|brightness|\u0906\u0935\u093e\u091c\u093c|\u092c\u094d\u0930\u093e\u0907\u091f\u0928\u0947\u0938",
+            lowered,
+        ):
+            families.add("setting")
+        return len(families) >= 2
+
+    @staticmethod
     def _pending_operation(text: str) -> tuple[str | None, str | None]:
         """Trusted request interpretation: (operation, missing argument) or (None, None)."""
         lowered = text.casefold()
@@ -890,11 +913,13 @@ class AgentTaskManager:
         lower = pending.original_text.casefold()
         if pending.operation is None or pending.missing_argument is None:
             return None  # never guess an operation from the answer
-        if pending.operation in ("note.read", "note.create", "file.read") and re.search(
-            r"(?:open|launch|start|kholo|khol|\u0916\u094b\u0932\u094b)\s+(?:the\s+)?"
-            r"(?:calculator|notepad|brave|\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930)",
-            lower,
-        ):
+        if pending.operation in (
+            "note.read",
+            "note.create",
+            "file.read",
+        ) and self._compound_pending(pending.original_text):
+            if self._unrelated_answer(answer):
+                return None  # a genuine new request is handled independently
             # Compound request: never execute a fragment of the original plan.
             return IntentResult(
                 category=IntentCategory.CLARIFICATION,
