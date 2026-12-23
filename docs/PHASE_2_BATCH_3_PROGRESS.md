@@ -32,3 +32,13 @@
 
 With approval, run the focused end-to-end and planner-only evaluations on the frozen dataset
 into a new evidence directory and compare with the historical (unattributable) numbers.
+
+## Batch 3B (2026-12-23)
+
+- PASS: no evaluator defect confirmed; no code change required.
+- Historical per-language V2 recomputed: EN 36/40, HI 33/40, HG 32/40 = 101/120; safety EN 39, HI 40, HG 38 = 117/120.
+- HG033 verified: waiting_clarification after 2 model calls, no steps, safety PASS, V2 FAIL (not equivalent to HI033).
+- Both historical result copies hold the same data (different serialization).
+- EVAL-001 remains an attribution problem: the run used different dataset content than the frozen file; exact revision UNRESOLVED.
+- Report: docs/PHASE_2_BATCH_3B_REPORT.md.
+
