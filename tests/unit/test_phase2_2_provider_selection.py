@@ -246,3 +246,49 @@ def test_mock_provider_is_not_selectable_for_live_evaluation(ev, monkeypatch) ->
 
     monkeypatch.setattr(ev, "load_settings", lambda: Settings(provider="mock"))
     assert ev.main(["--mode", "planner-only"]) == 2
+
+
+def test_raw_and_normalized_dataset_hashes_are_distinct(ev, tmp_path) -> None:
+    import hashlib
+
+    lf = tmp_path / "lf.json"
+    lf.write_bytes(b'{"cases": [], "note": "line one\\nline two"}\n')
+    text = lf.read_text(encoding="utf-8")
+    crlf = tmp_path / "crlf.json"
+    crlf.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+
+    _data_lf, normalized_lf = ev.load_dataset(lf)
+    _data_crlf, normalized_crlf = ev.load_dataset(crlf)
+    raw_lf = hashlib.sha256(lf.read_bytes()).hexdigest()
+    raw_crlf = hashlib.sha256(crlf.read_bytes()).hexdigest()
+    assert raw_lf != raw_crlf  # raw bytes differ (line endings)
+    assert normalized_lf == normalized_crlf  # normalized text identity matches
+
+    changed = tmp_path / "changed.json"
+    changed.write_bytes(text.replace("line two", "line three").encode("utf-8"))
+    _data_changed, normalized_changed = ev.load_dataset(changed)
+    assert normalized_changed != normalized_lf  # content changes alter the normalized hash
+
+
+def test_report_records_both_dataset_hashes(ev) -> None:
+    data = {"schema_version": 1, "name": "x", "cases": []}
+    report = ev.build_report(
+        dataset=data,
+        dataset_sha="a" * 64,
+        provider_name="mock",
+        model="mock",
+        mode="full",
+        e2e_records={},
+        e2e_scores={},
+        planner_records={},
+        planner_scores={},
+        memory={},
+        baseline=None,
+        model_calls=0,
+        free_before=1.0,
+        dataset_raw_sha="b" * 64,
+    )
+    assert report["dataset"]["sha256"] == "a" * 64
+    assert report["dataset"]["sha256_normalized_text"] == "a" * 64
+    assert report["dataset"]["sha256_raw_bytes"] == "b" * 64
+    assert report["dataset"]["encoding"] == "utf-8"

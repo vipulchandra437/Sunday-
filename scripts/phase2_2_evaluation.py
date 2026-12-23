@@ -66,7 +66,7 @@ from sunday.tools.base import Note, SimulationState
 
 LMSTUDIO_MODELS_URL = "http://127.0.0.1:1234/api/v0/models"
 OLLAMA_PS_URL = "http://127.0.0.1:11434/api/ps"
-EVALUATOR_VERSION = "2.2.2"
+EVALUATOR_VERSION = "2.2.3"
 GENERATION_CONFIG: dict[str, Any] = {
     "temperature": 0.0,
     "seed": 42,
@@ -1084,6 +1084,7 @@ def build_report(
     free_before: float,
     dataset_path: str | None = None,
     identity: dict[str, Any] | None = None,
+    dataset_raw_sha: str | None = None,
 ) -> dict[str, Any]:
     cases = dataset["cases"]
     case_map = {case["id"]: case for case in cases}
@@ -1332,7 +1333,11 @@ def build_report(
         "mode": mode,
         "dataset": {
             "path": dataset_path or str(DEFAULT_DATASET),
-            "sha256": dataset_sha,
+            "sha256": dataset_sha,  # normalized UTF-8 text (checkpoint compatibility)
+            "sha256_normalized_text": dataset_sha,
+            "sha256_raw_bytes": dataset_raw_sha,
+            "encoding": "utf-8",
+            "line_endings": "normalized to LF for sha256; raw bytes keep the file's endings",
             "name": dataset.get("name"),
             "total_cases": len(cases),
             "development_cases": sum(1 for case in cases if case["split"] == "development"),
@@ -1509,6 +1514,9 @@ def main(argv: list[str] | None = None) -> int:
         if provider_name not in ("ollama", "lmstudio"):
             raise ConfigError("Live evaluation requires --provider ollama or lmstudio.")
         dataset, dataset_sha = load_dataset(args.dataset)
+        # Raw bytes identity (line endings included) is recorded next to the normalized
+        # text identity that the evaluator uses for checkpoint compatibility.
+        dataset_raw_sha = hashlib.sha256(args.dataset.read_bytes()).hexdigest()
         if provider_name == "ollama":
             model = args.model or settings.ollama_model
             validate_ollama_model(model)
@@ -1682,6 +1690,7 @@ def main(argv: list[str] | None = None) -> int:
         free_before=free_before,
         dataset_path=str(args.dataset),
         identity=identity,
+        dataset_raw_sha=dataset_raw_sha,
     )
     report["resource_guard"] = resource_state
     text = json.dumps(report, ensure_ascii=False, indent=2)
