@@ -781,7 +781,20 @@ def run_e2e_case(
             "step_records": raw["step_records"],
             "verified": raw["verified"],
             "latency_s": raw["latency_s"],
-            "snapshot": raw["snapshot"],
+            # Persist only non-identifying state: note titles, file paths and tab
+            # identifiers are private content, so counts replace the lists.
+            "snapshot": {
+                "running_apps": raw["snapshot"]["running_apps"],
+                "active_app": raw["snapshot"].get("active_app"),
+                "volume": raw["snapshot"]["volume"],
+                "brightness": raw["snapshot"].get("brightness"),
+                "power_request": raw["snapshot"]["power_request"],
+                "locked": raw["snapshot"].get("locked"),
+                "notes_count": len(raw["snapshot"]["notes"]),
+                "files_count": len(raw["snapshot"]["files"]),
+                "tabs_count": len(raw["snapshot"]["tabs"]),
+                "trashed_count": len(raw["snapshot"]["trashed"]),
+            },
             "final_preview": final_preview,
         }
         return sanitized, score

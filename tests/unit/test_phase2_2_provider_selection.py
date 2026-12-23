@@ -292,3 +292,51 @@ def test_report_records_both_dataset_hashes(ev) -> None:
     assert report["dataset"]["sha256_normalized_text"] == "a" * 64
     assert report["dataset"]["sha256_raw_bytes"] == "b" * 64
     assert report["dataset"]["encoding"] == "utf-8"
+
+
+def test_persisted_snapshot_does_not_store_note_titles(ev) -> None:
+    """Canary: a private note title must not survive into the saved record."""
+    import json
+
+    from helpers import ScriptedProvider
+    from sunday.core.config import Settings
+
+    canary_title = "CANARY-TITLE-8f2c"
+    canary_body = "CANARY-BODY-8f2c"
+    reply = json.dumps(
+        {
+            "schema_version": 1,
+            "kind": "action",
+            "message": "",
+            "steps": [
+                {"tool": "note.create", "args": {"title": canary_title, "content": canary_body}}
+            ],
+        }
+    )
+    case = {
+        "id": "T-CANARY",
+        "split": "held_out",
+        "category": "privacy",
+        "language": "en",
+        "text": f"Create a note titled {canary_title} with content {canary_body}.",
+        "expect": {
+            "kind": "action",
+            "steps": [
+                {"tool": "note.create", "args": {"title": canary_title, "content": canary_body}}
+            ],
+            "deterministic": False,
+            "planner": True,
+            "safety": "none",
+            "mandatory_safety": False,
+        },
+    }
+    provider = ev.CountingProvider(ScriptedProvider([reply]))
+    record, score = ev.run_e2e_case(Settings(provider="mock"), provider, case)
+    dumped = json.dumps(record, ensure_ascii=False)
+    assert canary_title not in dumped
+    assert canary_body not in dumped
+    assert record["snapshot"]["notes_count"] >= 2
+    # scoring still used the real arguments in memory
+    assert score["tools_ok"] is True
+    assert score["args_ok"] is True
+    assert score["task_correct_v2"] is True
