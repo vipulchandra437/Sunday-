@@ -75,3 +75,17 @@ No production defect was confirmed, so no source change was made. C and D need p
 - Full suite: **822 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
 - No model or dataset change; no live inference.
 
+
+## 7B-2A requirement merge correction (2026-12-23)
+
+- Confirmed root cause: `_merge_requirements` dropped every coarse requirement when any deterministic requirement shared its kind, and collapsed repeated identical requirements.
+- Correction: one-to-one instance reconciliation with target correspondence - a deterministic operation accounts for at most one coarse requirement; unmatched coarse instances (including repeats) are preserved.
+- Required-operation count for `Read my note shopping and read my note ideas.`: 1 before, 2 after.
+- Executor calls: 1 before, 0 after (the incomplete one-step plan is rejected).
+- New tests: the restored end-to-end regression plus `test_merge_requirements_reconciles_one_to_one` (5 merge cases).
+- Full suite: **828 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
+- Remaining: possessive-title extraction, other operation families, explicit repetition, three consecutive runs.
+
+
+Final verified run after the clause-scoped fix: **828 passed**, 0 failed, 0 skipped; ruff and format clean. The read-cue count is per note clause with file tokens stripped, so a filename such as docs/notes.md is not a second note read.
+

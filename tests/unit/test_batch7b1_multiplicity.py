@@ -94,3 +94,38 @@ def test_hindi_two_explicit_note_reads_execute_in_order(managers) -> None:
 def test_literal_note_payload_is_not_two_operations() -> None:
     result = analyze("Write a note saying read the shopping note and read the ideas note.")
     assert [c.tool for c in result.commands if c.tool == "note.read"] == []
+
+
+def test_model_dropping_the_second_note_read_is_rejected(managers) -> None:
+    """Regression for the requirement-merge defect (kept red until corrected)."""
+    provider = ScriptedProvider([action(("note.read", {"title": "shopping"}))])
+    task, final, state, calls = run_with_spy(
+        managers, provider, "Read my note shopping and read my note ideas."
+    )
+    assert calls == []
+    assert final.state.value in ("waiting_clarification", "failed", "blocked")
+    assert state.snapshot()["notes"] == ["ideas", "shopping"]
+
+
+def test_merge_requirements_reconciles_one_to_one() -> None:
+    from sunday.core.semantic_validator import _merge_requirements
+
+    coarse = [("note.read", None), ("note.read", None)]
+    # zero deterministic requirements: both coarse instances stay
+    assert _merge_requirements([], coarse) == coarse
+    # one deterministic read accounts for exactly one coarse read
+    assert _merge_requirements([("note.read", "shopping")], coarse) == [
+        ("note.read", "shopping"),
+        ("note.read", None),
+    ]
+    # two corresponding deterministic reads account for both
+    two = [("note.read", "shopping"), ("note.read", "ideas")]
+    assert _merge_requirements(two, coarse) == two
+    # one-to-one single case
+    assert _merge_requirements([("note.read", "shopping")], [("note.read", None)]) == [
+        ("note.read", "shopping")
+    ]
+    # distinct targets are preserved; repeated identical requirements are not collapsed
+    assert _merge_requirements(
+        [("note.read", "a")], [("note.read", None), ("note.read", None)]
+    ) == [("note.read", "a"), ("note.read", None)]

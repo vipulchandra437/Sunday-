@@ -546,9 +546,15 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
         add("browser_open", None, url.start())
     if cue["search"] and not url and (cue["browser"] or not (cue["files"] or cue["notes"])):
         add("search", None, pos("search"))
+    # Count read operations that belong to a note clause, one per clause.
+    note_read_count = sum(
+        1
+        for clause in action_clauses(text)
+        if _CUES["notes"].search(_FILE_TOKEN.sub(" ", clause)) and _CUES["read"].search(clause)
+    )
     if cue["notes"]:
         if cue["read"]:
-            add_many("note.read", len(_CUES["read"].findall(text)), pos("read"))
+            add_many("note.read", note_read_count, pos("read"))
         if cue["list"]:
             add("note.list", None, pos("list"))
         if cue["create"]:
@@ -591,11 +597,22 @@ def _merge_requirements(
     expected: list[tuple[str, Any]], extra: list[tuple[str, Any]]
 ) -> list[tuple[str, Any]]:
     merged = list(expected)
+    remaining = list(expected)
     for kind, value in extra:
-        if any(existing_kind == kind for existing_kind, _ in expected):
-            continue  # the deterministic command already pins this operation
-        if (kind, value) not in merged:
-            merged.append((kind, value))
+        match_index = next(
+            (
+                index
+                for index, (existing_kind, existing_value) in enumerate(remaining)
+                if existing_kind == kind
+                and (value is None or existing_value is None or existing_value == value)
+            ),
+            None,
+        )
+        if match_index is not None:
+            # One deterministic operation accounts for at most one coarse requirement.
+            remaining.pop(match_index)
+            continue
+        merged.append((kind, value))
     return merged
 
 
