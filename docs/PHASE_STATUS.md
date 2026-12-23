@@ -238,3 +238,11 @@ preview: no real Windows, browser, file or power actions exist.
 - Executable strategy-independent task-correctness metric (`task_correct_v2`) added to the evaluator with 21 regression tests; legacy metrics preserved.
 - Offline re-score of existing evidence: C1 9/17 verifiable (legacy 3/20), C2 39/49 verifiable (legacy 39/60); redacted-argument cases reported as NOT_VERIFIABLE_FROM_EXISTING_RECORDS.
 - Suite: 647 passed. Phase 2 remains CONDITIONAL.
+
+## Batch 6A (2026-12-23)
+
+- PASS OFFLINE within the tested scope: mutation-boundary deadline guard, immediate approval invalidation, terminal-state approval rejection.
+- Full suite: 780 passed in three consecutive runs; 8 targeted security tests pass.
+- No live evaluation after these corrections; complete concurrency safety is not claimed.
+- Phase 2 remains CONDITIONAL.
+

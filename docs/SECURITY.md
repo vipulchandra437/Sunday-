@@ -504,3 +504,11 @@ dependency. Generic object categories ("a note", "my file", "???? ???", "mera no
 identify a target. Ungrounded targets make the plan invalid: it is clarified and never
 simulated. The model's proposal alone is not evidence, and a schema-valid argument is not an
 authorized argument. Tests: `tests/unit/test_phase2_3_c1_target_grounding.py`.
+
+## 18. Batch 6A - deadline and approval synchronization (verified by tests)
+
+- The executor receives a task-bound guard (deadline expired, user cancel, monotonic deadline) and re-checks it immediately before the simulated mutation; a deadline-caused cancellation ends EXPIRED, distinct from user cancellation.
+- Outstanding approvals are invalidated immediately on expiry.
+- A decision for a finished task is refused before the approval manager is consulted, closing the window between EXPIRED publication and invalidation.
+- Operations already in flight are reported as uncertain and never retried; no rollback is claimed.
+

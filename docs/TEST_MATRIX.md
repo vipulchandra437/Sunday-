@@ -621,3 +621,15 @@ Full suite: **647 passed**, 0 failed, 0 skipped; ruff and pip clean.
 | RD-11 | Historical metrics remain reproducible | PASS |
 | RD-12 | Zero eligible cases never pass | PASS |
 | RD-13 | Routing strategy does not change the V2 outcome | PASS |
+
+## 16. Batch 6A tests (2026-12-23)
+
+Full suite: **780 passed**, 0 failed, 0 skipped.
+
+| ID | Check | Status |
+|---|---|---|
+| B6A-01 | Blocked dispatch released after expiry cannot mutate state | PASS |
+| B6A-02 | Pending approval invalidated on expiry; late decision raises ApprovalError | PASS |
+| B6A-03 | Approval refused inside the expiry window (invalidation blocked) | PASS |
+| B6A-04 | In-flight operation with uncertain outcome | NOT RUN (documented limit) |
+
