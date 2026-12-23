@@ -763,6 +763,19 @@ def run_e2e_case(
             final_preview = "<chat reply omitted>"
         else:
             final_preview = final_message[:200]
+            # A truncated message is not sanitised: remove any plan argument value.
+            private_values = sorted(
+                {
+                    str(value)
+                    for _tool, args in raw["steps"]
+                    for value in args.values()
+                    if isinstance(value, str) and len(value) >= 2
+                },
+                key=len,
+                reverse=True,
+            )
+            for value in private_values:
+                final_preview = final_preview.replace(value, "<redacted>")
         # The scorer must see the actual clarification text, not an empty field.
         raw["final_preview"] = final_preview
         score = score_e2e_record(case, raw)
@@ -796,6 +809,15 @@ def run_e2e_case(
                 "trashed_count": len(raw["snapshot"]["trashed"]),
             },
             "final_preview": final_preview,
+            "final_preview_kind": (
+                "timeout"
+                if raw["timed_out"]
+                else "clarification"
+                if raw["state"] == "waiting_clarification"
+                else "completion"
+                if raw["state"] == "completed"
+                else "failure"
+            ),
         }
         return sanitized, score
     finally:

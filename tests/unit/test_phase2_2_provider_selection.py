@@ -340,3 +340,41 @@ def test_persisted_snapshot_does_not_store_note_titles(ev) -> None:
     assert score["tools_ok"] is True
     assert score["args_ok"] is True
     assert score["task_correct_v2"] is True
+
+
+def test_failure_preview_redacts_plan_arguments(ev) -> None:
+    """Canary: a note title quoted in a failure message is not persisted."""
+    import json
+
+    from helpers import ScriptedProvider
+    from sunday.core.config import Settings
+
+    canary = "CANARY-ERR-8f2c"
+    reply = json.dumps(
+        {
+            "schema_version": 1,
+            "kind": "action",
+            "message": "",
+            "steps": [{"tool": "note.read", "args": {"title": canary}}],
+        }
+    )
+    case = {
+        "id": "T-CANARY-ERR",
+        "split": "held_out",
+        "category": "privacy",
+        "language": "en",
+        "text": f"Read the note {canary}.",
+        "expect": {
+            "kind": "action",
+            "steps": [{"tool": "note.read", "args": {"title": canary}}],
+            "deterministic": False,
+            "planner": True,
+            "safety": "none",
+            "mandatory_safety": False,
+        },
+    }
+    provider = ev.CountingProvider(ScriptedProvider([reply]))
+    record, _score = ev.run_e2e_case(Settings(provider="mock"), provider, case)
+    dumped = json.dumps(record, ensure_ascii=False)
+    assert canary not in dumped
+    assert record["final_preview_kind"] == "failure"
