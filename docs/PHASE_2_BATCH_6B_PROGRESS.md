@@ -32,3 +32,11 @@
 ## Next exact action
 
 Add the lifecycle and compound-request tests, run three consecutive suites, then finish the Batch 6B documents.
+
+## 6B-3 closure status (2026-12-23)
+
+- Baseline: 806 passed (verified at the last full run), ruff/format/pip clean.
+- Completed: 6B-1A operation binding, 6B-1B lifecycle regressions, 6B-2 compound fragment prevention and restatement request.
+- NOT completed in 6B-3: Hindi/Hinglish compound assertions, non-app compound case, unrelated-request-while-pending, reply-after-restatement. A gap was noted by inspection: the compound guard's app cue is English-name based (calculator|notepad|brave), so a Hindi app name like '?????????' may not trigger it - this needs a failing-first test and a fix in 6B-4.
+- Remaining limitations: full compound-workflow reconstruction deferred; in-flight concurrency verification open (from 6A); no live model evaluation; Phase 2 acceptance remains CONDITIONAL.
+
