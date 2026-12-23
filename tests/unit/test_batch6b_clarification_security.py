@@ -174,3 +174,78 @@ def test_ambiguous_descriptor_cannot_authorize_a_guessed_operation(managers) -> 
     manager.submit("Brave.")
     run_task(manager)
     assert state.running_apps == {}
+
+
+def _no_old_operation(plan) -> bool:
+    return plan is None or all(step.tool != "file.read" for step in plan.steps)
+
+
+def test_expired_clarification_cannot_execute(managers) -> None:
+    now = [0.0]
+    manager = managers(ScriptedProvider([]), clock=lambda: now[0])
+    manager.submit("Open the file.")
+    final_event(run_task(manager))
+    now[0] = 10_000.0
+    follow = manager.submit("docs/readme.txt")
+    run_task(manager)
+    assert _no_old_operation(follow.plan)
+
+
+def test_cancelled_clarification_cannot_execute(managers) -> None:
+    manager = managers(ScriptedProvider([]))
+    manager.submit("Open the file.")
+    final_event(run_task(manager))
+    manager.clear()
+    follow = manager.submit("docs/readme.txt")
+    run_task(manager)
+    assert _no_old_operation(follow.plan)
+
+
+def test_other_session_cannot_reuse_clarification(managers) -> None:
+    first = managers(ScriptedProvider([]))
+    second = managers(ScriptedProvider([]))
+    first.submit("Open the file.")
+    final_event(run_task(first))
+    follow = second.submit("docs/readme.txt")
+    run_task(second)
+    assert _no_old_operation(follow.plan)
+
+
+def test_repeated_answer_executes_once(managers) -> None:
+    manager = managers(ScriptedProvider([]))
+    manager.submit("Open the file.")
+    final_event(run_task(manager))
+    first = manager.submit("docs/readme.txt")
+    run_task(manager)
+    assert first.plan is not None
+    assert [step.tool for step in first.plan.steps] == ["file.read"]
+    second = manager.submit("docs/readme.txt")
+    run_task(manager)
+    assert _no_old_operation(second.plan)
+
+
+def test_unrelated_request_clears_pending(managers) -> None:
+    manager = managers(ScriptedProvider(["Hello! How can I help?"]))
+    manager.submit("Open the file.")
+    final_event(run_task(manager))
+    manager.submit("Hello SUNDAY")
+    run_task(manager)
+    assert manager._pending_clarification is None
+    follow = manager.submit("docs/readme.txt")
+    run_task(manager)
+    assert _no_old_operation(follow.plan)
+
+
+def test_valid_answer_creates_exactly_one_note_with_content(managers) -> None:
+    state = SimulationState()
+    provider = ScriptedProvider(
+        [action(("note.create", {"title": "Buy milk", "content": "buy milk"})), CLARIFY]
+    )
+    manager = managers(provider, state=state)
+    manager.submit("Write a note saying buy milk.")
+    final_event(run_task(manager))
+    before = len(state.notes)
+    manager.submit("Groceries")
+    run_task(manager)
+    assert len(state.notes) == before + 1
+    assert state.notes["Groceries"].content.startswith("buy milk")
