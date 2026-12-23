@@ -140,3 +140,37 @@ def test_pending_file_request_never_becomes_an_app_open(managers) -> None:
     assert state.running_apps == {}
     assert follow_up.plan is not None
     assert [step.tool for step in follow_up.plan.steps] == ["file.read"]
+
+
+def test_pending_note_read_cannot_become_an_app_open(managers) -> None:
+    state = SimulationState()
+    manager = managers(ScriptedProvider([]), state=state)
+    manager.submit("Open the note.")
+    assert final_event(run_task(manager)).state is TaskState.WAITING_CLARIFICATION
+    assert manager._pending_clarification.operation == "note.read"
+    manager.submit("Brave.")
+    run_task(manager)
+    assert state.running_apps == {}
+
+
+def test_ambiguous_descriptor_cannot_authorize_a_guessed_operation(managers) -> None:
+    from sunday.core.task_manager import _PendingClarification
+
+    state = SimulationState()
+    manager = managers(ScriptedProvider([]), state=state)
+    manager.submit("Close it.")
+    final_event(run_task(manager))
+    pending = manager._pending_clarification
+    if pending is not None:
+        manager._pending_clarification = _PendingClarification(
+            task_id=pending.task_id,
+            generation=pending.generation,
+            expires_at=pending.expires_at,
+            original_text="Open it.",  # would previously have allowed an app open
+            intent=pending.intent,
+            operation=None,
+            missing_argument=None,
+        )
+    manager.submit("Brave.")
+    run_task(manager)
+    assert state.running_apps == {}

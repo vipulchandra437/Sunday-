@@ -888,6 +888,8 @@ class AgentTaskManager:
         if not answer:
             return None
         lower = pending.original_text.casefold()
+        if pending.operation is None or pending.missing_argument is None:
+            return None  # never guess an operation from the answer
         if pending.operation == "file.read":
             if re.search(r"^(?:open|launch|start|kholo|\u0916\u094b\u0932\u094b)", answer, re.I):
                 return None  # a genuine new application-open request, not a file path
