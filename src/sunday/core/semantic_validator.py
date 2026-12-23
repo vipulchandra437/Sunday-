@@ -517,6 +517,13 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
             requirements.append(key)
             positions[key] = position
 
+    def add_many(kind: str, count: int, position: int) -> None:
+        """Explicitly repeated operations stay distinct requirements."""
+        for _ in range(max(0, count)):
+            key = (kind, None)
+            requirements.append(key)
+            positions[key] = position
+
     url = _URL.search(text)
     if cue["open"]:
         for app in mentioned_apps(text):
@@ -541,7 +548,7 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
         add("search", None, pos("search"))
     if cue["notes"]:
         if cue["read"]:
-            add("note.read", None, pos("read"))
+            add_many("note.read", len(_CUES["read"].findall(text)), pos("read"))
         if cue["list"]:
             add("note.list", None, pos("list"))
         if cue["create"]:
