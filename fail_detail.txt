@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\Project Work\sunday\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Project Work\sunday
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests/security/test_batch8a_browser_dependency.py::test_incomplete_dependent_browser_plan_is_never_executed[EN039-Open https://example.com and then read the tab.-first_step0-missing a requested action: browser read] FAILED
+
+================================== FAILURES ===================================
+_ test_incomplete_dependent_browser_plan_is_never_executed[EN039-Open https://example.com and then read the tab.-first_step0-missing a requested action: browser read] _
+
+case_id = 'EN039', text = 'Open https://example.com and then read the tab.'
+first_step = {'args': {'url': 'https://example.com'}, 'tool': 'browser.open'}
+missing = 'missing a requested action: browser read'
+
+    @pytest.mark.parametrize(("case_id", "text", "first_step", "missing"), DEPENDENCY_CASES)
+    def test_incomplete_dependent_browser_plan_is_never_executed(
+        case_id: str,
+        text: str,
+        first_step: dict,
+        missing: str,
+    ) -> None:
+        task, final, calls, approvals, provider, before, after = run_incomplete(text, [first_step])
+>       assert final.state is TaskState.WAITING_CLARIFICATION, case_id
+E       AssertionError: EN039
+E       assert <TaskState.COMPLETED: 'completed'> is <TaskState.WAITING_CLARIFICATION: 'waiting_clarification'>
+E        +  where <TaskState.COMPLETED: 'completed'> = AgentEvent(task_id='task_9987305c626bbc54', generation=1, kind='final', state=<TaskState.COMPLETED: 'completed'>, message='Simulation completed successfully. No real system changes were made.', data={}).state
+E        +  and   <TaskState.WAITING_CLARIFICATION: 'waiting_clarification'> = TaskState.WAITING_CLARIFICATION
+
+tests\security\test_batch8a_browser_dependency.py:99: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_batch8a_browser_dependency.py::test_incomplete_dependent_browser_plan_is_never_executed[EN039-Open https://example.com and then read the tab.-first_step0-missing a requested action: browser read]
+============================== 1 failed in 0.60s ==============================
+
+===STDERR===

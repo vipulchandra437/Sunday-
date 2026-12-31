@@ -1,0 +1,88 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\unit\test_hindi_devnagari.py:3:1
+  |
+1 |   """Failing-first regression test for Hindi Devnagari word-boundary problem (NEW-001)."""
+2 |
+3 | / from __future__ import annotations
+4 | |
+5 | | import sys
+6 | | import importlib.util
+7 | | from pathlib import Path
+  | |________________________^
+8 |
+9 |   ROOT = Path(__file__).resolve().parents[2]
+  |
+help: Organize imports
+  |
+4 |
+5 + import importlib.util
+6 | import sys
+  - import importlib.util
+7 | from pathlib import Path
+  |
+
+F401 [*] `sys` imported but unused
+ --> tests\unit\test_hindi_devnagari.py:5:8
+  |
+3 | from __future__ import annotations
+4 |
+5 | import sys
+  |        ^^^
+6 | import importlib.util
+7 | from pathlib import Path
+  |
+help: Remove unused import: `sys`
+  |
+4 |
+  - import sys
+5 | import importlib.util
+  |
+
+E501 Line too long (107 > 100)
+  --> tests\unit\test_hindi_devnagari.py:40:101
+   |
+38 | def test_hindi_calculator_cues_should_match():
+39 |     """DEV-001: Hindi 'कैलकुलेटर खोले' should match the 'apps' cue."""
+40 |     result = _cues("\u0915\u093f\u0938\u0915\u094d\u092f\u093e \u0915\u093f\u0938\u0915\u094d\u092f\u093e")
+   |                                                                                                     ^^^^^^^
+41 |     assert "apps" in result, (
+42 |         "Hindi 'कैलकुलेटर खोले' should match the 'apps' cue. "
+   |
+
+F821 Undefined name `pytest`
+  --> tests\unit\test_hindi_devnagari.py:60:5
+   |
+59 | if __name__ == "__main__":
+60 |     pytest.main([__file__, "-v"])
+   |     ^^^^^^
+
+E501 Line too long (145 > 100)
+   --> tests\unit\test_ollama_provider.py:442:101
+    |
+440 | …
+441 | …
+442 | …ntent": "The answer is 42.", "thought": "reasoning about the question"}, "done": False},
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+443 | …ntent": ""}, "done": True},
+444 | …
+    |
+
+F401 [*] `sunday.core.errors.PlanValidationError` imported but unused
+   --> tests\unit\test_ollama_provider.py:470:40
+    |
+468 |     provider = make_provider(handler)
+469 |     try:
+470 |         from sunday.core.errors import PlanValidationError
+    |                                        ^^^^^^^^^^^^^^^^^^^
+471 |         # The planner catches empty responses; it does not raise PlanValidationError
+472 |         # to the caller. Instead, the outcome is PlanKind.CLARIFICATION.
+    |
+help: Remove unused import: `sunday.core.errors.PlanValidationError`
+    |
+469 |     try:
+    -         from sunday.core.errors import PlanValidationError
+470 |         # The planner catches empty responses; it does not raise PlanValidationError
+    |
+
+Found 6 errors.
+[*] 3 fixable with `--fix`.

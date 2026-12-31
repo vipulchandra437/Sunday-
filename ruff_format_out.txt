@@ -1,0 +1,45 @@
+unformatted: File would be reformatted
+  --> tests\unit\test_hindi_devnagari.py:26:1
+   |
+25 |     from sunday.core.semantic_validator import _CUES as CUES
+26 +
+27 |     return {name: bool(pattern.search(text)) for name, pattern in CUES.items()}
+--------------------------------------------------------------------------------
+40 |     """DEV-001: Hindi 'कैलकुलेटर खोले' should match the 'apps' cue."""
+   -     result = _cues("\u0915\u093f\u0938\u0915\u094d\u092f\u093e \u0915\u093f\u0938\u0915\u094d\u092f\u093e")
+41 +     result = _cues(
+42 +         "\u0915\u093f\u0938\u0915\u094d\u092f\u093e \u0915\u093f\u0938\u0915\u094d\u092f\u093e"
+43 +     )
+44 |     assert "apps" in result, (
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\test_ollama_provider.py:438:1
+    |
+437 |     """
+438 +
+439 |     def handler(request: httpx.Request) -> httpx.Response:
+440 |         return stream_response(
+441 |             [
+442 |                 ndjson(
+    -                     {"message": {"role": "assistant", "content": "The answer is 42.", "thought": "reasoning about the question"}, "done": False},
+443 +                     {
+444 +                         "message": {
+445 +                             "role": "assistant",
+446 +                             "content": "The answer is 42.",
+447 +                             "thought": "reasoning about the question",
+448 +                         },
+449 +                         "done": False,
+450 +                     },
+451 |                     {"message": {"role": "assistant", "content": ""}, "done": True},
+--------------------------------------------------------------------------------
+470 |     """
+471 +
+472 |     def handler(request: httpx.Request) -> httpx.Response:
+--------------------------------------------------------------------------------
+479 |         from sunday.core.errors import PlanValidationError
+480 +
+481 |         # The planner catches empty responses; it does not raise PlanValidationError
+    |
+
+2 files would be reformatted, 108 files already formatted

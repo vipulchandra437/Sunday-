@@ -1,0 +1,52 @@
+﻿src\sunday\core\__init__.py:1:"""Core runtime: router, intent, planner, validation, safety, registry, executor, verification."""
+src\sunday\core\errors.py:111:    """The tool registry rejected a tool definition or lookup."""
+src\sunday\core\registry.py:1:"""One authoritative typed tool registry with capability catalog selection."""
+src\sunday\core\registry.py:69:def build_default_registry() -> ToolRegistry:
+src\sunday\core\verification.py:12:from sunday.core.registry import ToolRegistry
+src\sunday\core\verification.py:18:    def __init__(self, registry: ToolRegistry, state: SimulationState) -> None:
+src\sunday\core\verification.py:19:        self._registry = registry
+src\sunday\core\verification.py:29:        spec = self._registry.get(step.tool)
+src\sunday\core\verification.py:32:            validated = self._registry.validate_args(step.tool, raw_args)
+src\sunday\core\semantic_validator.py:15:from sunday.core.registry import ToolRegistry
+src\sunday\core\semantic_validator.py:630:    value: Any, index: int, tool: str, plan_steps: list[Any], registry: ToolRegistry
+src\sunday\core\semantic_validator.py:648:            if field not in registry.get(earlier_tool).output_fields:
+src\sunday\core\semantic_validator.py:650:            return field in registry.get(tool).args_model.model_fields
+src\sunday\core\semantic_validator.py:652:            _uses_earlier_result(item, index, tool, plan_steps, registry) for item in value.values()
+src\sunday\core\semantic_validator.py:655:        return any(_uses_earlier_result(item, index, tool, plan_steps, registry) for item in value)
+src\sunday\core\semantic_validator.py:806:    registry: ToolRegistry,
+src\sunday\core\semantic_validator.py:838:    unknown_tools = sorted({step.tool for step in plan.steps if step.tool not in registry})
+src\sunday\core\semantic_validator.py:849:        if step.tool in registry
+src\sunday\core\semantic_validator.py:851:        and not _uses_earlier_result(step.args, index, step.tool, plan.steps, registry)
+src\sunday\core\semantic_validator.py:943:            if index in used or step.tool not in registry:
+src\sunday\core\semantic_validator.py:952:            spec = registry.get(step.tool)
+src\sunday\core\policy.py:13:from sunday.core.registry import ToolRegistry
+src\sunday\core\policy.py:40:            r"\b(?:powershell|cmd\.exe|bash\s+-c|subprocess|os\.system|shutdown\.exe)\b", re.I
+src\sunday\core\policy.py:70:    def __init__(self, registry: ToolRegistry) -> None:
+src\sunday\core\policy.py:71:        self._registry = registry
+src\sunday\core\policy.py:107:            spec = self._registry.get(step.tool)
+src\sunday\core\planner.py:31:from sunday.core.registry import ToolRegistry
+src\sunday\core\planner.py:259:    def __init__(self, provider: ChatProvider, settings: Settings, registry: ToolRegistry) -> None:
+src\sunday\core\planner.py:262:        self._registry = registry
+src\sunday\core\planner.py:334:        catalog = self._registry.catalog(categories)
+src\sunday\core\planner.py:421:            spec = self._registry.get(proposed.tool)
+src\sunday\core\planner.py:429:                    self._registry.validate_args(proposed.tool, proposed.args)
+src\sunday\core\planner.py:465:                output_fields = self._registry.get(referenced.tool).output_fields
+src\sunday\core\schemas.py:33:        "elevated",
+src\sunday\core\executor.py:10:from sunday.core.registry import ToolRegistry
+src\sunday\core\executor.py:19:    def __init__(self, registry: ToolRegistry, state: SimulationState) -> None:
+src\sunday\core\executor.py:20:        self._registry = registry
+src\sunday\core\executor.py:36:        spec = self._registry.get(step.tool)
+src\sunday\core\executor.py:38:        validated = self._registry.validate_args(step.tool, raw_args)
+src\sunday\core\task_manager.py:35:from sunday.core.registry import ToolRegistry, build_default_registry
+src\sunday\core\task_manager.py:190:        registry: ToolRegistry | None = None,
+src\sunday\core\task_manager.py:203:        self._registry = registry or build_default_registry()
+src\sunday\core\task_manager.py:207:        self._planner = planner or StructuredPlanner(provider, settings, self._registry)
+src\sunday\core\task_manager.py:209:        self._safety = SafetyEngine(self._registry)
+src\sunday\core\task_manager.py:210:        self._executor = SimulatedExecutor(self._registry, self._state)
+src\sunday\core\task_manager.py:211:        self._verifier = IndependentVerifier(self._registry, self._state)
+src\sunday\core\task_manager.py:465:            preview = validate_plan(plan, task.request_text, self._registry, intent=intent)
+src\sunday\core\task_manager.py:483:                        repair.plan, task.request_text, self._registry, intent=intent
+src\sunday\core\task_manager.py:497:        semantic = validate_plan(plan, task.request_text, self._registry, intent=intent)
+src\sunday\core\task_manager.py:577:            spec = self._registry.get(command.tool)
+src\sunday\core\task_manager.py:595:        semantic = validate_plan(plan, task.request_text, self._registry, intent=task.intent)
+src\sunday\core\task_manager.py:741:        spec = self._registry.get(step.tool)

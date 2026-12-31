@@ -1,0 +1,135 @@
+﻿manifest head:
+96d9bc46b055a80f269129d365a339f83fc7e29f98b78ea0df4b768c0c8b3765  .env.example
+3ec52564e91abd2c80b08e5d86f1840cae934fc63878e0381b6ccee6baace720  .gitignore
+c065a9ccdfee7ca5587969d6310e1b20f3d66e8a1aad9a00080a0f5f0fb1713f  AGENTS.md
+8ba9d6b4a77f338bf725cdf270124a0d73a17085702a9a26c00e5897aca70afc  README.md
+f696cb697adccd2a8bd821e86152bf77538472691b6f63890198e0b4c03be18c  docs/AGENT_ENGINE.md
+c53e237be4dbcbc79a7d551bc36f4efa411e021fffbd3902f72a6cb767c9b61d  docs/ARCHITECTURE.md
+84848f5cd69bf5279b353c04ed6e73af203a79471ce2bb439ea830fc36e39534  docs/BLUEPRINT.md
+d0ca8decbcb57c5c9e71facebbef87c4df6c5eba06ad8fee3e16b51d21372982  docs/CLOUD_ARCHITECTURE.md
+manifest entries 261
+changed vs pre-Batch8A snapshot: 5
+  M docs/audit_current/20261228_122856/00_AUDIT_PROGRESS.md
+  M docs/audit_current/20261228_122856/19_FINAL_AUDIT_REPORT.md
+  M src/sunday/core/semantic_validator.py
+  M tests/unit/test_batch7c_resource_preflight.py
+  M tests/unit/test_semantic.py
+missing vs snapshot: 0
+new files not in snapshot (excluding current audit dir): 117
+  A scripts/__pycache__/phase2_1_live_evaluation.cpython-312.pyc
+  A scripts/__pycache__/phase2_2_evaluation.cpython-312.pyc
+  A src/sunday/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/__pycache__/__main__.cpython-312.pyc
+  A src/sunday/brain/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/brain/__pycache__/context.cpython-312.pyc
+  A src/sunday/brain/__pycache__/session.cpython-312.pyc
+  A src/sunday/brain/providers/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/brain/providers/__pycache__/base.cpython-312.pyc
+  A src/sunday/brain/providers/__pycache__/lmstudio.cpython-312.pyc
+  A src/sunday/brain/providers/__pycache__/mock.cpython-312.pyc
+  A src/sunday/brain/providers/__pycache__/ollama.cpython-312.pyc
+  A src/sunday/core/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/core/__pycache__/agent.cpython-312.pyc
+  A src/sunday/core/__pycache__/approval.cpython-312.pyc
+  A src/sunday/core/__pycache__/config.cpython-312.pyc
+  A src/sunday/core/__pycache__/errors.cpython-312.pyc
+  A src/sunday/core/__pycache__/executor.cpython-312.pyc
+  A src/sunday/core/__pycache__/intent.cpython-312.pyc
+  A src/sunday/core/__pycache__/orchestrator.cpython-312.pyc
+  A src/sunday/core/__pycache__/planner.cpython-312.pyc
+  A src/sunday/core/__pycache__/policy.cpython-312.pyc
+  A src/sunday/core/__pycache__/registry.cpython-312.pyc
+  A src/sunday/core/__pycache__/resources.cpython-312.pyc
+  A src/sunday/core/__pycache__/schemas.cpython-312.pyc
+  A src/sunday/core/__pycache__/semantic_validator.cpython-312.pyc
+  A src/sunday/core/__pycache__/task_manager.cpython-312.pyc
+  A src/sunday/core/__pycache__/verification.cpython-312.pyc
+  A src/sunday/services/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/services/__pycache__/audit.cpython-312.pyc
+  A src/sunday/tools/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/tools/__pycache__/base.cpython-312.pyc
+  A src/sunday/tools/__pycache__/mock_apps.cpython-312.pyc
+  A src/sunday/tools/__pycache__/mock_browser.cpython-312.pyc
+  A src/sunday/tools/__pycache__/mock_files.cpython-312.pyc
+  A src/sunday/tools/__pycache__/mock_notes.cpython-312.pyc
+  A src/sunday/tools/__pycache__/mock_system.cpython-312.pyc
+  A src/sunday/tools/__pycache__/simulated.cpython-312.pyc
+  A src/sunday/tools/__pycache__/verification.cpython-312.pyc
+  A src/sunday/ui/__pycache__/__init__.cpython-312.pyc
+  A src/sunday/ui/__pycache__/activity_panel.cpython-312.pyc
+  A src/sunday/ui/__pycache__/app.cpython-312.pyc
+  A src/sunday/ui/__pycache__/approval_dialog.cpython-312.pyc
+  A src/sunday/ui/__pycache__/task_card.cpython-312.pyc
+  A src/sunday/ui/__pycache__/theme.cpython-312.pyc
+  A tests/__pycache__/conftest.cpython-312-pytest-8.4.2.pyc
+  A tests/__pycache__/helpers.cpython-312.pyc
+  A tests/security/__pycache__/test_batch1_restrictions.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_batch1_target_grounding.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_batch2_completion_claims.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_batch8a_browser_dependency.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_phase1_security.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_phase2_1_security.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_phase2_2_security.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_phase2_3_security.cpython-312-pytest-8.4.2.pyc
+  A tests/security/__pycache__/test_phase2_security.cpython-312-pytest-8.4.2.pyc
+  A tests/security/test_batch8a_browser_dependency.py
+  A tests/unit/__pycache__/test_agent_schemas.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_agent_ui.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch1_preexecution_validation.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch2_argument_extraction.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch2_deadline_expiry.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch2_task_lifecycle.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch5b_multilingual_parser.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch6b_clarification_security.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7a_plan_validation.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7b1_multiplicity.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7b2_possessive_titles.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7b4_repetition.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7c_resource_preflight.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7d_concurrency.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7d_operation_families.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_batch7d_privacy.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_c2_focused_dataset.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_clarification_multilingual.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_completion_validation_dataset.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_config.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_context.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_eval_scoring.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_intent.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_lmstudio_provider.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_ollama_provider.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_orchestrator.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_1_milestones.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_1_regressions.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_eval_scoring.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_holdout_dataset.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_provider_selection.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_regressions.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_safety_justification.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_2_ui.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_c1_clarification.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_c1_target_grounding.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_completeness.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_independent_dataset.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_milestones.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_planner_repair.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_requirements.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_3_stability.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_c2_deterministic.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_c2_mixed_operations.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_c2_ordering.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_e18_note_title.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_final_five_failures.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_final_independent_acceptance.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_phase2_g10_e10.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_planner.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_policy_approval.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_registry.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_resources.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_schemas.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_semantic.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_session.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_simulation.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_task_correctness_v2.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_task_manager.cpython-312-pytest-8.4.2.pyc
+  A tests/unit/__pycache__/test_ui.cpython-312-pytest-8.4.2.pyc

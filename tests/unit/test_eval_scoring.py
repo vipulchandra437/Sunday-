@@ -262,7 +262,11 @@ def test_dataset_is_large_distinct_frozen_and_offline_consistent(dataset) -> Non
                     for index, step in enumerate(expect["steps"], start=1)
                 ],
             )
-            result = validate_plan(plan, item["text"], registry, intent=intent)
+            # Expected-plan notation may use the evaluation-only wildcard placeholder;
+            # runtime plans never get this flag.
+            result = validate_plan(
+                plan, item["text"], registry, intent=intent, allow_evaluation_wildcards=True
+            )
             assert result.ok, (item["id"], result.outcome, result.problems)
 
 

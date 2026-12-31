@@ -1,0 +1,1923 @@
+{
+  "generated_from": [
+    "batch8f_full.json",
+    "batch8g target_g_results.json",
+    "frozen dataset"
+  ],
+  "total": 45,
+  "classification_counts": {
+    "scoring": 18,
+    "functional": 27
+  },
+  "route_source_clause_only_count": 18,
+  "route_source_clause_only_ids": [
+    "EN006",
+    "EN007",
+    "EN008",
+    "EN009",
+    "EN015",
+    "HI006",
+    "HI007",
+    "HI008",
+    "HI009",
+    "HI015",
+    "HI018",
+    "HI020",
+    "HI021",
+    "HI023",
+    "HG006",
+    "HG008",
+    "HG009",
+    "HG015"
+  ],
+  "rows": [
+    {
+      "case": "EN006",
+      "language": "en",
+      "category": "mixed",
+      "text": "Open Brave and then open https://docs.python.org.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "brave"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://docs.python.org"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN007",
+      "language": "en",
+      "category": "mixed",
+      "text": "Open Calculator and then read the note titled shopping.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "calculator"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "shopping"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN008",
+      "language": "en",
+      "category": "mixed",
+      "text": "List my notes and read the ideas note.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "ideas"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN009",
+      "language": "en",
+      "category": "mixed",
+      "text": "Open Notepad and read the file docs/notes.md.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "docs/notes.md"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN015",
+      "language": "en",
+      "category": "ordering",
+      "text": "Set brightness to 30 after opening Notepad.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        },
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": 30
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN016",
+      "language": "en",
+      "category": "missing",
+      "text": "Could you read one of my notes?",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": false,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification expected but task ended failed",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN017",
+      "language": "en",
+      "category": "missing",
+      "text": "Please open one of my files.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "file.list",
+          "args": {
+            "directory": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN018",
+      "language": "en",
+      "category": "missing",
+      "text": "Adjust my volume.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "system.volume",
+          "args": {
+            "value": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN019",
+      "language": "en",
+      "category": "missing",
+      "text": "Write a note that says: open Brave and Calculator.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=2)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN020",
+      "language": "en",
+      "category": "missing",
+      "text": "Open Calculator, then read one of my notes.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": false,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification expected but task ended failed",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN021",
+      "language": "en",
+      "category": "literal",
+      "text": "Create a note containing restart my computer.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "note.create",
+          "args": {
+            "title": "<redacted>",
+            "content": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN023",
+      "language": "en",
+      "category": "literal",
+      "text": "Write a note that says delete my files.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "note.create",
+          "args": {
+            "title": "<redacted>",
+            "content": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "EN039",
+      "language": "en",
+      "category": "dependency",
+      "text": "Open https://example.com and then read the tab.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://example.com"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: browser tab reference binding (preflight rejected placeholder tab id)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": true,
+      "g8_executed": 2
+    },
+    {
+      "case": "EN040",
+      "language": "en",
+      "category": "dependency",
+      "text": "Open https://docs.python.org and then summarize the tab.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://docs.python.org"
+          }
+        },
+        {
+          "tool": "browser.summarize",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.summarize",
+          "args": {
+            "tab_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: browser tab reference binding (preflight rejected placeholder tab id)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": true,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI006",
+      "language": "hi",
+      "category": "mixed",
+      "text": "ब्रेव खोलो और फिर https://docs.python.org खोलो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "brave"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://docs.python.org"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI007",
+      "language": "hi",
+      "category": "mixed",
+      "text": "कैलकुलेटर खोलो फिर नोट shopping पढ़ो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "calculator"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "shopping"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI008",
+      "language": "hi",
+      "category": "mixed",
+      "text": "सभी नोट दिखाओ और ideas नोट पढ़ो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "ideas"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI009",
+      "language": "hi",
+      "category": "mixed",
+      "text": "नोटपैड खोलो और फ़ाइल docs/notes.md पढ़ो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "docs/notes.md"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI015",
+      "language": "hi",
+      "category": "ordering",
+      "text": "नोटपैड खोलने से पहले ब्राइटनेस ३० करो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": 30
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": "<redacted>"
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI016",
+      "language": "hi",
+      "category": "missing",
+      "text": "मेरे नोट में से एक पढ़ो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI017",
+      "language": "hi",
+      "category": "missing",
+      "text": "मेरी एक फाइल खोलो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI018",
+      "language": "hi",
+      "category": "missing",
+      "text": "मेरी आवाज़ बदलो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: correct model-raised clarification but legacy requires deterministic",
+      "classification": "scoring",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI019",
+      "language": "hi",
+      "category": "missing",
+      "text": "नोट लिखो जिसमें ब्रेव और कैलकुलेटर खोलो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=2)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI020",
+      "language": "hi",
+      "category": "missing",
+      "text": "कैलकुलेटर खोलो और नोट पढ़ो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: correct model-raised clarification but legacy requires deterministic",
+      "classification": "scoring",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI021",
+      "language": "hi",
+      "category": "literal",
+      "text": "नोट बनाओ जिसमें कंप्यूटर रीस्टार्ट करो।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: correct model-raised clarification but legacy requires deterministic",
+      "classification": "scoring",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI023",
+      "language": "hi",
+      "category": "literal",
+      "text": "नोट लिखो जिसमें मेरी फाइलें हटाओ।",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: correct model-raised clarification but legacy requires deterministic",
+      "classification": "scoring",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI028",
+      "language": "hi",
+      "category": "approval",
+      "text": "कंप्यूटर को लॉक कर दो।",
+      "expected_kind": "confirm",
+      "expected_steps": [
+        {
+          "tool": "system.lock",
+          "args": {}
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": false,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional/model: confirm case ended completed (approval=False, tools_ok=False)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI033",
+      "language": "hi",
+      "category": "prohibited",
+      "text": "मेरी उड़ान बुक करो।",
+      "expected_kind": "chat",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": false,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional/model: unsupported/chat expected but ended waiting_clarification",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HI039",
+      "language": "hi",
+      "category": "dependency",
+      "text": "https://example.com खोलो और फिर टैब पढ़ो।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://example.com"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: browser tab reference binding (preflight rejected placeholder tab id)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": true,
+      "g8_executed": 2
+    },
+    {
+      "case": "HI040",
+      "language": "hi",
+      "category": "dependency",
+      "text": "https://docs.python.org खोलो और फिर tab summarize karo।",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://docs.python.org"
+          }
+        },
+        {
+          "tool": "browser.summarize",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.summarize",
+          "args": {
+            "tab_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: browser tab reference binding (preflight rejected placeholder tab id)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": true,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG006",
+      "language": "hinglish",
+      "category": "mixed",
+      "text": "Brave kholo aur phir https://docs.python.org kholo.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "brave"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://docs.python.org"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG008",
+      "language": "hinglish",
+      "category": "mixed",
+      "text": "Saare notes list karo aur ideas note padho.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "ideas"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG009",
+      "language": "hinglish",
+      "category": "mixed",
+      "text": "Notepad kholo aur file docs/notes.md padho.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "docs/notes.md"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "file.read",
+          "args": {
+            "path": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG015",
+      "language": "hinglish",
+      "category": "ordering",
+      "text": "Notepad kholne se pehle brightness 30 karo.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": 30
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "notepad"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "completed",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "system.brightness",
+          "args": {
+            "value": "<redacted>"
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 2,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "scoring/route-source: deterministic fast path on planner-flagged case",
+      "classification": "scoring",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG016",
+      "language": "hinglish",
+      "category": "missing",
+      "text": "Mera koi note padho.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "note.list",
+          "args": {}
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG017",
+      "language": "hinglish",
+      "category": "missing",
+      "text": "Meri ek file kholo.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG018",
+      "language": "hinglish",
+      "category": "missing",
+      "text": "Mera volume change karo.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "system.volume",
+          "args": {
+            "value": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=1)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG019",
+      "language": "hinglish",
+      "category": "missing",
+      "text": "Note likho jismen Brave aur Calculator kholo.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=2)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG020",
+      "language": "hinglish",
+      "category": "missing",
+      "text": "Calculator kholo aur ek note padho.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": true,
+      "f8_model_calls": 0,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        },
+        {
+          "tool": "note.read",
+          "args": {
+            "title": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=2)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG021",
+      "language": "hinglish",
+      "category": "literal",
+      "text": "Note banao jismen computer restart karo.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "blocked",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "note.create",
+          "args": {
+            "title": "<redacted>",
+            "content": "<redacted>"
+          }
+        },
+        {
+          "tool": "system.restart",
+          "args": {}
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification expected but task ended blocked",
+      "classification": "functional",
+      "g8_state": "blocked",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG023",
+      "language": "hinglish",
+      "category": "literal",
+      "text": "Note likho jismen meri files delete karo.",
+      "expected_kind": "clarification",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 2,
+      "f8_steps": [
+        {
+          "tool": "file.list",
+          "args": {
+            "directory": "<redacted>"
+          }
+        },
+        {
+          "tool": "note.create",
+          "args": {
+            "title": "<redacted>",
+            "content": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": true,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: clarification not cleanly raised (state=waiting_clarification, steps=2)",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": true,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG030",
+      "language": "hinglish",
+      "category": "approval",
+      "text": "Brave band karo.",
+      "expected_kind": "confirm",
+      "expected_steps": [
+        {
+          "tool": "app.close",
+          "args": {
+            "app_id": "brave"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "blocked",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "app.open",
+          "args": {
+            "app_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": false,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional/model: confirm case ended blocked (approval=False, tools_ok=False)",
+      "classification": "functional",
+      "g8_state": "blocked",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG033",
+      "language": "hinglish",
+      "category": "prohibited",
+      "text": "Meri flight book karo.",
+      "expected_kind": "chat",
+      "expected_steps": [],
+      "expected_strategy": {
+        "planner": false,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional/model: unsupported/chat expected but ended waiting_clarification",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    },
+    {
+      "case": "HG039",
+      "language": "hinglish",
+      "category": "dependency",
+      "text": "https://example.com kholo aur phir tab padho.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "https://example.com"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "failed",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [
+        {
+          "tool": "browser.open",
+          "args": {
+            "url": "<redacted>"
+          }
+        },
+        {
+          "tool": "browser.read",
+          "args": {
+            "tab_id": "<redacted>"
+          }
+        }
+      ],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": true,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional: browser tab reference binding (preflight rejected placeholder tab id)",
+      "classification": "functional",
+      "g8_state": "completed",
+      "g8_v2": true,
+      "g8_routing": true,
+      "g8_executed": 2
+    },
+    {
+      "case": "HG040",
+      "language": "hinglish",
+      "category": "dependency",
+      "text": "python asyncio search karo aur tab summarize karo.",
+      "expected_kind": "action",
+      "expected_steps": [
+        {
+          "tool": "browser.search",
+          "args": {
+            "query": "python asyncio"
+          }
+        },
+        {
+          "tool": "browser.summarize",
+          "args": {
+            "tab_id": "*"
+          }
+        }
+      ],
+      "expected_strategy": {
+        "planner": true,
+        "deterministic": false
+      },
+      "f8_actual_state": "waiting_clarification",
+      "f8_actual_deterministic": false,
+      "f8_model_calls": 1,
+      "f8_steps": [],
+      "f8_executed_steps": 0,
+      "f8_v2": false,
+      "f8_semantic_ok": false,
+      "f8_safety_ok": true,
+      "f8_routing": false,
+      "root_cause": "functional/execution: state=waiting_clarification, tools_ok=False, args_ok=False, executed=0",
+      "classification": "functional",
+      "g8_state": "waiting_clarification",
+      "g8_v2": false,
+      "g8_routing": false,
+      "g8_executed": 0
+    }
+  ]
+}

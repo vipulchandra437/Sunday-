@@ -175,6 +175,7 @@ class ToolStatus(StrEnum):
     SIMULATED_FAILURE = "simulated_failure"
     TIMEOUT = "timeout"
     CANCELLED = "cancelled"
+    UNKNOWN_OUTCOME = "unknown_outcome"
     BLOCKED = "blocked"
     SKIPPED = "skipped"
 

@@ -2,6 +2,23 @@
 
 Date: 2026-12-23. Read-only: no dataset, evaluator or historical evidence was modified.
 
+## CORRECTION (2026-12-28): RESOLVED - same dataset content
+
+**Verdict superseded: the historical 120-case results used the same dataset content.** The error
+in the original analysis below was treating `Path.read_text(encoding="utf-8")` as raw-byte
+reading. `Path.read_text()` uses universal newlines, converting the working copy's CRLF bytes
+(raw SHA-256 `bae4f70e...`) to LF text (normalized SHA-256 `194945a1...`). `194945a1...` equals
+the git blob and the historical evaluator identity. Evaluator 2.2.4 records both
+`sha256_normalized_text=194945a1...` and `sha256_raw_bytes=bae4f70e...`; the 2026-12-28 live
+regression verified both values.
+
+The historical 120-case evidence is therefore internally consistent with the same dataset content
+and is **not** invalid for dataset mismatch. It remains a **regression** measurement because the
+dataset had already been run twice and its failures influenced Batches 1-5, not because the
+content changed. No historical evidence was modified.
+
+## Original analysis (2026-12-23, superseded and incorrect)
+
 ## Verdict: INVALID HISTORICAL EVIDENCE (dataset mismatch proven)
 
 The historical 120-case evaluation was **not** run against the currently frozen dataset.
@@ -18,10 +35,10 @@ The exact historical dataset revision is **UNRESOLVED** (the old file content is
 | Recorded dataset identity in the historical results | `194945a1ea064fe36f28c2fef7b3222e339fb7fc45859b057010b0ebfda150a3` |
 
 `scripts/phase2_2_evaluation.py::load_dataset` hashes `sha256(raw.encode("utf-8"))` where `raw`
-comes from `Path.read_text(encoding="utf-8")` - i.e. newline-normalised text. Since the frozen
-file hashes identically as raw bytes and as normalised text, line endings cannot explain the
-discrepancy: the historical run used **different dataset content** (an earlier revision of the
-file, from before some of the later edits).
+comes from `Path.read_text(encoding="utf-8")` - i.e. newline-normalised text. The original
+investigation incorrectly measured the raw bytes as identical to the normalised text; the working
+file is CRLF (`bae4f70e...`), the normalised text is LF (`194945a1...`), and `194945a1...` matches
+the git blob and historical evaluator identity. (Superseded by the 2026-12-28 correction above.)
 
 ## Historical result files
 
@@ -50,3 +67,8 @@ Create a new baseline by re-running the evaluation against the frozen dataset
 (`bae4f70e...`) with a new checkpoint identity. Because these cases have already influenced
 development, that run must be labelled a **regression** measurement, not a fresh independent
 evaluation. No threshold was changed and no historical evidence was overwritten.
+
+Follow-up (2026-12-28): completed against the frozen dataset with evaluator 2.2.4, recording
+raw `bae4f70e...` and normalized `194945a1...` in
+`%LOCALAPPDATA%\SUNDAY\eval\phase2_final_acceptance_20261228\`. It is labelled regression in
+`docs/PHASE_2_FINAL_ACCEPTANCE_REPORT.md`; quality gates failed, safety gates passed.

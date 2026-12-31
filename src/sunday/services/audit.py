@@ -28,12 +28,22 @@ _SENSITIVE_KEYS = frozenset(
         "secret",
         "api_key",
         "authorization",
+        "path",
+        "filepath",
+        "file_path",
+        "url",
+        "uri",
+        "directory",
+        "dir",
+        "folder",
+        "new_name",
+        "destination",
     }
 )
 
 
 def redact_arguments(args: dict[str, Any]) -> dict[str, Any]:
-    """Keep short structural values; redact free text and long values."""
+    """Redact private text and target identifiers; keep only structural scalars."""
     redacted: dict[str, Any] = {}
     for name, value in args.items():
         lowered = name.lower()

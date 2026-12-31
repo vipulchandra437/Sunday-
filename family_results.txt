@@ -1,0 +1,6 @@
+Test: नोटपैड खोलो -> _request_family=note, _target_family=नोटपैड खोलो
+Test: कैलकुलेटर खोले -> _request_family=app, _target_family=कैलकुलेटर खोले
+Test: राम कितना -> _request_family=None, _target_family=राम कितना
+Test: आवाज बढ़ाओ -> _request_family=None, _target_family=आवाज बढ़ाओ
+Test: open calculator -> _request_family=app, _target_family=open calculator
+Test: set volume 5 -> _request_family=None, _target_family=set volume 5

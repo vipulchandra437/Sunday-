@@ -1,0 +1,4 @@
+'open notepad': ERROR - AttributeError
+'open calculator': ERROR - AttributeError
+'set volume 5': ERROR - AttributeError
+'हindi notepad': ERROR - AttributeError

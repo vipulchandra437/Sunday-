@@ -30,7 +30,12 @@ from sunday.core.errors import (
 )
 from sunday.core.executor import SimulatedExecutor
 from sunday.core.intent import analyze, mentioned_apps
-from sunday.core.planner import MAX_PLANNER_CALLS, StructuredPlanner, resolve_step_args
+from sunday.core.planner import (
+    MAX_PLANNER_CALLS,
+    StructuredPlanner,
+    bind_implicit_browser_tabs,
+    resolve_step_args,
+)
 from sunday.core.policy import SafetyEngine
 from sunday.core.registry import ToolRegistry, build_default_registry
 from sunday.core.resources import ResourceGuard, ResourceLevel
@@ -55,11 +60,19 @@ from sunday.core.schemas import (
 )
 from sunday.core.semantic_validator import clarification_question, validate_plan
 from sunday.core.verification import IndependentVerifier
-from sunday.services.audit import ActivityLog, redact_arguments
-from sunday.tools.base import Note, SimulationState
+from sunday.services.audit import ActivityLog
+from sunday.tools.base import Note, SimulationState, normalize_virtual_path
 
 MAX_PENDING_TASKS = 2
 TIMEOUT_MESSAGE = "This request took too long and was stopped. Nothing was executed."
+IN_FLIGHT_CANCEL_MESSAGE = (
+    "Cancelled while a simulated step was in flight, so its outcome is unknown. "
+    "Any earlier verified results are preserved; nothing was retried and no rollback is claimed."
+)
+IN_FLIGHT_TIMEOUT_MESSAGE = (
+    "The deadline expired while a simulated step was in flight, so its outcome is unknown. "
+    "Any earlier verified results are preserved; nothing was retried and no rollback is claimed."
+)
 TASK_DEADLINE_SECONDS = 120.0
 CLARIFICATION_TTL_SECONDS = 120.0
 EVENT_QUEUE_MAXSIZE = 1024
@@ -369,7 +382,10 @@ class AgentTaskManager:
         self._deadline_expired.set()
         if token is not None:
             token.cancel()
-        self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
+        if self._executor.in_flight:
+            self._finish(task, TaskState.UNKNOWN_OUTCOME, IN_FLIGHT_TIMEOUT_MESSAGE)
+        else:
+            self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
         # Immediate: do not wait for provider or worker cleanup.
         self._approvals.invalidate_task(task.task_id)
 
@@ -476,6 +492,11 @@ class AgentTaskManager:
             if self._cancel.is_set():
                 return self._finish(task, TaskState.CANCELLED, "Cancelled while planning.")
 
+        # Trusted dependency binding: a later read/summarize of "the tab" is wired to
+        # the tab the preceding open/search step creates, never to a guessed literal id
+        # the user explicitly named.
+        bind_implicit_browser_tabs(plan, set(self._state.tabs), task.request_text)
+
         self._transition(task, TaskState.VALIDATING)
         task.plan = plan
         task.steps = [
@@ -558,7 +579,15 @@ class AgentTaskManager:
                 )
             parts.append(chunk)
         reply = "".join(parts).strip()
-        self._finish(task, TaskState.COMPLETED, reply or "The model returned an empty reply.")
+        # Determine appropriate finish message based on reply content
+        if not reply:
+            # Model did not respond - provide helpful fallback
+            reply = "I'm having trouble responding to that request. Please try again."
+        elif "cannot" in reply.lower() or "unable" in reply.lower() or "sorry" in reply.lower():
+            # Model indicated it cannot perform the request
+            pass  # Keep the model's own message
+
+        self._finish(task, TaskState.COMPLETED, reply)
 
     def _plan_from_commands(self, commands: list[DetectedCommand]) -> ActionPlan:
         steps: list[ActionStep] = []
@@ -663,6 +692,15 @@ class AgentTaskManager:
                 if self._deadline_expired.is_set() or self._clock() >= task.deadline_at:
                     return self._finish(task, TaskState.EXPIRED, TIMEOUT_MESSAGE)
                 return self._finish(task, TaskState.CANCELLED, "Cancelled during a simulated step.")
+            if result.status == ToolStatus.UNKNOWN_OUTCOME:
+                record.status = StepStatus.FAILED
+                if task.state in TERMINAL_STATES:
+                    return  # the deadline already published the uncertain outcome
+                if self._deadline_expired.is_set() or self._clock() >= task.deadline_at:
+                    return self._finish(task, TaskState.UNKNOWN_OUTCOME, IN_FLIGHT_TIMEOUT_MESSAGE)
+                return self._finish(task, TaskState.UNKNOWN_OUTCOME, IN_FLIGHT_CANCEL_MESSAGE)
+            if task.state in TERMINAL_STATES:
+                return  # a late result cannot revive a task already finished by its deadline
             self._transition(task, TaskState.VERIFYING)
             verification = self._verifier.verify(step, result, resolved_args=resolved)
             record.verification = verification
@@ -678,15 +716,9 @@ class AgentTaskManager:
                 if result.status == ToolStatus.TIMEOUT:
                     unknown = True
                 self._emit_step(task, index, record, verification.message or "Failed.")
-            safe_args = redact_arguments(resolved)
-            target = ", ".join(
-                f"{key}={value}"
-                for key, value in safe_args.items()
-                if isinstance(value, (str, int, float)) and not isinstance(value, bool)
-            )
             self._activity_record(
                 task,
-                capability=f"{step.tool} ({target})" if target else step.tool,
+                capability=step.tool,
                 permission=record.permission.value if record.permission else "",
                 verification="verified" if record.status == StepStatus.VERIFIED else "not verified",
                 status=record.status.value,
@@ -748,6 +780,7 @@ class AgentTaskManager:
         Resources created by an earlier step of the same plan are considered available;
         genuinely dynamic arguments ($ref) are deferred to runtime validation.
         """
+        from sunday.tools.mock_files import move_target, rename_target
         from sunday.tools.mock_notes import resolve_note_title
 
         notes = set(self._state.notes)
@@ -756,6 +789,17 @@ class AgentTaskManager:
         for step in plan.steps:
             title = step.args.get("title")
             path = step.args.get("path")
+            if step.tool in {
+                "file.create",
+                "file.read",
+                "file.trash",
+                "file.rename",
+                "file.move",
+            } and isinstance(path, str):
+                try:
+                    path = normalize_virtual_path(path)
+                except ValueError as exc:
+                    return str(exc)
             if step.tool == "note.create" and isinstance(title, str):
                 notes.add(title)
             elif step.tool == "note.read" and isinstance(title, str):
@@ -770,28 +814,38 @@ class AgentTaskManager:
             elif step.tool in ("file.read", "file.trash") and isinstance(path, str):
                 if path not in files:
                     return f"File {path!r} does not exist."
+                if step.tool == "file.trash":
+                    files.discard(path)
             elif step.tool == "file.rename" and isinstance(path, str):
                 if path not in files:
                     return f"File {path!r} does not exist."
                 new_name = step.args.get("new_name")
                 if isinstance(new_name, str):
-                    parent = path.rsplit("/", 1)[0] if "/" in path else ""
+                    target = rename_target(path, new_name)
+                    if target in files:
+                        return f"Virtual file {target} already exists."
                     files.discard(path)
-                    files.add(f"{parent}/{new_name}" if parent else new_name)
+                    files.add(target)
             elif step.tool == "file.move" and isinstance(path, str):
                 if path not in files:
                     return f"File {path!r} does not exist."
                 destination = step.args.get("destination")
                 if isinstance(destination, str):
+                    try:
+                        destination = normalize_virtual_path(destination)
+                    except ValueError as exc:
+                        return str(exc)
+                    target = move_target(path, destination)
+                    if target in files:
+                        return f"Virtual file {target} already exists."
                     files.discard(path)
-                    files.add(f"{destination}/{path.rsplit('/', 1)[-1]}")
+                    files.add(target)
             elif step.tool in ("browser.read", "browser.summarize"):
                 tab_id = step.args.get("tab_id")
                 if isinstance(tab_id, str) and tab_id not in tabs:
                     return f"Browser tab {tab_id!r} does not exist."
-            elif step.tool in ("browser.open", "browser.search"):
-                # A new tab will exist after this step; its id is runtime-resolved.
-                tabs.add("<new>")
+            # browser.open/browser.search create a tab with a runtime-generated id;
+            # typed $ref dependencies resolve that id at execution, never by guessing.
         return None
 
     def _semantic_question(self, semantic: SemanticValidationResult, request_text: str) -> str:
@@ -988,6 +1042,15 @@ class AgentTaskManager:
         if pending.operation == "file.read":
             if re.search(r"^(?:open|launch|start|kholo|\u0916\u094b\u0932\u094b)", answer, re.I):
                 return None  # a genuine new application-open request, not a file path
+            # Don't treat unrelated chat/greetings as a file path answer.
+            # A real file answer is usually a path/name; a greeting is a short sentence.
+            answer_intent = analyze(answer)
+            if answer_intent.category == IntentCategory.CHAT and not re.search(
+                r"[/\\.]|\.(?:txt|md|py|json|csv|log|yaml|yml|toml|ini|cfg)\b", answer
+            ):
+                # Allow single-token names (could be a filename); reject multi-word chat.
+                if len(answer.split()) > 1:
+                    return None
             return IntentResult(
                 category=IntentCategory.ACTION,
                 normalized_text=task.request_text,

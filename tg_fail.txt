@@ -1,0 +1,28 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\Project Work\sunday\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Project Work\sunday
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Mera koi note padho.-koi note padho0] FAILED
+
+================================== FAILURES ===================================
+_ test_request_echo_and_generic_titles_are_rejected[Mera koi note padho.-koi note padho0] _
+
+text = 'Mera koi note padho.', title = 'koi note padho'
+
+    @pytest.mark.parametrize(("text", "title"), ECHO_TITLES)
+    def test_request_echo_and_generic_titles_are_rejected(text: str, title: str) -> None:
+        tool = "note.create" if text.startswith("Write") else "note.read"
+        result = validate_plan(plan((tool, {"title": title})), text, REGISTRY)
+>       assert result.ok is False, (text, title)
+E       AssertionError: ('Mera koi note padho.', 'koi note padho')
+E       assert True is False
+E        +  where True = SemanticValidationResult(ok=True, outcome=<SemanticOutcome.VALID: 'valid'>, problems=[], prohibited=False, checked_expectations=1).ok
+
+tests\security\test_batch8a_target_grounding.py:90: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Mera koi note padho.-koi note padho0]
+============================== 1 failed in 0.60s ==============================

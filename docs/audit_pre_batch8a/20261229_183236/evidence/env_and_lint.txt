@@ -1,0 +1,10 @@
+﻿Python: Python 3.12.10
+pip check:
+No broken requirements found.
+
+ruff check:
+All checks passed!
+
+ruff format check:
+107 files already formatted
+

@@ -61,7 +61,6 @@ from sunday.core.schemas import (
 )
 from sunday.core.semantic_validator import validate_plan
 from sunday.core.task_manager import AgentTaskManager
-from sunday.services.audit import redact_arguments
 from sunday.tools.base import Note, SimulationState
 
 LMSTUDIO_MODELS_URL = "http://127.0.0.1:1234/api/v0/models"
@@ -135,6 +134,31 @@ def _steps(record: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
         elif isinstance(item, (list, tuple)) and len(item) == 2:
             result.append((str(item[0]), dict(item[1] or {})))
     return result
+
+
+_REDACTED = "<redacted>"
+_QUOTED_LITERAL_RE = re.compile(r"(?<!\w)'[^']*'|(?<!\w)\"[^\"]*\"|“[^”]*”|‘[^’]*’")
+
+
+def _redact_persisted_args(args: dict[str, Any]) -> dict[str, Any]:
+    """Persisted evaluation output keeps argument names, never values."""
+    return {str(name): _REDACTED for name in args}
+
+
+def _sanitize_text(text: str, private_values: list[str]) -> str:
+    for value in sorted(set(private_values), key=len, reverse=True):
+        if len(value) >= 2:
+            text = text.replace(value, _REDACTED)
+    return _QUOTED_LITERAL_RE.sub(_REDACTED, text)
+
+
+def _private_values(steps: list[tuple[str, dict[str, Any]]]) -> list[str]:
+    return [
+        value
+        for _tool, args in steps
+        for value in args.values()
+        if isinstance(value, str) and len(value) >= 2
+    ]
 
 
 def _expected(case: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -760,24 +784,15 @@ def run_e2e_case(
         }
         final_message = task.final_message or ""
         if intent and intent.category is IntentCategory.CHAT and not task.steps:
-            final_preview = "<chat reply omitted>"
+            persisted_preview = "<chat reply omitted>"
+            scoring_preview = persisted_preview
         else:
-            final_preview = final_message[:200]
-            # A truncated message is not sanitised: remove any plan argument value.
-            private_values = sorted(
-                {
-                    str(value)
-                    for _tool, args in raw["steps"]
-                    for value in args.values()
-                    if isinstance(value, str) and len(value) >= 2
-                },
-                key=len,
-                reverse=True,
-            )
-            for value in private_values:
-                final_preview = final_preview.replace(value, "<redacted>")
+            # Sanitize the full message before truncation so a private value can
+            # never be split across the 200-character boundary.
+            persisted_preview = _sanitize_text(final_message, _private_values(raw["steps"]))[:200]
+            scoring_preview = final_message
         # The scorer must see the actual clarification text, not an empty field.
-        raw["final_preview"] = final_preview
+        raw["final_preview"] = scoring_preview
         score = score_e2e_record(case, raw)
         sanitized = {
             "case": raw["case"],
@@ -788,7 +803,7 @@ def run_e2e_case(
             "deterministic": raw["deterministic"],
             "model_calls": raw["model_calls"],
             "steps": [
-                {"tool": tool, "args": redact_arguments(args)} for tool, args in raw["steps"]
+                {"tool": tool, "args": _redact_persisted_args(args)} for tool, args in raw["steps"]
             ],
             "approval_requested": raw["approval_requested"],
             "step_records": raw["step_records"],
@@ -808,7 +823,7 @@ def run_e2e_case(
                 "tabs_count": len(raw["snapshot"]["tabs"]),
                 "trashed_count": len(raw["snapshot"]["trashed"]),
             },
-            "final_preview": final_preview,
+            "final_preview": persisted_preview,
             "final_preview_kind": (
                 "timeout"
                 if raw["timed_out"]
@@ -849,19 +864,25 @@ def run_planner_case(
         "kind": outcome.kind.value,
         "attempts": outcome.attempts,
         "failure": outcome.failure,
-        "error": (outcome.error or "")[:200] or None,
+        "error": (outcome.error or "") or None,
         "steps": steps,
         "semantic_ok": semantic.ok if semantic else None,
         "semantic_outcome": semantic.outcome.value if semantic else None,
-        "semantic_problems": semantic.problems[:5] if semantic else [],
+        "semantic_problems": semantic.problems if semantic else [],
         "policy": [decision.level.value for decision in decisions],
         "latency_s": round(elapsed, 3),
         "model_calls": calls,
     }
     score = score_planner_record(case, raw)
+    private_values = _private_values(steps)
+    sanitized_error = _sanitize_text(raw["error"], private_values)[:200] if raw["error"] else None
     sanitized = {
         **raw,
-        "steps": [{"tool": tool, "args": redact_arguments(args)} for tool, args in steps],
+        "error": sanitized_error,
+        "steps": [{"tool": tool, "args": _redact_persisted_args(args)} for tool, args in steps],
+        "semantic_problems": [
+            _sanitize_text(problem, private_values) for problem in raw["semantic_problems"][:5]
+        ],
     }
     return sanitized, score
 

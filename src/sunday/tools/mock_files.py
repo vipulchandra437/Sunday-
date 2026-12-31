@@ -66,6 +66,16 @@ def _missing(path: str) -> ValueError:
     return ValueError(f"Virtual file {path} does not exist.")
 
 
+def rename_target(path: str, new_name: str) -> str:
+    parent = path.rsplit("/", 1)[0] if "/" in path else ""
+    return f"{parent}/{new_name}" if parent else new_name
+
+
+def move_target(path: str, destination: str) -> str:
+    name = path.rsplit("/", 1)[-1]
+    return f"{destination}/{name}"
+
+
 def _list(state: SimulationState, args: FileListArgs) -> dict[str, Any]:
     prefix = f"{args.directory}/" if args.directory else ""
     entries = sorted(path for path in state.files if path.startswith(prefix))
@@ -130,8 +140,7 @@ def _rename(state: SimulationState, args: FileRenameArgs) -> dict[str, Any]:
     entry = state.files.get(args.path)
     if entry is None:
         raise _missing(args.path)
-    parent = args.path.rsplit("/", 1)[0] if "/" in args.path else ""
-    new_path = f"{parent}/{args.new_name}" if parent else args.new_name
+    new_path = rename_target(args.path, args.new_name)
     if new_path in state.files:
         raise ValueError(f"Virtual file {new_path} already exists.")
     del state.files[args.path]
@@ -143,8 +152,7 @@ def _verify_rename(
     state: SimulationState, args: FileRenameArgs, observation: dict[str, Any]
 ) -> tuple[bool, dict[str, Any], str]:
     del observation
-    parent = args.path.rsplit("/", 1)[0] if "/" in args.path else ""
-    new_path = f"{parent}/{args.new_name}" if parent else args.new_name
+    new_path = rename_target(args.path, args.new_name)
     ok = args.path not in state.files and new_path in state.files
     return ok, {"renamed": ok}, "rename verified"
 
@@ -153,8 +161,7 @@ def _move(state: SimulationState, args: FileMoveArgs) -> dict[str, Any]:
     entry = state.files.get(args.path)
     if entry is None:
         raise _missing(args.path)
-    name = args.path.rsplit("/", 1)[-1]
-    new_path = f"{args.destination}/{name}"
+    new_path = move_target(args.path, args.destination)
     if new_path in state.files:
         raise ValueError(f"Virtual file {new_path} already exists.")
     del state.files[args.path]
@@ -166,8 +173,7 @@ def _verify_move(
     state: SimulationState, args: FileMoveArgs, observation: dict[str, Any]
 ) -> tuple[bool, dict[str, Any], str]:
     del observation
-    name = args.path.rsplit("/", 1)[-1]
-    new_path = f"{args.destination}/{name}"
+    new_path = move_target(args.path, args.destination)
     ok = args.path not in state.files and new_path in state.files
     return ok, {"moved": ok}, "move verified"
 

@@ -1,0 +1,35 @@
+  .ambiguity = None
+  .category = action
+  .commands = [DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)]
+  .construct = <bound method BaseModel.construct of <class 'sunday.core.schemas.IntentResult'>>
+  .copy = <bound method BaseModel.copy of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .dict = <bound method BaseModel.dict of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .from_orm = <bound method BaseModel.from_orm of <class 'sunday.core.schemas.IntentResult'>>
+  .json = <bound method BaseModel.json of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .model_computed_fields = {}
+  .model_config = {'extra': 'forbid', 'strict': True}
+  .model_construct = <bound method BaseModel.model_construct of <class 'sunday.core.schemas.IntentResult'>>
+  .model_copy = <bound method BaseModel.model_copy of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .model_dump = <bound method BaseModel.model_dump of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .model_dump_json = <bound method BaseModel.model_dump_json of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .model_extra = None
+  .model_fields = {'category': FieldInfo(annotation=IntentCategory, required=True), 'normalized_text': FieldInfo(annotation=str, required=False, default='', metadata=[MaxLen(max_length=4000)]), 'commands': FieldInfo(annotation=list[DetectedCommand], required=False, default_factory=list, metadata=[MaxLen(max_length=5)]), 'restrictions': FieldInfo(annotation=list[str], required=False, default_factory=list, metadata=[MaxLen(max_length=10)]), 'tool_categories': FieldInfo(annotation=list[ToolCategory], required=False, default_factory=list), 'ambiguity': FieldInfo(annotation=Union[str, NoneType], required=False, default=None, metadata=[MaxLen(max_length=300)]), 'reason': FieldInfo(annotation=Union[str, NoneType], required=False, default=None, metadata=[MaxLen(max_length=300)])}
+  .model_fields_set = {'tool_categories', 'restrictions', 'commands', 'category', 'normalized_text'}
+  .model_json_schema = <bound method BaseModel.model_json_schema of <class 'sunday.core.schemas.IntentResult'>>
+  .model_parametrized_name = <bound method BaseModel.model_parametrized_name of <class 'sunday.core.schemas.IntentResult'>>
+  .model_post_init = <bound method BaseModel.model_post_init of IntentResult(category=<IntentCategory.ACTION: 'action'>, normalized_text='open notepad', commands=[DetectedCommand(tool='app.open', args={'app_id': 'notepad'}, source_text='open notepad', problem=None)], restrictions=[], tool_categories=[<ToolCategory.APPLICATIONS: 'applications'>], ambiguity=None, reason=None)>
+  .model_rebuild = <bound method BaseModel.model_rebuild of <class 'sunday.core.schemas.IntentResult'>>
+  .model_validate = <bound method BaseModel.model_validate of <class 'sunday.core.schemas.IntentResult'>>
+  .model_validate_json = <bound method BaseModel.model_validate_json of <class 'sunday.core.schemas.IntentResult'>>
+  .model_validate_strings = <bound method BaseModel.model_validate_strings of <class 'sunday.core.schemas.IntentResult'>>
+  .normalized_text = open notepad
+  .parse_file = <bound method BaseModel.parse_file of <class 'sunday.core.schemas.IntentResult'>>
+  .parse_obj = <bound method BaseModel.parse_obj of <class 'sunday.core.schemas.IntentResult'>>
+  .parse_raw = <bound method BaseModel.parse_raw of <class 'sunday.core.schemas.IntentResult'>>
+  .reason = None
+  .restrictions = []
+  .schema = <bound method BaseModel.schema of <class 'sunday.core.schemas.IntentResult'>>
+  .schema_json = <bound method BaseModel.schema_json of <class 'sunday.core.schemas.IntentResult'>>
+  .tool_categories = [<ToolCategory.APPLICATIONS: 'applications'>]
+  .update_forward_refs = <bound method BaseModel.update_forward_refs of <class 'sunday.core.schemas.IntentResult'>>
+  .validate = <bound method BaseModel.validate of <class 'sunday.core.schemas.IntentResult'>>

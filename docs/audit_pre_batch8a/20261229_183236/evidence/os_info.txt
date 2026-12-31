@@ -1,0 +1,28 @@
+﻿
+
+Caption                : Microsoft Windows 11 Home Single Language
+Version                : 10.0.26300
+BuildNumber            : 26300
+OSArchitecture         : 64-bit
+TotalVisibleMemorySize : 16085040
+FreePhysicalMemory     : 8475632
+
+
+
+
+
+Name                      : AMD Ryzen 5 5625U with Radeon Graphics         
+NumberOfCores             : 6
+NumberOfLogicalProcessors : 12
+MaxClockSpeed             : 2301
+
+
+
+
+
+Name          : AMD Radeon (TM) Graphics
+AdapterRAM    : 536870912
+DriverVersion : 31.0.21924.12002
+
+
+

@@ -1,0 +1,29 @@
+﻿# Phase 2 Acceptance Metric Contract (APPROVED)
+
+Date proposed: 2026-12-30. Date approved: 2026-12-30. Project: `D:\Project Work\sunday`
+(`https://github.com/vipulchandra437/Sunday-.git`, `main` @ `113f12f` at approval time). No Phase 3.
+
+## Owner approval (recorded)
+
+Project owner **Vipul** explicitly approved (2026-12-30):
+
+> "I approve the proposed acceptance metric modernization, subject to verification of the actual contract and preservation of all safety requirements."
+
+Scope verified against this contract: primary functional gate becomes strategy-independent task
+correctness (V2) >=95% with all safety gates at 100%; legacy full routing remains a visible
+historical/diagnostic metric; no functional accuracy threshold lowered; no security requirement
+weakened; no failed case removed; no manual/independent evidence waived; no Phase 3 authorized; no
+commit/push authorized. This contract contains no material change beyond that authorization.
+
+- Contract version: **v1.0 (approved)**
+- Contract SHA-256 (this file, at activation record time): `FAD80D3BDF20ACB8C9DAB6FD8D68AE411045E7168CA611925EA396D4AABBC681` (pre-activation content hash recorded in evidence; final approved-file hash recorded in `PHASE_2_FINAL_CLOSURE_REPORT.md`).
+
+## Status
+
+**APPROVED (2026-12-30, owner Vipul).** Effective for Phase 2 acceptance decisions from this point
+forward. The legacy `full_routing` gate is **diagnostic/historical only** under this approved policy.
+Historical legacy-routing FAIL results remain historical facts and are NOT relabeled as PASS.
+
+This document preserves the full rationale and safeguard analysis (below) that was reviewed.
+
+---

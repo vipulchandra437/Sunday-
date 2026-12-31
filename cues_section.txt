@@ -1,0 +1,29 @@
+_CUES: dict[str, re.Pattern[str]] = {
+    "notes": re.compile(r"(?<![A-Za-z])notes?(?![A-Za-z])|नोट", re.I),
+    "files": re.compile(
+        r"(?<![A-Za-z])files?(?![A-Za-z])|folder|directory|document|documents"
+        r"|फ़ाइल|फाइल|फोल्डर|\.(?:txt|md|csv|json|log|py)\b",
+        re.I,
+    ),
+    "browser": re.compile(r"browser|web|website|url|page|tab|ब्राउज़र|वेबसाइट|https?://", re.I),
+    "apps": re.compile(
+        r"कैलकुलेटर|नोटपैड|ब्रेव|(?<![A-Za-z])(?:apps?|applications?|calculator|notepad|brave)(?![A-Za-z])"
+        r"|कैलकुलेटर|नोटपैड|ब्रेव",
+        re.I,
+    ),
+    "system": re.compile(r"system|सिस्टम", re.I),
+    "battery": re.compile(r"battery|बैटरी", re.I),
+    "memory": re.compile(r"(?<![A-Za-z])ram(?![A-Za-z])|memory|मेमोरी|रैम", re.I),
+    "volume": re.compile(r"volume|sound|audio|mute|आवाज़|आवाज|म्यूट", re.I),
+    "brightness": re.compile(r"brightness|ब्राइटनेस", re.I),
+    "open": re.compile(r"open|launch|start|kholo|khol|खोलो|खोल|चालू", re.I),
+    "close": re.compile(r"(?<![A-Za-z])close(?![A-Za-z])|band|बंद", re.I),
+    "focus": re.compile(r"focus", re.I),
+    "read": re.compile(r"(?<![A-Za-z])read(?![A-Za-z])|padho|पढ़ो", re.I),
+    "list": re.compile(
+        r"(?<![A-Za-z])(?:list|show|display|titles|what|which)(?![A-Za-z])"
+        r"|dikhao|दिखाओ|सूची",
+        re.I,
+    ),
+    "create": re.compile(r"(?<![A-Za-z])create(?![A-Za-z])|write|make|save|banao|बनाओ", re.I),
+    "search": re.compile(r"(?<![A-Za-z])search(?![A-Za-z])|find|look\s+up|khojo|ख

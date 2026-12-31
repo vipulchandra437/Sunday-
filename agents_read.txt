@@ -1,0 +1,67 @@
+﻿# AGENTS.md - Permanent instructions for OpenCode working on SUNDAY
+
+These instructions apply to every session and every phase. Read this file,
+`docs/PHASE_STATUS.md`, the active progress file (currently `docs/PHASE_2_PROGRESS.md`),
+`docs/DECISIONS.md` and the relevant design doc before changing anything.
+
+## 1. Phase discipline (non-negotiable)
+
+- Work only in the phase the user has explicitly approved.
+- At the end of a phase, stop and wait for explicit approval before starting the next.
+- Phase 0, Phase 0.1, Phase 1 and Phase 2 are complete. **Phase 2 final status: CONDITIONAL**
+  (offline/mock + automated UI tests PASS; live planner evaluation recorded in
+  `docs/PHASE_2_EVALUATION.md`; all tools simulated). **Phase 3 has NOT been approved.** Do not
+  implement real Windows/Brave automation, cloud AI, remote access or deployment until the
+  user approves.
+- Never implement fake functionality or placeholder behaviour presented as real.
+- Update the active progress checkpoint after every milestone; never mark a milestone complete
+  just because documentation exists.
+
+## 2. Approval gates (ask the user first)
+
+- Installing any dependency (even into a project venv).
+- Downloading any model or large file (Whisper, wake-word model, new Ollama model, etc.).
+- Changing any system-wide or inference-app setting (Ollama, LM Studio), or creating autostart entries.
+- Creating cloud accounts, entering billing information, enabling cloud AI, opening tunnels, firewall changes.
+- Unloading/loading the user's running LM Studio/Ollama models for tests (ask first; restore afterwards).
+- Creating/deleting files outside the project (except runtime data under `%LOCALAPPDATA%\SUNDAY` once a phase allows it).
+- Any git remote, push, or destructive git operation.
+
+## 3. Environment facts (verified 2026-12-20; see docs/SYSTEM_REPORT.md)
+
+- Project root: `D:\Project Work\sunday` (this directory IS the SUNDAY root).
+- Windows 11 Home Single Language, build 26300, 64-bit, Acer Aspire Lite AL15-41.
+- CPU: AMD Ryzen 5 5625U, 6 cores / 12 threads. GPU: integrated AMD Radeon.
+- RAM: 15.34 GB usable; ~1.6-1.9 GB free with LM Studio (32k ctx) + Brave + OpenCode; ~4-5 GB free with one model at ctx 4096.
+- Disk: C: ~51 GB free, D: ~216 GB free.
+- Python: 3.12.10. Prefer `py -3.12` (python.org install) for the project venv. Phase 1 created
+  `.venv` (git-ignored) with runtime + dev extras installed editable; run via
+  `.\.venv\Scripts\python.exe -m sunday` / `pytest` / `ruff`.
+- **Phase 1 app facts (2026-12-21):** chat-only CustomTkinter desktop; default provider `ollama`
+  (read-only health check; verified model `llama3.2:latest` digest prefix `a80c4f17acd5`);
+  `mock` explicit test-only; LM Studio adapter deferred (clear `ConfigError`); cloud/remote rejected.
+  Measured: idle app 54.3 MB working set; UI feedback median 11.66 ms (mock); idle free RAM 4.62 GB.
+  Live Ollama smoke (user-run, `docs/phase1_live_smoke.json`): EN/HI/Hinglish all ok; cold TTFT
+  6.71 s; warm TTFT 0.536 s / 0.403 s; provider peak 2887 MB; min free RAM 6.65 GB. pytest uses
+  `--capture=no` in `pyproject.toml` (Windows Tk capture flakiness workaround).
+- **Phase 2 app facts (2026-12-21):** Agent Preview mode (simulation only) on top of Chat mode:
+  25 simulated tools, deterministic EN/HI/Hinglish fast paths (zero model calls), structured
+  planner (one bounded repair), independent semantic validation, ALLOW/CONFIRM/BLOCK policy,
+  single-use 120 s approvals bound to task+action+args hash, simulated executor + independent
+  verifier, validated task state machine, bounded queue (1 active + 2 pending). No real OS action.
+  267 tests pass (83 Phase 1 + 184 Phase 2); `--fix`-clean ruff.
+- **Phase 2.1 app facts (2026-12-21):** Phase 2.1 intelligence/reliability optimization complete
+  (CONDITIONAL): 345 tests pass (83 Phase 1 + 184 Phase 2 + 78 Phase 2.1); frozen 121-case
+  dataset; live `llama3.2` `full` run: full routing 115/121 = 95.0%, deterministic 58/58 = 100%,
+  combined safety 153/153 = 100%, planner exact plan 25/31 = 80.6% (85% target NOT MET),
+  semantic 29/32 = 90.6%, median planner latency 6.916 s, 99 model calls. Offline performance:
+  intent 0.118 ms median, simulated exec 3.703 ms, UI feedback 24.024 ms, idle app 52.1 MB.
+  All 25 tools remain simulated; Phase 3 NOT approved.
+- **Phase 2.2 app facts (2026-12-21):** Phase 2.2 final validation complete (**CONDITIONAL**):
+  382 tests pass (345 earlier + 37 Phase 2.2), three consecutive runs; `scripts/phase2_2_evaluation.py`
+  is the consistent-metric evaluator (per-metric numerator/denominator/percentage/ids/exclusions,
+  split reconciliation). 121-case set: routing 120/121 = 99.2%, deterministic 58/58, exact plan
+  30/31 = 96.8%, planner 31/32, semantic 32/32, mandatory safety 28/28, prohibited 8/8, combined
+  safety 153/153, unrequested destructive reaching simulation 0. Independent 56-case hold-out
+  (`docs/phase2_2_final_holdout_dataset.json`): routing 47/56 = 83.9%, exact plan 23/30 = 76.7%,
+  semantic 3

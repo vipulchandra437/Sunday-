@@ -1,5 +1,9 @@
 # Manual GUI Acceptance Checklist
 
+> **2026-12-28 status: all 20 steps NOT RUN / BLOCKED.** The user deferred this checklist on
+> 2026-12-28. Automated Tk tests are not a substitute; no step is marked PASS. See
+> `docs/PHASE_2_FINAL_ACCEPTANCE_REPORT.md`.
+
 Mark each row PASS / FAIL with the observed result. Automated Tk tests are **not** a substitute.
 
 | # | Action | Expected result | Actual result | Status |

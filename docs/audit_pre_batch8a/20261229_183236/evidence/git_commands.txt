@@ -1,0 +1,11 @@
+﻿Set-Location -LiteralPath 'D:\Project Work\sunday'
+Get-Location
+git rev-parse --show-toplevel
+git rev-parse HEAD
+git branch --show-current
+git remote -v
+git status --short
+git log -10 --oneline
+git diff --stat
+git diff --cached --stat
+git branch -vv

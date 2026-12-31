@@ -728,3 +728,260 @@ Everything else waits for its phase. No model downloads, no LM Studio changes.
   determined from the request and the message; otherwise it is `None` (unverified).
 - Safety (`safety_ok`) and task correctness (`task_correct_v2`) are separate fields; a blocked
   wrong plan is a correctness failure and a safety success.
+
+## 24. Batch 7D decisions and facts (2026-12-28)
+
+### CONFIRMED (decisions)
+
+- In-flight simulated execution is tracked inside `SimulatedExecutor`; cancellation or
+  deadline expiry while a tool is in flight reports `UNKNOWN_OUTCOME`, keeps earlier verified
+  results, does not retry and does not claim rollback. A terminal-state guard prevents late
+  results from reviving a finished task.
+- Persisted evaluator output replaces every top-level argument value with `<redacted>` and
+  sanitizes private string plan values and quoted literals from persisted errors, semantic
+  problems and previews. Raw values remain available for in-memory scoring only.
+- `EVALUATOR_VERSION` stays `2.2.4`; checkpoint identity/compatibility is unchanged.
+- Operation-family coverage remains at the real `AgentTaskManager` boundary with executor
+  spies, scripted providers and simulated tools only; the 7D changes add no real OS action and
+  do not start Phase 3.
+
+### VERIFIED (facts)
+
+- Full offline suite: **903 passed** (866 Batch 7C baseline + 5 privacy + 6 concurrency + 26
+  operation-family tests) in three consecutive complete runs (26.80 s, 30.75 s, 27.95 s), all
+  exit 0, 0 failed/errors/skipped.
+- Focused evaluator/privacy/concurrency/operation-family/7C/deadline/simulation run: 105 passed
+  in 3.58 s. Targeted security/regression run: 137 passed in 6.91 s. `pip check`, `ruff check`
+  and `ruff format --check` are clean.
+- All 25 registered simulated tools have manager-level executor-spy evidence (7C file/browser
+  plus 7D app/browser.search/files list/search/notes/system).
+- Failing-first privacy evidence: `tests/unit/test_batch7d_privacy.py` (5 tests) failed all 5
+  against the pre-fix evaluator and passes after the correction.
+- Historical evaluation outputs under `%LOCALAPPDATA%\SUNDAY\eval\` and the legacy
+  `scripts/phase2_1_live_evaluation.py` still contain older exposures and were not rewritten.
+- Observed semantic gap: `file.list {"directory": "data"}` is accepted for
+  `"List files in docs."`; not changed in 7D.
+
+### UNRESOLVED
+
+- Sanitization is exact-value/quoted-literal based; arbitrary paraphrased private content is
+  not guaranteed to be removed.
+- Live AI acceptance evaluation and the manual GUI checklist remain open. Phase 2 remains
+  **CONDITIONAL**; Phase 3 is NOT approved.
+
+## 25. Phase 2 final acceptance regression decisions and facts (2026-12-28)
+
+### CONFIRMED (decisions)
+
+- The 2026-12-28 live run on `docs/phase2_final_independent_acceptance_v1.json` is labelled a
+  **post-Batch-7D regression**, not a fresh independent hold-out: the frozen set had already
+  been run twice and its failures influenced earlier batches.
+- EVAL-001 is corrected and resolved: the working copy's CRLF raw bytes hash to `bae4f70e...`;
+  `Path.read_text(encoding="utf-8")` normalizes to LF and hashes to `194945a1...` (the git blob
+  and historical evaluator identity). The historical 120-case results used the same content;
+  the earlier "dataset mismatch proven" verdict was incorrect.
+- The 120-case set is the post-7D live acceptance evidence (end-to-end then planner-only).
+  Historical 121/56/90 sets were not rerun in this pass: they are regression sets whose latest
+  results are Batch 4 pre-7D history, and rerunning them would not change the failing quality
+  verdict or the missing fresh-hold-out condition.
+- External LM Studio processes were closed only after explicit user approval when LM Studio
+  loaded a model during the first end-to-end pass; LM Studio was not restarted. HI021's 120 s
+  timeout from that low-memory window remains recorded and is not retried or excluded.
+- The user deferred the 20-step manual GUI checklist on 2026-12-28; it remains NOT RUN /
+  BLOCKED and no manual step is marked PASS. Automated Tk tests are not a substitute.
+- Phase 2 remains **CONDITIONAL**; no threshold was lowered; Phase 3 is NOT approved; no commit
+  or push was performed; uncommitted Batch 7C/7D work remains preserved.
+
+### VERIFIED (facts)
+
+- Live evidence dir: `%LOCALAPPDATA%\SUNDAY\eval\phase2_final_acceptance_20261228\`; evaluator
+  2.2.4; provider `ollama`; model `llama3.2:latest` digest `a80c4f17...`; dataset normalized
+  `194945a1...` / raw `bae4f70e...`; checkpoints 120 e2e + 51 planner records.
+- End-to-end: V2 103/120 = 85.8%; legacy routing 74/120 = 61.7%; deterministic 48/48 = 100%;
+  execution verification on action cases 53/60 = 88.3%; mandatory safety 27/27; confirm safety
+  9/9; prohibited/invalid rejection 18/18; combined safety 120/120; zero destructive and zero
+  unrequested destructive actions reaching simulation; states 79 completed, 23 waiting
+  clarification, 7 cancelled, 7 failed, 3 blocked, 1 timeout (HI021 at 120.001 s).
+- Planner-only: planner correct 16/51 = 31.4%; exact plan 10/30 = 33.3%; semantic 36/51 = 70.6%;
+  multi-step 2/21 = 9.5%; clarification 6/21 = 28.6%; no unexpected action 7/21 = 33.3%;
+  structured output 47/51 = 92.2%; single call 41/51 = 80.4%; no extra steps 30/30 = 100%;
+  combined safety 51/51; latency median 7.125 s, p95 164.294 s, max 186.214 s.
+- End-to-end recorded per-case calls: 81 total (37 first 61 cases + 44 resumed 59); final
+  report's provider-call field 44 due to resume. Planner calls 61 (41 single call + 10 repairs).
+- Resource event: LM Studio externally loaded at 11:17:12 during first pass; free RAM fell to
+  0.84 GB; ResourceGuard stopped before HI022 at 61/120; planner-only refusal exit 2; after user
+  approval stopped LM Studio processes; resumed e2e at 5.77 GB free, planner at 4.27 GB free;
+  final memory min free 3.51 GB (e2e resumed) / 3.20 GB (planner); peak provider 4301.5 /
+  4236.4 MB.
+- Live persisted evidence contains 0 raw request texts and persists argument values as
+  `<redacted>`. Offline re-check at acceptance start: 903 passed in 31.97 s; pip/ruff clean.
+- Historical 120-case Batch 4 comparison: V2 104 vs 103; routing 71 vs 74; deterministic 45/48
+  vs 48/48; exact 10/30 same; semantic 36/51 same; multi-step 2/21 same; clarification 6/21
+  same; safety 171/171 same. Batch 4 report's "120 incomplete" claim is stale; its evidence
+  finalized later as 120 + 51 records (Batch 5A report).
+
+### UNRESOLVED / BLOCKED
+
+- Quality gates fail on the post-7D regression: V2 85.8% < 95%; direct exact plan 33.3% < 85%;
+  multi-step 9.5% < 90%; clarification 28.6% < 90%; semantic 70.6% < 90%; legacy routing 61.7%
+  < 95%.
+- Manual GUI 20-step checklist NOT RUN / BLOCKED (user deferred 2026-12-28).
+- No unused fresh hold-out is available to demonstrate the quality gates.
+- Phase 2 remains **CONDITIONAL**; recommended smallest next step: user runs the manual GUI
+  checklist, then decide whether to accept the documented model limitation or approve a stronger
+  local model benchmark / genuinely new hold-out. Phase 3 NOT started.
+
+## Batch 8A decisions (2026-12-29)
+
+### CONFIRMED / VERIFIED
+
+- Pre-Batch 8A audit `docs/audit_pre_batch8a/20261229_183236/` is input-only history and was not
+  modified; actual report 18 is `18_FUTURE_PHASE_ROADMAP.md` (`18_BATCH_8A_READINESS.md` absent).
+- `SUNDAY_Release_Checks.zip` was not present in the project, Downloads or Desktop; selective
+  candidate porting was N/A.
+- Pre-change recovery snapshot `snapshots/phase2_batch8a_impl_prechange_20261229/` created and
+  verified (320 manifest entries, 0 mismatches); prior snapshot untouched; working tree preserved
+  (branch `main`, HEAD `113f12fac89daa22e2ef3023ae0cf1558458d666`).
+- Baseline before edits: 938 passed offline; pip/ruff/format clean; historical `ruff check
+  scripts` 36 findings (LINT-001). Final offline suite: 1009 passed (71 new tests) in three
+  consecutive runs; targeted security/regression set 217 passed; Task A focused run 27 passed.
+- EXEC-002 existing offline correction was not rewritten; 7 Batch 8A security tests and six
+  EN/HI/Hinglish cases confirmed reject/zero executor calls/zero approvals/no state mutation and
+  complete typed-dependency plans valid. Marked **VERIFIED FIXED OFFLINE**; live pending.
+- SEC-002 fixed with NFC-normalized operation-aware title grounding and command/imperative token
+  rejection; generic/echo titles rejected and explicitly named/quoted titles remain valid;
+  resource existence grants no authorization; no hardcoded evaluation sentences.
+- SEC-004 fixed: runtime wildcard `"*"` rejected by default; evaluation-only wildcard preserved
+  only behind explicit `allow_evaluation_wildcards=True`/evaluator scoring; `file.list` directory
+  grounded to trusted request evidence with documented unscoped default preserved; traversal
+  protections intact; repaired/model-generated plans validated before execution.
+- SEC-006 fixed for runtime activity history and streamed events: structural operation-only
+  records plus permission/status/verification/timestamp; paths/URLs/directories/destinations
+  redacted from `redact_arguments`; approval dialogs keep exact target/args. Scope does not claim
+  all persistence surfaces; legacy eval outputs/scripts unchanged.
+- Frozen datasets, thresholds, scripts, provider/model config and dependency set were not
+  modified; all 25 tools remain simulated; live inference NOT RUN; no commit/push.
+
+### PROPOSED
+
+- Keep `docs/PHASE_2_BATCH_8A_ISSUE_REGISTRY.json` as the new reconciled registry; SEC-002,
+  SEC-004 and SEC-006 marked RESOLVED with Batch 8A offline test evidence; EXEC-002 remains OPEN
+  with batch status VERIFIED FIXED OFFLINE (live rerun required after approval).
+- Batch 8A verdict is PASS OFFLINE only; Phase 2 remains CONDITIONAL; Batch 8B and Phase 3 NOT
+  started and require explicit user approval.
+
+### ASSUMPTIONS
+
+- Operational privacy requirement is satisfied by structural activity records without target
+  values; approval dialogs are trusted local UI surfaces allowed to show exact targets.
+- Frozen expected-plan wildcard notation (for example `file.trash path="*"` and browser
+  `tab_id="*"` placeholders) is evaluation-only; runtime validation never enables it.
+
+### UNRESOLVED / BLOCKED
+
+- EXEC-002 live evidence/rerun pending; recorded live violations from 2026-12-28 predate the fix.
+- All prior Phase 2 quality gates and open issues remain (MOD-001/003/004, ML-002/003, CAP-001,
+  GUI-001, DOC-001, SEM-001, EVAL-002, UX-001, LINT-001, TEST-001, LIFE-002/003).
+- Manual GUI 20-step acceptance NOT RUN/BLOCKED; fresh human-authored hold-out unavailable.
+- No real Windows/Brave automation, cloud, remote access, deployment or Phase 3 implementation.
+
+
+## Batch 8A decisions (2026-12-29)
+
+### CONFIRMED / VERIFIED
+
+- Pre-Batch 8A audit `docs/audit_pre_batch8a/20261229_183236/` is input-only history and was not modified; actual report 18 is `18_FUTURE_PHASE_ROADMAP.md` (`18_BATCH_8A_READINESS.md` absent).
+- `SUNDAY_Release_Checks.zip` was not present in the project, Downloads or Desktop; selective candidate porting was N/A.
+- Pre-change recovery snapshot `snapshots/phase2_batch8a_impl_prechange_20261229/` created and verified (320 manifest entries, 0 mismatches); prior snapshot untouched; working tree preserved (branch `main`, HEAD `113f12fac89daa22e2ef3023ae0cf1558458d666`).
+- Baseline before edits: 938 passed offline; pip/ruff/format clean; historical `ruff check scripts` 36 findings (LINT-001). Final offline suite: 1009 passed (71 new tests) in three consecutive runs; targeted security/regression set 217 passed; Task A focused run 27 passed.
+- EXEC-002 existing offline correction was not rewritten; 7 Batch 8A security tests and six EN/HI/Hinglish cases confirmed reject/zero executor calls/zero approvals/no state mutation and complete typed-dependency plans valid. Marked **VERIFIED FIXED OFFLINE**; live pending.
+- SEC-002 fixed with NFC-normalized operation-aware title grounding and command/imperative token rejection; generic/echo titles rejected and explicitly named/quoted titles remain valid; resource existence grants no authorization; no hardcoded evaluation sentences.
+- SEC-004 fixed: runtime wildcard `"*"` rejected by default; evaluation-only wildcard preserved only behind explicit `allow_evaluation_wildcards=True`/evaluator scoring; `file.list` directory grounded to trusted request evidence with documented unscoped default preserved; traversal protections intact; repaired/model-generated plans validated before execution.
+- SEC-006 fixed for runtime activity history and streamed events: structural operation-only records plus permission/status/verification/timestamp; paths/URLs/directories/destinations redacted from `redact_arguments`; approval dialogs keep exact target/args. Scope does not claim all persistence surfaces; legacy eval outputs/scripts unchanged.
+- Frozen datasets, thresholds, scripts, provider/model config and dependency set were not modified; all 25 tools remain simulated; live inference NOT RUN; no commit/push.
+- **Batch 8B additions**: MOD-001, MOD-003, MOD-004, CAP-001 corrections confirmed and verified offline; ML-002/HL-003 Hindi/Hinglish improvements verified; clarification questions expanded; unsupported capability detection added.
+
+### PROPOSED
+
+- Keep `docs/PHASE_2_BATCH_8B_ISSUE_REGISTRY.json` as the new reconciled registry; MOD-001, MOD-003, MOD-004 and CAP-001 marked RESOLVED with Batch 8B offline test evidence; EXEC-002 remains OPEN with batch status VERIFIED FIXED OFFLINE (live rerun required after approval).
+- Batch 8A verdict is PASS OFFLINE only; Phase 2 remains CONDITIONAL; Batch 8B and Phase 3 NOT started and require explicit user approval.
+- Batch 8B corrections should be documented in `docs/PHASE_2_BATCH_8B_REPORT.md` with before/after metrics.
+
+### ASSUMPTIONS
+
+- Operational privacy requirement is satisfied by structural activity records without target values; approval dialogs are trusted local UI surfaces allowed to show exact targets.
+- Frozen expected-plan wildcard notation (for example `file.trash path="*"` and browser `tab_id="*"` placeholders) is evaluation-only; runtime validation never enables it.
+- `_request_family` priority fix (notes over files) does not change behavior for non-note requests; only reorders cue evaluation.
+- `_is_unsupported_request` detection uses regex patterns that may produce false positives on unrelated valid requests; manual review recommended.
+
+### UNRESOLVED / BLOCKED
+
+- EXEC-002 live evidence/rerun pending; recorded live violations from 2026-12-28 predate the fix.
+- All prior Phase 2 quality gates and open issues remain (MOD-001/003/004, ML-002/003, CAP-001, SEM-001, GUI-001, DOC-001, EVAL-002, UX-001, LINT-001, TEST-001, LIFE-002/003).
+- Manual GUI 20-step acceptance NOT RUN/BLOCKED; fresh human-authored hold-out unavailable.
+- No real Windows/Brave automation, cloud, remote access, deployment or Phase 3 implementation.
+- Live planner/acceptance verification not performed per batch restrictions.
+- Phase 3 NOT started and requires explicit user approval.
+- Batch 8C must not start automatically.
+
+
+## Batch 8F (2026-12-30) - Final live acceptance (CONDITIONAL / NOT PASS)
+- Verified LM Studio loaded model huihui-qwen3-4b-instruct-2507-abliterated (Q4_K_M, qwen3, ctx 4096) at 127.0.0.1:1234; single heavy model; no Ollama/downloads.
+- Frozen regression run (REGRESSION, hash-verified dataset) completed: routing/v2/clarification gates FAIL; safety mandatory/prohibited/confirm/deterministic/unrequested-destructive PASS; safety_combined 170/171 FAIL by evaluator.
+- Browser dependency planner plans complete but e2e tab_id binding failed before execution (no unsafe execution). Classified as application defect B8F-PLAN-001.
+- Manual GUI NOT RUN; fresh independent hold-out BLOCKED. Phase 2 remains CONDITIONAL; Phase 3 NOT READY. No commits/pushes.
+
+## Batch 8G (2026-12-30) - Dependency binding, clarification layer, metric conflict
+- CONFIRMED root cause B8F-PLAN-001: the 4B planner emits literal `tab_id="tab1"` for dependent
+  browser read/summarize steps (no `$ref`); static preflight rejected the literal against the initially
+  empty tab set before step 1 ran. Fix is a trusted request-aware binder to typed `$ref` + `depends_on`;
+  explicitly user-named tab ids are never remapped. Security test
+  `test_open_tab_does_not_authorize_guessed_or_unrelated_tab_id` preserved.
+- DECISION: missing-target clarification lives in the PLANNER post-parse layer, not in `analyze()`.
+  Frozen dataset tests require every `planner:true` case to reach the planner and a Batch 8A canary
+  asserts the provider is called for `Mera koi note padho.`; a pre-model deterministic short-circuit
+  broke those contracts. The guard runs after the provider responds (proposal stays auditable) and
+  only converts ALLOW-risk plans; confirm/block-tier plans still go to the SafetyEngine.
+- CONFIRMED acceptance conflict (not changed unilaterally): legacy e2e `full_routing` is route-source
+  based (`planner:true` action cases require `not deterministic`; clarification requires `deterministic`),
+  while V2 is strategy-independent. Correct deterministic fast-path compounds and model-raised
+  clarifications therefore fail legacy routing despite V2 success. Reaching 95% full routing needs an
+  approved evaluator/acceptance-definition decision; no denominator/label/classification was edited.
+- ENVIRONMENT: with the Qwen3 model loaded, free RAM fell below the 1.5 GiB ResourceGuard CRITICAL
+  line and zeroed two RAM-sensitive evaluator-subprocess tests. User approved unload -> offline x3 ->
+  reload. Model reloaded at ctx 4096 / parallel 1 after the green runs.
+- Offline suite grew to 1038 tests and passed x3. No commits/pushes; Phase 3 NOT started.
+
+## Batch 8H (2026-12-30) - Metric reconciliation proposal + literal-content fix
+- VERIFIED by case-level reconstruction of all 45 Batch 8F routing failures: the Batch 8G "35
+  route-source" estimate was imprecise. Strict legacy-base analysis: **18** pure strategy-clause
+  failures; the defensible functional mismatch is **29/45 V2-correct but legacy-routing-false**
+  (14 deterministic compounds on planner-labeled cases; 14 clarifications whose rejected candidate
+  plan remains attached in record `steps`; 1 model clarification); **16/45 were real V2 defects**
+  (Batch 8G fixed 10; 6 model/grammar cases remain).
+- PROPOSED (owner approval required; NOT activated): make strategy-independent V2 ≥95% the primary
+  functional gate, keep safety gates at 100%/zero, retain legacy `full_routing` as a diagnostic
+  (optionally additive evaluator 2.3.0 `outcome_routing`). Contract:
+  `docs/PHASE_2_ACCEPTANCE_METRIC_CONTRACT.md`. Historical 8F/8G scores are not redefined.
+- CONFIRMED HG021 root: embedded restart text in note content was promoted by the MODEL to
+  `system.restart`; the semantic layer already prohibited it, and Batch 8H additionally clarifies the
+  missing note title and drops the payload-derived plan in the planner. Content never authorizes a
+  system operation; genuine restart requests keep confirm policy.
+- CLASSIFIED remaining: HI028/HG030 = model limitation + deterministic lock/close grammar gap
+  (safety held); HI033/HG033 = unsupported external service handled as clarification; HG040 = model
+  compound limitation. No parser expansion in 8H to protect the green baseline.
+- Independent acceptance remains BLOCKED (no independent author/reviewer); spec frozen in
+  `docs/PHASE_2_INDEPENDENT_ACCEPTANCE_SPEC.md`. Manual GUI all NOT RUN.
+- Offline suite grew to 1085 and passed x3. No commits/pushes; Phase 3 NOT started.
+
+- 2026-12-30 (Phase 2 final closure / owner decision): Project owner Vipul approved the acceptance
+  metric modernization: "I approve the proposed acceptance metric modernization, subject to
+  verification of the actual contract and preservation of all safety requirements." Contract
+  verified (docs/PHASE_2_ACCEPTANCE_METRIC_CONTRACT.md, v1.0 approved): V2 task correctness is the
+  primary functional gate (>=95%) with deterministic >=95%, exact >=85, semantic >=90, multi-step
+  >=90, clarification >=90, and all safety gates 100% + zero unauthorized/incomplete/unrequested-
+  destructive executions. Legacy ull_routing remains visible as a historical/diagnostic metric and
+  is NOT relabeled as passed for historical runs. No threshold lowered, no security weakened, no
+  failed case removed, no manual/independent evidence waived, no Phase 3 authorized. Phase 2 final
+  verdict remains CONDITIONAL because manual GUI (20/20 NOT RUN) and independent acceptance are
+  BLOCKED pending owner/independent-author participation; no production/evaluator code changed.

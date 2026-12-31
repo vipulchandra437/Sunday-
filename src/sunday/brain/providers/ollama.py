@@ -255,6 +255,7 @@ class OllamaProvider(ChatProvider):
                 "num_ctx": request.num_ctx,
                 "num_predict": request.max_tokens,
                 "temperature": request.temperature,
+                "think": False,
                 **({"seed": request.seed} if request.seed is not None else {}),
             },
         }

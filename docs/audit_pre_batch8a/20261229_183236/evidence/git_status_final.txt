@@ -1,0 +1,27 @@
+﻿ M docs/DECISIONS.md
+ M docs/PHASE_2_BATCH_4_REPORT.md
+ M docs/PHASE_2_BATCH_7C_PROGRESS.md
+ M docs/PHASE_2_EVAL_001_INVESTIGATION.md
+ M docs/PHASE_2_FINAL_INDEPENDENT_PROGRESS.md
+ M docs/PHASE_STATUS.md
+ M docs/SECURITY.md
+ M docs/TEST_MATRIX.md
+ M docs/audit/20261222_1520/16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md
+ M scripts/phase2_2_evaluation.py
+ M src/sunday/core/executor.py
+ M src/sunday/core/schemas.py
+ M src/sunday/core/semantic_validator.py
+ M src/sunday/core/task_manager.py
+ M src/sunday/tools/mock_files.py
+ M tests/unit/test_semantic.py
+?? docs/PHASE_2_BATCH_7C_REPORT.md
+?? docs/PHASE_2_BATCH_7D_PROGRESS.md
+?? docs/PHASE_2_BATCH_7D_REPORT.md
+?? docs/PHASE_2_FINAL_ACCEPTANCE_REPORT.md
+?? docs/audit_current/
+?? docs/audit_pre_batch8a/
+?? tests/security/test_batch8a_browser_dependency.py
+?? tests/unit/test_batch7c_resource_preflight.py
+?? tests/unit/test_batch7d_concurrency.py
+?? tests/unit/test_batch7d_operation_families.py
+?? tests/unit/test_batch7d_privacy.py

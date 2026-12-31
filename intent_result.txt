@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+import sys
+sys.path.insert(0, r'D:\Project Work\sunday\src')
+sys.path.insert(0, r'D:\Project Work\sunday')
+from sunday.core.semantic_validator import analyze
+
+result = analyze('open notepad')
+# Print all attributes
+attrs = [a for a in dir(result) if not a.startswith('_')]
+with open('attrs_out.txt', 'w') as f:
+    for a in attrs:
+        try:
+            val = getattr(result, a)
+            f.write('  .' + a + ' = ' + str(val) + '\n')
+        except Exception as e:
+            f.write('  .' + a + ' = <error: ' + str(e) + '>\n')

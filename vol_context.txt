@@ -1,0 +1,4 @@
+.memory"}),
+    ),
+    (re.compile(r"(?<![A-Za-z])volume(?![A-Za-z])|आवाज़|आवाज", re.I), frozenset({"system.volume"})),
+    (re.compile(r"(?<![A-Za-z])brightness(?![A-Za-z])", re.I), frozenset({"syste

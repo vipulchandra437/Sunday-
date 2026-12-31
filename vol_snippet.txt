@@ -1,0 +1,7 @@
+tus", None)
+    if tool == "system.volume":
+        return ("volume", args.get("value"))
+    if tool == "system.brightness":
+        return ("brightness", args.get("value"))
+    if tool == "system.lock":
+      

@@ -61,7 +61,8 @@ def test_redaction_hides_private_free_text() -> None:
             "long": "x" * 200,
         }
     )
-    assert redacted["path"] == "docs/readme.txt"
+    assert redacted["path"].startswith("<redacted:")
+    assert "docs/readme.txt" not in json.dumps(redacted)
     assert redacted["value"] == 40
     assert redacted["content"].startswith("<redacted:")
     assert redacted["query"].startswith("<redacted:")

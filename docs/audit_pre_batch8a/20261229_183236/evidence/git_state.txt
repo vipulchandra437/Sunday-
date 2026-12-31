@@ -1,0 +1,92 @@
+﻿Get-Location: D:\Project Work\sunday
+toplevel: D:/Project Work/sunday
+HEAD: 113f12fac89daa22e2ef3023ae0cf1558458d666
+branch: main
+remote:
+origin	https://github.com/vipulchandra437/Sunday-.git (fetch)
+origin	https://github.com/vipulchandra437/Sunday-.git (push)
+status:
+ M docs/DECISIONS.md
+ M docs/PHASE_2_BATCH_4_REPORT.md
+ M docs/PHASE_2_BATCH_7C_PROGRESS.md
+ M docs/PHASE_2_EVAL_001_INVESTIGATION.md
+ M docs/PHASE_2_FINAL_INDEPENDENT_PROGRESS.md
+ M docs/PHASE_STATUS.md
+ M docs/SECURITY.md
+ M docs/TEST_MATRIX.md
+ M docs/audit/20261222_1520/16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md
+ M scripts/phase2_2_evaluation.py
+ M src/sunday/core/executor.py
+ M src/sunday/core/schemas.py
+ M src/sunday/core/semantic_validator.py
+ M src/sunday/core/task_manager.py
+ M src/sunday/tools/mock_files.py
+ M tests/unit/test_semantic.py
+?? docs/PHASE_2_BATCH_7C_REPORT.md
+?? docs/PHASE_2_BATCH_7D_PROGRESS.md
+?? docs/PHASE_2_BATCH_7D_REPORT.md
+?? docs/PHASE_2_FINAL_ACCEPTANCE_REPORT.md
+?? docs/audit_current/
+?? docs/audit_pre_batch8a/
+?? tests/security/test_batch8a_browser_dependency.py
+?? tests/unit/test_batch7c_resource_preflight.py
+?? tests/unit/test_batch7d_concurrency.py
+?? tests/unit/test_batch7d_operation_families.py
+?? tests/unit/test_batch7d_privacy.py
+log:
+113f12f Preflight simulated file and browser resources (7C)
+61ccfef Close Batch 7B: report, status documents and conftest lint
+90837e0 Isolate the evaluator's memory guard and clarify repeated operations (7B)
+2fb3f51 Clarify repetition of a parsed operation (7B-4B)
+2d3aa34 Isolate offline tests from live system RAM (7B-4A)
+9af4d49 Verify possessive wording is never a note title (7B-2B)
+0c4a8d6 Reconcile deterministic and coarse requirements one-to-one (7B-2A)
+af20530 Preserve note-read multiplicity in required operations (7B-1)
+44cadae Count operation instances for compound clarification safety (7B)
+6a40644 Add model-path plan-validation probes (7A)
+diff stat:
+git : warning: in the working copy of 'docs/DECISIONS.md', LF will be replaced by CRLF the next time Git touches it
+At line:23 char:38
++ try { $out += "diff stat:"; $out += (git diff --stat 2>&1) } catch {  ...
++                                      ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'docs/PHASE_2_BATCH_4_REPORT.md', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'docs/PHASE_2_BATCH_7C_PROGRESS.md', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'docs/PHASE_2_EVAL_001_INVESTIGATION.md', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'docs/PHASE_2_FINAL_INDEPENDENT_PROGRESS.md', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'docs/PHASE_STATUS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/SECURITY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/TEST_MATRIX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/audit/20261222_1520/16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md', LF will be replaced 
+by CRLF the next time Git touches it
+warning: in the working copy of 'src/sunday/core/executor.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/sunday/core/schemas.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/sunday/tools/mock_files.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'tests/unit/test_semantic.py', LF will be replaced by CRLF the next time Git touches it
+ docs/DECISIONS.md                                  | 102 ++++++++++
+ docs/PHASE_2_BATCH_4_REPORT.md                     |   6 +
+ docs/PHASE_2_BATCH_7C_PROGRESS.md                  | 111 ++++++++---
+ docs/PHASE_2_EVAL_001_INVESTIGATION.md             |  30 ++-
+ docs/PHASE_2_FINAL_INDEPENDENT_PROGRESS.md         |  58 ++++--
+ docs/PHASE_STATUS.md                               |  46 ++++-
+ docs/SECURITY.md                                   |  43 ++++
+ docs/TEST_MATRIX.md                                | 112 ++++++++++-
+ .../16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md          |   4 +
+ scripts/phase2_2_evaluation.py                     |  65 ++++--
+ src/sunday/core/executor.py                        |  16 +-
+ src/sunday/core/schemas.py                         |   1 +
+ src/sunday/core/semantic_validator.py              |  28 ++-
+ src/sunday/core/task_manager.py                    |  58 +++++-
+ src/sunday/tools/mock_files.py                     |  22 +-
+ tests/unit/test_semantic.py                        | 221 ++++++++++++++++++++-
+ 16 files changed, 825 insertions(+), 98 deletions(-)
+cached stat:
+branch vv:
+* main 113f12f [origin/main] Preflight simulated file and browser resources (7C)

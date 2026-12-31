@@ -1,0 +1,11 @@
+﻿
+Name         Id WorkingSet64
+----         -- ------------
+LM Studio 13744     36237312
+LM Studio 13876    202420224
+LM Studio 14544     56651776
+LM Studio 14556     48803840
+LM Studio 14756     59445248
+
+
+

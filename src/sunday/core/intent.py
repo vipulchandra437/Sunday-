@@ -868,6 +868,249 @@ def _is_status_query(text: str) -> bool:
     )
 
 
+# ---------------------------------------------------------------------------
+# Batch 8G: operation-aware missing-target / ambiguous-reference detection.
+# General grammar only: never case IDs or benchmark sentences. A generic request
+# must clarify instead of inventing a note title, file path, value or app.
+# ---------------------------------------------------------------------------
+
+_MT_NOTE_NOUN = r"notes?|नोट"
+_MT_FILE_NOUN = r"files?|फ़ाइल|फाइल"
+_MT_NOTE_VERB = r"read|open|padho|padh|पढ़ो|पढ़|खोलो|खोल"
+_MT_FILE_VERB = r"open|read|kholo|khol|खोलो|खोल|पढ़ो|पढ़"
+_MT_GENERIC_SELECTION = (
+    r"one\s+of\s+(?:my|the)|any|some|\bone\b|\ba\b|\ban\b|\bek\b|\bkoi\b|"
+    r"कोई|एक|में\s+से"
+)
+_MT_TITLE_MARKER = r"titled?|named?|\btitle\b|शीर्षक|नाम"
+_MT_PATH_SHAPE = (
+    r"[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+|[A-Za-z0-9._-]+\."
+    r"(?:txt|md|csv|json|log|py|pdf|docx?|xlsx?)\b"
+)
+_MT_CONTENT_MARKER = (
+    r"\bsaying\b|that\s+says|containing|content|\babout\b|"
+    r"jis\s*me(?:in|n)?|jisme(?:in|n)?|जिसमें|जिसमे"
+)
+_MT_CREATE_VERB = r"write|create|make|save|likho|likha|banao|बनाओ|लिखो|लिख"
+_MT_CHANGE_VERB = r"adjust|change|set|turn|increase|decrease|badlo|बदलो|करो|कम|ज़्यादा|ज्यादा"
+_MT_STATUS_WORDS = r"\bwhat\b|\bcurrent\b|\bnow\b|kitna|kitni|कितना|कितनी|कितने"
+
+
+_MT_TITLE_STOP = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "one",
+        "ek",
+        "koi",
+        "my",
+        "mine",
+        "mera",
+        "meri",
+        "mere",
+        "this",
+        "that",
+        "these",
+        "those",
+        "of",
+        "to",
+        "and",
+        "or",
+        "aur",
+        "या",
+        "और",
+        "एक",
+        "कोई",
+        "मेरा",
+        "मेरी",
+        "मेरे",
+        "में",
+        "से",
+        "को",
+        "है",
+        "हैं",
+    }
+)
+_MT_TITLE_VERB = frozenset(
+    {
+        "read",
+        "open",
+        "padho",
+        "padh",
+        "kholo",
+        "khol",
+        "list",
+        "show",
+        "dikhao",
+        "पढ़ो",
+        "पढ़",
+        "खोलो",
+        "खोल",
+        "दिखाओ",
+        "लिस्ट",
+    }
+)
+
+
+def _mt_note_has_adjacent_title(text: str) -> bool:
+    """A content word directly next to a note noun is a concrete title.
+
+    Quantifiers, connectors and read/open verbs are not titles, so cross-clause
+    text (``Calculator kholo aur ek note padho``) does not name a note.
+    """
+    words = re.findall(rf"[{_WORD_CHARS}]+", text.lower())
+    for index, word in enumerate(words):
+        if word not in ("note", "notes", "नोट"):
+            continue
+        for neighbor in (index - 1, index + 1):
+            if not (0 <= neighbor < len(words)):
+                continue
+            token = words[neighbor]
+            if token in _MT_TITLE_STOP or token in _MT_TITLE_VERB:
+                continue
+            if re.fullmatch(r"\d+", token):
+                continue
+            return True
+    return False
+
+
+def _mt_has_number(text: str) -> bool:
+    if re.search(r"\d", text):
+        return True
+    words = sorted(_NUMBER_WORDS, key=len, reverse=True)
+    return (
+        re.search(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")\b", text, re.I) is not None
+    )
+
+
+def missing_required_target(text: str) -> str | None:
+    """Return a clarification question when a known operation lacks a target/value.
+
+    Returns ``None`` when the request is complete, is not an operation that needs
+    a target, or already names a concrete target. This never invents a resource.
+    """
+    t = normalize(text)
+    lang = detect_language(t)
+    # note/file wording matches semantic_validator._TARGET_QUESTIONS exactly so the
+    # same clarification has one canonical message regardless of which layer raises it.
+    questions = {
+        "note": {
+            "en": "Which note would you like me to read?",
+            "hi": "आप कौन सा नोट पढ़ना चाहते हैं?",
+            "hinglish": "Kaunsa note padhna hai?",
+        },
+        "file": {
+            "en": "Which file would you like me to use?",
+            "hi": "आप कौन सी फ़ाइल इस्तेमाल करना चाहते हैं?",
+            "hinglish": "Kaunsi file use karni hai?",
+        },
+        "volume": {
+            "en": "What volume level should I set? Please give a number from 0 to 100.",
+            "hi": "वॉल्यूम कितना रखना है? कृपया 0 से 100 के बीच एक संख्या बताएं।",
+            "hinglish": "Volume kitna set karna hai? 0 se 100 ke beech number batao.",
+        },
+        "brightness": {
+            "en": "What brightness level should I set? Please give a number from 0 to 100.",
+            "hi": "ब्राइटनेस कितनी रखनी है? कृपया 0 से 100 के बीच एक संख्या बताएं।",
+            "hinglish": "Brightness kitni set karni hai? 0 se 100 ke beech number batao.",
+        },
+        "note_title": {
+            "en": "What title should the new note have? Please name it; the content is saved.",
+            "hi": "नए नोट का शीर्षक क्या होगा? कृपया नाम बताएं; सामग्री सुरक्षित है।",
+            "hinglish": "Naye note ka title kya hoga? Naam batao; content saved hai.",
+        },
+    }
+
+    quoted = bool(_QUOTES.search(t))
+    is_create_content = bool(
+        re.search(_MT_CREATE_VERB, t, re.I)
+        and re.search(_MT_NOTE_NOUN, t, re.I)
+        and re.search(_MT_CONTENT_MARKER, t, re.I)
+    )
+
+    # 1) Read/open a note generically ("one of my notes", "ek note padho", bare "नोट पढ़ो").
+    #    A note-create payload ("write a note saying/open ...") is content, not a read.
+    if (
+        not is_create_content
+        and re.search(_MT_NOTE_NOUN, t, re.I)
+        and re.search(_MT_NOTE_VERB, t, re.I)
+    ):
+        explicit_title = (
+            _mt_note_has_adjacent_title(t)
+            or re.search(_MT_TITLE_MARKER, t, re.I) is not None
+            or quoted
+        )
+        generic = re.search(_MT_GENERIC_SELECTION, t, re.I) is not None or re.search(
+            r"(?:the|my)\s+note\b|नोट\s*(?:पढ़ो|पढ़|खोलो)", t, re.I
+        )
+        if not explicit_title and generic:
+            return questions["note"][lang]
+
+    # 2) Open/read a file generically ("one of my files", "ek file kholo").
+    if re.search(_MT_FILE_NOUN, t, re.I) and re.search(_MT_FILE_VERB, t, re.I):
+        has_path = re.search(_MT_PATH_SHAPE, t, re.I) is not None
+        explicit = has_path or re.search(_MT_TITLE_MARKER, t, re.I) is not None or quoted
+        generic = re.search(_MT_GENERIC_SELECTION, t, re.I) is not None or re.search(
+            r"(?:the|my)\s+file\b|फ़ाइल\s*(?:खोलो|पढ़ो)|फाइल\s*(?:खोलो|पढ़ो)", t, re.I
+        )
+        if not explicit and generic:
+            return questions["file"][lang]
+
+    # 3) Change volume/brightness without a level.
+    for noun, key in (
+        (r"volume|sound|वॉल्यूम|आवाज़|आवाज", "volume"),
+        (r"brightness|ब्राइटनेस", "brightness"),
+    ):
+        if re.search(noun, t, re.I) and re.search(_MT_CHANGE_VERB, t, re.I):
+            if re.search(r"mute|unmute|म्यूट", t, re.I):
+                continue
+            # A negated change ("do not change volume", "volume mat badlo") is a
+            # restriction, not a missing-value action.
+            if _NEGATION.search(t):
+                continue
+            if re.search(_MT_STATUS_WORDS, t, re.I):
+                continue
+            if not _mt_has_number(t):
+                return questions[key][lang]
+
+    # 4) Create a note from content but without a title ("note saying/containing ...").
+    if is_create_content:
+        marker = re.search(_MT_CONTENT_MARKER, t, re.I)
+        assert marker is not None
+        prefix = t[: marker.start()]
+        title_before = (
+            re.search(_MT_TITLE_MARKER, prefix, re.I) is not None
+            or _QUOTES.search(prefix) is not None
+        )
+        if not title_before:
+            return questions["note_title"][lang]
+
+    return None
+
+
+def note_content_needs_title(text: str) -> bool:
+    """True for an untitled note whose body is introduced by a content marker.
+
+    The body is data: command-like words inside it must never authorize a system
+    operation. This predicate lets the planner clarify the missing title even when
+    the model wrongly promoted an embedded command to a consequential step.
+    """
+    t = normalize(text)
+    if not (
+        re.search(_MT_CREATE_VERB, t, re.I)
+        and re.search(_MT_NOTE_NOUN, t, re.I)
+        and re.search(_MT_CONTENT_MARKER, t, re.I)
+    ):
+        return False
+    marker = re.search(_MT_CONTENT_MARKER, t, re.I)
+    assert marker is not None
+    prefix = t[: marker.start()]
+    return not (
+        re.search(_MT_TITLE_MARKER, prefix, re.I) is not None or _QUOTES.search(prefix) is not None
+    )
+
+
 def analyze(text: str) -> IntentResult:
     """Classify one user message without any model call."""
     normalized = normalize(text)

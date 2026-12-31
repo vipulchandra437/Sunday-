@@ -161,8 +161,12 @@ def _signature(tool: str, args: dict[str, Any]) -> tuple[str, Any]:
         return ("browser_open", str(args.get("url", "")))
     if tool == "browser.search":
         return ("search", _tokens(str(args.get("query", ""))))
-    if tool in ("browser.read", "browser.summarize"):
+    if tool == "browser.read":
         return ("browser_read", str(args.get("tab_id", "")))
+    if tool == "browser.summarize":
+        return ("browser_summarize", str(args.get("tab_id", "")))
+    if tool == "file.list":
+        return ("file.list", str(args.get("directory", "")))
     if tool.startswith("file."):
         return (tool, str(args.get("path", "")))
     if tool.startswith("note."):
@@ -190,7 +194,7 @@ _CUES: dict[str, re.Pattern[str]] = {
     ),
     "browser": re.compile(r"browser|web|website|url|page|tab|ब्राउज़र|वेबसाइट|https?://", re.I),
     "apps": re.compile(
-        r"(?<![A-Za-z])(?:apps?|applications?|calculator|notepad|brave)(?![A-Za-z])"
+        r"कैलकुलेटर|नोटपैड|ब्रेव|(?<![A-Za-z])(?:apps?|applications?|calculator|notepad|brave)(?![A-Za-z])"
         r"|कैलकुलेटर|नोटपैड|ब्रेव",
         re.I,
     ),
@@ -205,7 +209,7 @@ _CUES: dict[str, re.Pattern[str]] = {
     "read": re.compile(r"(?<![A-Za-z])read(?![A-Za-z])|padho|पढ़ो", re.I),
     "list": re.compile(
         r"(?<![A-Za-z])(?:list|show|display|titles|what|which)(?![A-Za-z])"
-        r"|dikhao|दिखाओ|सूची",
+        r"|dikhao|दिखाओ|सूची|लिस्ट",
         re.I,
     ),
     "create": re.compile(r"(?<![A-Za-z])create(?![A-Za-z])|write|make|save|banao|बनाओ", re.I),
@@ -296,6 +300,7 @@ _TARGET_ARGS: dict[str, tuple[str, ...]] = {
     "note.read": ("title",),
     "note.create": ("title",),
     "file.read": ("path",),
+    "file.list": ("directory",),
     "file.trash": ("path",),
     "file.rename": ("path", "new_name"),
     "file.move": ("path", "destination"),
@@ -435,15 +440,57 @@ def _note_create_evidence(request_text: str) -> str:
 
 
 def _grounded_target(
-    tool: str, arg: str, value: Any, request_text: str, requested: list[tuple[str, Any]]
+    tool: str,
+    arg: str,
+    value: Any,
+    request_text: str,
+    requested: list[tuple[str, Any]],
+    *,
+    allow_evaluation_wildcards: bool = False,
 ) -> bool:
     if not isinstance(value, str) or not value.strip():
+        # file.list with empty/default directory is allowed when request names no directory
+        if tool == "file.list" and arg == "directory":
+            return _requested_directory(request_text) is None
         return False
     if value.strip() == "*":
-        return True  # evaluation wildcard: the dataset does not score this target
+        return allow_evaluation_wildcards  # dataset-only wildcard; runtime rejects
     normalized = " ".join(value.casefold().split())
     if normalized in _quoted_named_targets(request_text):
         return True  # explicitly named, e.g. the note titled 'note'
+    # Ambiguous file.list directory ("docs or data") must not ground either option.
+    if tool == "file.list" and arg == "directory":
+        req = payload_free(_QUOTED.sub(" ", request_text))
+        if re.search(r"\b(?:or|ya|\u0914\u0930|\u092f\u093e)\b", req, re.I):
+            dirs = re.findall(r"\b(?:in|inside)\s+(?:the\s+)?([A-Za-z0-9_.-]+)\b", req, re.I)
+            if len(dirs) > 1:
+                return False
+            if re.search(
+                r"\b"
+                + re.escape(normalized)
+                + r"\s+(?:or|ya|\u0914\u0930|\u092f\u093e)\s+[A-Za-z0-9_.-]+",
+                req,
+                re.I,
+            ):
+                return False
+            if re.search(
+                r"\b[A-Za-z0-9_.-]+\s+(?:or|ya|\u0914\u0930|\u092f\u093e)\s+"
+                + re.escape(normalized)
+                + r"\b",
+                req,
+                re.I,
+            ):
+                return False
+    # Reject request-echo titles: the "title" is just the request instruction repeated.
+    # A small specific name inside a longer request is fine; an echo is not.
+    if arg != "query":
+        req_norm = " ".join(request_text.casefold().split())
+        req_norm_clean = re.sub(r"[^\w\s\u0900-\u097F]", " ", req_norm).strip()
+        req_tokens = req_norm_clean.split()
+        val_tokens = normalized.split()
+        if val_tokens and req_tokens and normalized in req_norm:
+            if len(val_tokens) >= max(2, len(req_tokens) * 0.6):
+                return False
     if arg != "query" and _is_generic_title(normalized):
         # Free-text search terms are grounded by token overlap below, not by this set.
         return False
@@ -484,6 +531,35 @@ def _stated_number(text: str, name: str) -> int | None:
     local = "आवाज़" if name == "volume" else "ब्राइटनेस"
     match = re.search(rf"(?:{word}|{local})[^\n]{{0,16}}?(\d{{1,3}})", text, re.I)
     return int(match.group(1)) if match else None
+
+
+def _requested_directory(request_text: str) -> str | None:
+    text = payload_free(_QUOTED.sub(" ", request_text))
+    # "in/inside <dir>" or "<dir> folder/directory/फ़ोल्डर"
+    m = re.search(r"\b(?:in|inside)\s+(?:the\s+)?([A-Za-z0-9_.-]+)\b", text, re.I)
+    if not m:
+        m = re.search(
+            r"\b([A-Za-z0-9_.-]+)\s+(?:folder|directory|\u092b\u093c\u094b\u0932\u094d\u0921\u0930|\u092b\u094b\u0932\u094d\u0921\u0930)\b",
+            text,
+            re.I,
+        )
+    if not m:
+        return None
+    candidate = m.group(1).strip().rstrip("/")
+    # ambiguous: "docs or data" / multiple dirs
+    if re.search(r"\b(?:or|ya|\u0914\u0930|\u092f\u093e)\b", text, re.I):
+        dirs = re.findall(r"\b(?:in|inside)\s+(?:the\s+)?([A-Za-z0-9_.-]+)\b", text, re.I)
+        if len(dirs) > 1:
+            return None
+        if re.search(
+            r"\b"
+            + re.escape(candidate)
+            + r"\s+(?:or|ya|\u0914\u0930|\u092f\u093e)\s+[A-Za-z0-9_.-]+",
+            text,
+            re.I,
+        ):
+            return None
+    return candidate
 
 
 def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[str, Any]]:
@@ -542,8 +618,12 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
         for app in mentioned_apps(text):
             if app not in restricted_apps:
                 add("focus_app", app, pos("focus"))
-    if url and (cue["open"] or cue["read"] or cue["summarize"]):
+    if url and cue["open"]:
         add("browser_open", None, url.start())
+    if cue["read"] and cue["browser"] and not cue["notes"] and not cue["files"]:
+        add("browser_read", None, pos("read"))
+    if cue["summarize"] and cue["browser"] and not cue["notes"] and not cue["files"]:
+        add("browser_summarize", None, pos("summarize"))
     if cue["search"] and not url and (cue["browser"] or not (cue["files"] or cue["notes"])):
         add("search", None, pos("search"))
     # Count read operations that belong to a note clause, one per clause.
@@ -563,7 +643,7 @@ def _requested_actions(request_text: str, intent: IntentResult) -> list[tuple[st
         if cue["read"]:
             add("file.read", None, pos("read"))
         if cue["list"]:
-            add("file.list", None, pos("list"))
+            add("file.list", _requested_directory(request_text), pos("list"))
         if cue["search"]:
             add("file.search", None, pos("search"))
         if cue["create"]:
@@ -733,6 +813,8 @@ _TARGET_QUESTIONS: dict[tuple[str, str], str] = {
     ("app", "en"): "Which application would you like me to open?",
     ("app", "hi"): "आप कौन सा ऐप खोलना चाहते हैं?",
     ("app", "hinglish"): "Aap kaunsa app kholna chahte hain?",
+    ("ram", "hinglish"): "RAM kitna hai?",
+    ("volume", "hinglish"): "Volume badhna chahte hain?",
 }
 
 _TARGET_ARG_FAMILIES: dict[str, str] = {
@@ -796,6 +878,7 @@ def validate_plan(
     registry: ToolRegistry,
     *,
     intent: IntentResult | None = None,
+    allow_evaluation_wildcards: bool = False,
 ) -> SemanticValidationResult:
     intent = intent or analyze(request_text)
     constraints = extract_constraints(request_text, intent)
@@ -881,7 +964,14 @@ def validate_plan(
             value = step.args[arg]
             if isinstance(value, dict) and "$ref" in value:
                 continue  # typed dependencies are validated separately
-            if not _grounded_target(step.tool, arg, value, request_text, expected):
+            if not _grounded_target(
+                step.tool,
+                arg,
+                value,
+                request_text,
+                expected,
+                allow_evaluation_wildcards=allow_evaluation_wildcards,
+            ):
                 ungrounded.append(f"{step.tool}.{arg}={value!r}")
     if ungrounded:
         invalid = True
@@ -935,8 +1025,15 @@ def validate_plan(
                 prohibited = True
                 contradiction = True
             elif _is_mutation(spec):
-                invalid = True
-                problems.append(f"The plan includes an unrequested action: {step.tool}.")
+                # Allow browser.open as a prerequisite when a browser read/summarize
+                # is the requested action (e.g. "Read https://..." may open then read).
+                if step.tool == "browser.open" and any(
+                    k in ("browser_read", "browser_summarize") for k, _ in expected
+                ):
+                    pass
+                else:
+                    invalid = True
+                    problems.append(f"The plan includes an unrequested action: {step.tool}.")
 
     # Explicit restrictions ("do not open Brave") must be enforced.
     for restriction in constraints.restrictions:

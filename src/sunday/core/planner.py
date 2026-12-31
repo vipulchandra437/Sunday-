@@ -28,11 +28,13 @@ from sunday.core.errors import (
     ProviderCancelled,
     ToolArgumentError,
 )
+from sunday.core.intent import missing_required_target, note_content_needs_title
 from sunday.core.registry import ToolRegistry
 from sunday.core.schemas import (
     MAX_PLAN_STEPS,
     ActionPlan,
     ActionStep,
+    PermissionLevel,
     PlanKind,
     PlannerResponse,
     ResultRef,
@@ -372,6 +374,28 @@ class StructuredPlanner:
                 raw = self._generate(messages, schema, token)
                 response = PlannerResponse.model_validate_json(_strip_fence(raw))
                 plan = self._to_plan(response, catalog)
+                # Trusted missing-argument guard: a generic request ("one of my notes",
+                # "a file", "change the volume") must never be turned into an invented
+                # target, even if the model proposed one. The provider was still called,
+                # so the raw proposal is auditable; no plan is returned for execution.
+                if response.kind == "action":
+                    missing = missing_required_target(request_text)
+                    # Never suppress a real consequential request: missing-target
+                    # clarification normally applies only to low-risk steps, so
+                    # confirm/block tools reach the SafetyEngine. The exception is an
+                    # untitled note-content frame: any embedded command is payload, not
+                    # a real operation, so clarify the title and drop the whole plan.
+                    payload_note = note_content_needs_title(request_text)
+                    low_risk = all(
+                        self._registry.get(step.tool).risk == PermissionLevel.ALLOW
+                        for step in plan.steps
+                    )
+                    if missing is not None and (low_risk or payload_note):
+                        return PlannerOutcome(
+                            kind=PlanKind.CLARIFICATION,
+                            message=missing,
+                            attempts=attempt,
+                        )
                 return PlannerOutcome(
                     kind=PlanKind(response.kind),
                     message=response.message,
@@ -395,12 +419,16 @@ class StructuredPlanner:
                         ),
                     ),
                 ]
+        # Even when model output could not be parsed, a generically missing target gets
+        # its specific, language-aware question so clarification scoring and the user
+        # know which note/file/value is needed; otherwise use the generic rephrase ask.
+        fallback_message = missing_required_target(request_text) or (
+            "I could not turn that into a safe plan. "
+            "Please rephrase or split the request into smaller steps."
+        )
         return PlannerOutcome(
             kind=PlanKind.CLARIFICATION,
-            message=(
-                "I could not turn that into a safe plan. "
-                "Please rephrase or split the request into smaller steps."
-            ),
+            message=fallback_message,
             attempts=max_attempts,
             error=last_error,
             failure=last_failure,
@@ -496,3 +524,114 @@ def resolve_step_args(
         return value
 
     return {key: resolve(item) for key, item in args.items()}
+
+
+# Browser tabs are created at runtime, so a planner cannot know their ids. A later
+# read/summarize that refers to "the tab" carries a placeholder/guessed id; trusted
+# code binds that implicit reference to the tab produced by the preceding
+# open/search step. A tab id the user explicitly named is never silently remapped.
+_BROWSER_TAB_PRODUCERS = frozenset({"browser.open", "browser.search"})
+_BROWSER_TAB_CONSUMERS = frozenset({"browser.read", "browser.summarize"})
+_IMPLICIT_TAB_IDS = frozenset(
+    {
+        "*",
+        "current",
+        "current tab",
+        "latest",
+        "last",
+        "active",
+        "this",
+        "this tab",
+        "the tab",
+        "new",
+        "new tab",
+        "newest",
+        "recent",
+        "previous",
+        "prev",
+        "it",
+        "same",
+        "the current tab",
+        "the opened tab",
+        "opened tab",
+        "the page",
+        "page",
+        "the result",
+        "result",
+    }
+)
+_TAB_REFERENCE_CUE = re.compile(r"\btab\b|\bpage\b|टैब|टब", re.I)
+_TAB_ID_TOKEN = re.compile(r"tab[_\s-]*\d+", re.I)
+
+
+def _request_names_tab_id(request_text: str, tab_id: str) -> bool:
+    """True when the user explicitly named this tab id (e.g. 'read tab1')."""
+    if not request_text:
+        return False
+    wanted = re.escape(tab_id.casefold())
+    if re.search(rf"(?<![a-z0-9]){wanted}(?![a-z0-9])", request_text.casefold()):
+        return True
+    # Any explicit tab<number> naming in the request is an explicit target.
+    return bool(_TAB_ID_TOKEN.search(request_text))
+
+
+def bind_implicit_browser_tabs(
+    plan: ActionPlan,
+    existing_tabs: set[str],
+    request_text: str | None = None,
+) -> int:
+    """Rewrite implicit browser tab targets into typed ``$ref`` dependencies.
+
+    Returns the number of steps rewritten. Rules:
+
+    * an existing typed ``$ref`` is left untouched;
+    * an id that already exists in the live simulation is left untouched;
+    * a recognized implicit marker (``*``, ``current``, ``the tab`` ...) is bound
+      to the nearest preceding open/search producer;
+    * a concrete guessed id (``tab1`` ...) is bound only when the request refers to
+      the tab implicitly and never names that id; an explicitly named id is left
+      for static preflight to accept (if real) or reject;
+    * with no preceding producer the value is left as-is so preflight rejects it.
+
+    This never invents a resource and never reorders steps.
+    """
+    producer_index_by_action: dict[str, int] = {}
+    for index, step in enumerate(plan.steps, start=1):
+        if step.tool in _BROWSER_TAB_PRODUCERS:
+            producer_index_by_action[step.action_id] = index
+
+    rewritten = 0
+    for index, step in enumerate(plan.steps, start=1):
+        if step.tool not in _BROWSER_TAB_CONSUMERS:
+            continue
+        tab_id = step.args.get("tab_id")
+        if isinstance(tab_id, dict):
+            continue  # already a typed reference
+        if not isinstance(tab_id, str) or not tab_id.strip():
+            continue
+        if tab_id in existing_tabs:
+            continue  # explicit reference to a real, pre-existing tab
+
+        implicit_marker = tab_id.strip().casefold() in _IMPLICIT_TAB_IDS
+        explicit_naming = _request_names_tab_id(request_text or "", tab_id)
+        request_refers_implicitly = bool(request_text and _TAB_REFERENCE_CUE.search(request_text))
+        if not implicit_marker:
+            # A concrete guessed id is only safe to rebind when the user did not name
+            # it and the request itself refers to the tab just opened/searched.
+            if explicit_naming or not request_refers_implicitly:
+                continue
+
+        producer = None
+        for earlier in range(index - 1, 0, -1):
+            candidate = plan.steps[earlier - 1]
+            if candidate.tool in _BROWSER_TAB_PRODUCERS:
+                producer = candidate
+                break
+        if producer is None:
+            continue  # no in-plan producer: preflight must reject the unknown tab
+        producer_step = producer_index_by_action[producer.action_id]
+        step.args["tab_id"] = {"$ref": {"step": producer_step, "field": "tab_id"}}
+        if producer.action_id not in step.depends_on:
+            step.depends_on.append(producer.action_id)
+        rewritten += 1
+    return rewritten

@@ -1,0 +1,6 @@
+"apps": re.compile(
+        r"कैलक�?लेटर|नोटपैड|ब�?रेव|(?<![A-Za-z])(?:apps?|applications?|calculator|notepad|brave)(?![A-Za-z])",
+        re.I,
+    ),
+    "system": re.compile(r"system|सिस�?टम", re.I),
+    "battery": re.compile(r"battery|बैटर

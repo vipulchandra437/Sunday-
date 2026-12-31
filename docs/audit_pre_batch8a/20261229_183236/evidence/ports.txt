@@ -1,0 +1,2 @@
+﻿port 11434 not listening
+port 1234 not listening

@@ -1,0 +1,7 @@
+﻿NEW tests/security/test_batch8a_browser_dependency.py 4796
+--- changed among non-audit ---
+CHANGED docs/audit_current/20261228_122856/00_AUDIT_PROGRESS.md
+CHANGED docs/audit_current/20261228_122856/19_FINAL_AUDIT_REPORT.md
+CHANGED src/sunday/core/semantic_validator.py
+CHANGED tests/unit/test_batch7c_resource_preflight.py
+CHANGED tests/unit/test_semantic.py

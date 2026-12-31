@@ -1,0 +1,53 @@
+﻿production .py files 42
+    3 src/sunday/__init__.py
+   25 src/sunday/__main__.py
+    1 src/sunday/brain/__init__.py
+   65 src/sunday/brain/context.py
+   23 src/sunday/brain/providers/__init__.py
+   92 src/sunday/brain/providers/base.py
+  311 src/sunday/brain/providers/lmstudio.py
+   89 src/sunday/brain/providers/mock.py
+  354 src/sunday/brain/providers/ollama.py
+  224 src/sunday/brain/session.py
+    1 src/sunday/core/__init__.py
+  163 src/sunday/core/approval.py
+  232 src/sunday/core/config.py
+  159 src/sunday/core/errors.py
+   88 src/sunday/core/executor.py
+ 1033 src/sunday/core/intent.py
+  498 src/sunday/core/planner.py
+  160 src/sunday/core/policy.py
+   73 src/sunday/core/registry.py
+  115 src/sunday/core/resources.py
+  489 src/sunday/core/schemas.py
+ 1039 src/sunday/core/semantic_validator.py
+ 1172 src/sunday/core/task_manager.py
+   48 src/sunday/core/verification.py
+    1 src/sunday/memory/__init__.py
+    1 src/sunday/platform_win/__init__.py
+    1 src/sunday/services/__init__.py
+   88 src/sunday/services/audit.py
+    3 src/sunday/tools/__init__.py
+  173 src/sunday/tools/base.py
+  113 src/sunday/tools/mock_apps.py
+  168 src/sunday/tools/mock_browser.py
+  298 src/sunday/tools/mock_files.py
+  136 src/sunday/tools/mock_notes.py
+  235 src/sunday/tools/mock_system.py
+    1 src/sunday/ui/__init__.py
+   64 src/sunday/ui/activity_panel.py
+  651 src/sunday/ui/app.py
+  143 src/sunday/ui/approval_dialog.py
+   36 src/sunday/ui/task_card.py
+   31 src/sunday/ui/theme.py
+    1 src/sunday/voice/__init__.py
+total production lines 8601
+--- tests ---
+test .py files 65
+test functions 598
+security files 8 functions 52
+unit files 55 functions 546
+--- future package contents ---
+src/sunday/platform_win [('__init__.py', 92)]
+src/sunday/voice [('__init__.py', 83)]
+src/sunday/memory [('__init__.py', 78)]

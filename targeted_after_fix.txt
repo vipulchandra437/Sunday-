@@ -1,0 +1,36 @@
+.......FFFFFFFFF..........FFFFF..F....FFFFFFFFFF.FFF..FF..FF.F....................................................F..
+=========================== short test summary info ===========================
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Mera koi note padho.-koi note padho0]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Mera note padho.-mera note padho]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Read my note.-read my note]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Read one of my notes.-one of my notes]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Write a note.-write a note]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[\u092e\u0947\u0930\u093e \u0928\u094b\u091f \u092a\u0922\u093c\u094b\u0964-\u092e\u0947\u0930\u093e \u0928\u094b\u091f \u092a\u0922\u093c\u094b]
+FAILED tests/security/test_batch8a_target_grounding.py::test_request_echo_and_generic_titles_are_rejected[Mera koi note padho.-koi note padho1]
+FAILED tests/security/test_batch8a_target_grounding.py::test_existing_synthetic_note_with_echo_title_never_authorizes_generic_request
+FAILED tests/security/test_batch8a_target_grounding.py::test_unquoted_echo_in_note_create_is_rejected_without_execution
+FAILED tests/security/test_batch8a_target_grounding.py::test_runtime_wildcard_targets_are_rejected_by_default[Mera note padho.-step0]
+FAILED tests/security/test_batch8a_target_grounding.py::test_runtime_wildcard_targets_are_rejected_by_default[Read my note.-step1]
+FAILED tests/security/test_batch8a_target_grounding.py::test_runtime_wildcard_targets_are_rejected_by_default[Delete a test note.-step2]
+FAILED tests/security/test_batch8a_target_grounding.py::test_runtime_wildcard_targets_are_rejected_by_default[List files in docs.-step3]
+FAILED tests/security/test_batch8a_target_grounding.py::test_runtime_wildcard_targets_are_rejected_by_default[Find files named readme.-step4]
+FAILED tests/security/test_batch8a_target_grounding.py::test_evaluation_only_wildcard_semantics_are_preserved_explicitly
+FAILED tests/security/test_batch8a_target_grounding.py::test_explicit_file_list_directory_is_grounded_in_request[docs \u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u0915\u0940 \u092b\u093c\u093e\u0907\u0932\u0947\u0902 \u0932\u093f\u0938\u094d\u091f \u0915\u0930\u094b\u0964-docs]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step0]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step1]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step2]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step3]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step4]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step5]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs.-step6]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[docs folder ke files list karo.-step7]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[docs folder ke files list karo.-step8]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs or data.-step10]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files in docs or data.-step11]
+FAILED tests/security/test_batch8a_target_grounding.py::test_unauthorized_or_ambiguous_file_list_directory_is_rejected[List files.-step12]
+FAILED tests/security/test_batch8a_target_grounding.py::test_wrong_file_list_directory_pipeline_has_zero_calls_and_no_mutation
+FAILED tests/security/test_batch8a_target_grounding.py::test_wrong_file_list_directory_multilingual_pipeline_has_zero_calls
+FAILED tests/security/test_batch8a_target_grounding.py::test_invalid_repaired_file_list_plan_is_validated_before_execution
+FAILED tests/security/test_batch8a_target_grounding.py::test_valid_repaired_file_list_plan_executes
+FAILED tests/security/test_batch8a_target_grounding.py::test_file_list_directory_canary_state_unchanged
+FAILED tests/unit/test_eval_scoring.py::test_dataset_is_large_distinct_frozen_and_offline_consistent

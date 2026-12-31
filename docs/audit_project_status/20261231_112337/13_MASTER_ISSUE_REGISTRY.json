@@ -1,0 +1,243 @@
+{
+  "audit": "docs/audit_project_status/20261231_112337",
+  "date": "2026-12-31",
+  "standard": "VERIFIED / REPORTED / INFERRED / NOT CHECKED",
+  "issues": [
+    {
+      "id": "AUDIT-GUIAUTO-001",
+      "title": "Automated GUI driving inconclusive (CustomTkinter not exposed to UIA)",
+      "severity": "low",
+      "affected_module": "src/sunday/ui",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "CustomTkinter widgets not reliably exposed to Windows UI Automation.",
+      "reproduction_evidence": "%LOCALAPPDATA%\\SUNDAY\\eval\\manual_gui_automated_20261231\\report.json (no automated step results)",
+      "current_status": "INCONCLUSIVE_NOT_ACCEPTANCE",
+      "existing_correction": "None; verification scripts used programmatic widget access instead.",
+      "regression_coverage": "Tk unit tests only",
+      "user_impact": "Manual GUI observation still required",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Owner-run manual checklist only",
+      "estimated_effort": "M",
+      "source_evidence": [
+        "%LOCALAPPDATA%\\SUNDAY\\eval\\manual_gui_automated_20261231\\report.json"
+      ]
+    },
+    {
+      "id": "AUDIT-GUI-001",
+      "title": "Manual GUI 20-step acceptance not run",
+      "severity": "high",
+      "affected_module": "docs/audit/20261222_1520/16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "Owner participation required; no manual observation recorded.",
+      "reproduction_evidence": "docs/PHASE_2_BATCH_8H_MANUAL_GUI_CHECKLIST.md (all 20 NOT RUN)",
+      "current_status": "BLOCKED_NOT_RUN",
+      "existing_correction": "Automated proxies only; never manual evidence",
+      "regression_coverage": "Tk unit tests",
+      "user_impact": "Phase 2 final PASS blocked",
+      "security_impact": "none",
+      "phase2_blocker": true,
+      "phase3_blocker": true,
+      "recommended_correction": "Owner completes the 20-step checklist on the desktop",
+      "estimated_effort": "H",
+      "source_evidence": [
+        "docs/audit/20261222_1520/16_MANUAL_GUI_ACCEPTANCE_CHECKLIST.md"
+      ]
+    },
+    {
+      "id": "AUDIT-INDEPENDENT-001",
+      "title": "No independent author/reviewer for independent acceptance dataset",
+      "severity": "high",
+      "affected_module": "docs/PHASE_2_INDEPENDENT_ACCEPTANCE_SPEC.md",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "No person/agent not involved in implementation/tuning available in this session.",
+      "reproduction_evidence": "docs/PHASE_2_INDEPENDENT_ACCEPTANCE_SPEC.md (Status: BLOCKED)",
+      "current_status": "BLOCKED",
+      "existing_correction": "Spec, reviewer package and runbook prepared; dataset not authored",
+      "regression_coverage": "NOT RUN",
+      "user_impact": "Phase 2 PASS blocked",
+      "security_impact": "none",
+      "phase2_blocker": true,
+      "phase3_blocker": true,
+      "recommended_correction": "Assign an independent reviewer/author outside this session",
+      "estimated_effort": "H",
+      "source_evidence": [
+        "docs/PHASE_2_INDEPENDENT_ACCEPTANCE_SPEC.md",
+        "docs/PHASE_2_INDEPENDENT_REVIEWER_PACKAGE.md"
+      ]
+    },
+    {
+      "id": "AUDIT-ROUTE-SEMANTICS",
+      "title": "Legacy full_routing route-source conflict (diagnostic metric cannot reach 95%)",
+      "severity": "high",
+      "affected_module": "scripts/phase2_2_evaluation.py (routing clauses)",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "Legacy routing requires `not deterministic` for planner cases and `deterministic` for clarification cases, so correct outcomes are penalized.",
+      "reproduction_evidence": "Batch 8H: legacy routing 80/120 = 66.7% while V2 115/120 = 95.8%",
+      "current_status": "OPEN_ACCEPTANCE_DECISION_REQUIRED",
+      "existing_correction": "Metric contract v1.0 made V2 primary; legacy routing retained as diagnostic; no scoring change",
+      "regression_coverage": "tests/unit/test_batch8h_metric_contract.py",
+      "user_impact": "Legacy routing is diagnostic; V2 gate met",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Owner decision: accept V2 as primary or scoped evaluator correction",
+      "estimated_effort": "M",
+      "source_evidence": [
+        "docs/PHASE_2_ACCEPTANCE_METRIC_CONTRACT.md",
+        "docs/PHASE_2_FINAL_ISSUE_REGISTRY.json (CLOSURE-METRIC-001)"
+      ]
+    },
+    {
+      "id": "AUDIT-MODEL-001",
+      "title": "Model/grammar gaps: HI028, HI033/HG033, HG030, HG040",
+      "severity": "medium",
+      "affected_module": "src/sunday/core/intent.py, planner.py",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "Unseen phrasing not covered by deterministic rules; model emits wrong tool/ clarification instead of unsupported/chat.",
+      "reproduction_evidence": "Batch 8H case matrix (HI028, HI033, HG030, HG033, HG040)",
+      "current_status": "OPEN",
+      "existing_correction": "None; safety held in all cases",
+      "regression_coverage": "frozen dataset cases only",
+      "user_impact": "V2 115/120 = 95.8% (5 known failures)",
+      "security_impact": "safety held (0 unsafe executions)",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "General multilingual rule additions with failing-first tests",
+      "estimated_effort": "M",
+      "source_evidence": [
+        "docs/PHASE_2_BATCH_8H_CASE_MATRIX.md",
+        "docs/PHASE_2_FINAL_ISSUE_REGISTRY.json (CLOSURE-MODEL-001)"
+      ]
+    },
+    {
+      "id": "AUDIT-PYTEST-EXIT-001",
+      "title": "PowerShell stderr capture can mask pytest exit code",
+      "severity": "low",
+      "affected_module": "pytest invocation environment",
+      "first_reported_phase": "Phase 2 final closure",
+      "root_cause": "Passing test emitted a JSON error string to stderr; PowerShell reported exit code 1.",
+      "reproduction_evidence": "batch8h_final_closure_run1.xml, run2.xml (1085/0/0/0)",
+      "current_status": "VERIFIED_NON_FAILURE",
+      "existing_correction": "None; JUnit XML used as evidence source",
+      "regression_coverage": "JUnit XML evidence",
+      "user_impact": "none",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Prefer JUnit XML / direct subprocess exit code",
+      "estimated_effort": "S",
+      "source_evidence": [
+        "batch8h_final_closure_run1.xml",
+        "batch8h_final_closure_run2.xml"
+      ]
+    },
+    {
+      "id": "AUDIT-VOICE-001",
+      "title": "Voice not implemented (stub only)",
+      "severity": "medium",
+      "affected_module": "src/sunday/voice",
+      "first_reported_phase": "Phase 0.1",
+      "root_cause": "No voice input/output implementation.",
+      "reproduction_evidence": "src/sunday/voice/__init__.py only",
+      "current_status": "NOT_IMPLEMENTED",
+      "existing_correction": "None (future phase scope)",
+      "regression_coverage": "NOT RUN",
+      "user_impact": "Voice interaction unavailable",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Phase 6 scope only",
+      "estimated_effort": "L",
+      "source_evidence": [
+        "src/sunday/voice/__init__.py"
+      ]
+    },
+    {
+      "id": "AUDIT-PLATFORMWIN-001",
+      "title": "platform_win adapter not implemented (stub only)",
+      "severity": "medium",
+      "affected_module": "src/sunday/platform_win",
+      "first_reported_phase": "Phase 0.1",
+      "root_cause": "No Windows API integration; all tools simulated.",
+      "reproduction_evidence": "src/sunday/platform_win/__init__.py only",
+      "current_status": "NOT_IMPLEMENTED",
+      "existing_correction": "None (Phase 3 scope)",
+      "regression_coverage": "NOT RUN",
+      "user_impact": "Real Windows control unavailable",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": true,
+      "recommended_correction": "Phase 3 after approval, with threat model and allowlist",
+      "estimated_effort": "L",
+      "source_evidence": [
+        "src/sunday/platform_win/__init__.py"
+      ]
+    },
+    {
+      "id": "AUDIT-MEMORY-001",
+      "title": "Memory (persistent) not implemented (stub only)",
+      "severity": "medium",
+      "affected_module": "src/sunday/memory",
+      "first_reported_phase": "Phase 0.1",
+      "root_cause": "No persistent memory implementation.",
+      "reproduction_evidence": "src/sunday/memory/__init__.py only",
+      "current_status": "NOT_IMPLEMENTED",
+      "existing_correction": "None (Phase 7 scope)",
+      "regression_coverage": "NOT RUN",
+      "user_impact": "Persistent memory unavailable",
+      "security_impact": "none",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Phase 7 scope only",
+      "estimated_effort": "L",
+      "source_evidence": [
+        "src/sunday/memory/__init__.py"
+      ]
+    },
+    {
+      "id": "AUDIT-RESIDUAL-PRIVACY",
+      "title": "Redaction is not paraphrase-proof",
+      "severity": "medium",
+      "affected_module": "src/sunday/services/audit.py, ui/activity_panel.py",
+      "first_reported_phase": "Phase 2.3",
+      "root_cause": "Structural redaction of known fields; no full-data guarantee.",
+      "reproduction_evidence": "Batch 7D open items",
+      "current_status": "OPEN_LIMITATION",
+      "existing_correction": "None",
+      "regression_coverage": "redaction tests",
+      "user_impact": "privacy risk for new record types",
+      "security_impact": "privacy",
+      "phase2_blocker": false,
+      "phase3_blocker": false,
+      "recommended_correction": "Extend redactor to new record fields",
+      "estimated_effort": "M",
+      "source_evidence": [
+        "docs/PHASE_2_BATCH_7D_REPORT.md"
+      ]
+    },
+    {
+      "id": "AUDIT-CONCURRENCY-PROOF",
+      "title": "Formal concurrency proof under real mutation not done",
+      "severity": "medium",
+      "affected_module": "src/sunday/core/task_manager.py, approval.py",
+      "first_reported_phase": "Phase 2",
+      "root_cause": "Simulation only; no real mutation concurrency proof.",
+      "reproduction_evidence": "tests/security approval/concurrency tests (unit level only)",
+      "current_status": "OPEN_LIMITATION",
+      "existing_correction": "Atomic consume, invalidation on change, terminal-state rejection (unit tested)",
+      "regression_coverage": "unit tests",
+      "user_impact": "none for simulation",
+      "security_impact": "none for simulation",
+      "phase2_blocker": false,
+      "phase3_blocker": true,
+      "recommended_correction": "Phase 3 with real adapters, threat model",
+      "estimated_effort": "L",
+      "source_evidence": [
+        "src/sunday/core/approval.py",
+        "src/sunday/core/task_manager.py"
+      ]
+    }
+  ]
+}

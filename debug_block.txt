@@ -1,0 +1,5 @@
+"list": re.compile(
+        r"(?<![A-Za-z])(?:list|show|display|titles|what|which)(?![A-Za-z])"
+        r"|dikhao|दिखाओ|सूची",
+        re.I,
+    ),

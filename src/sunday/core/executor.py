@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -18,6 +19,11 @@ class SimulatedExecutor:
     def __init__(self, registry: ToolRegistry, state: SimulationState) -> None:
         self._registry = registry
         self._state = state
+        self._in_flight = threading.Event()
+
+    @property
+    def in_flight(self) -> bool:
+        return self._in_flight.is_set()
 
     def execute(
         self,
@@ -44,6 +50,7 @@ class SimulatedExecutor:
                 message="The simulated action was cancelled before it ran.",
             )
         started = time.monotonic()
+        self._in_flight.set()
         try:
             observation = spec.execute(self._state, validated)
         except ValueError as exc:
@@ -53,6 +60,8 @@ class SimulatedExecutor:
                 message="The simulated action failed.",
                 error=str(exc)[:500],
             )
+        finally:
+            self._in_flight.clear()
         elapsed = time.monotonic() - started
         if elapsed > spec.timeout_seconds:
             return ToolResult(
@@ -64,8 +73,11 @@ class SimulatedExecutor:
         if cancel():
             return ToolResult(
                 **common,
-                status=ToolStatus.CANCELLED,
-                message="The simulated action finished but the task was cancelled.",
+                status=ToolStatus.UNKNOWN_OUTCOME,
+                message=(
+                    "The simulated action was in flight when the task was cancelled, so its "
+                    "outcome is unknown."
+                ),
                 observation=observation if isinstance(observation, dict) else {},
             )
         return ToolResult(

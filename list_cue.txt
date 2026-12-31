@@ -1,0 +1,7 @@
+"list": re.compile(
+        r"(?<![A-Za-z])(?:list|show|display|titles|what|which)(?![A-Za-z])"
+        r"|dikhao|दिखाओ|सूची",
+        re.I,
+    ),
+    "create": re.compile(r"(?<![A-Za-z])create(?![A-Za-z])|write|make|save|banao|बनाओ", re.I),
+    "search": re.compile(r"(?<![A-Za-z])search(?![A-Za-z]

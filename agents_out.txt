@@ -1,0 +1,45 @@
+﻿# AGENTS.md - Permanent instructions for OpenCode working on SUNDAY
+
+These instructions apply to every session and every phase. Read this file,
+`docs/PHASE_STATUS.md`, the active progress file (currently `docs/PHASE_2_PROGRESS.md`),
+`docs/DECISIONS.md` and the relevant design doc before changing anything.
+
+## 1. Phase discipline (non-negotiable)
+
+- Work only in the phase the user has explicitly approved.
+- At the end of a phase, stop and wait for explicit approval before starting the next.
+- Phase 0, Phase 0.1, Phase 1 and Phase 2 are complete. **Phase 2 final status: CONDITIONAL**
+  (offline/mock + automated UI tests PASS; live planner evaluation recorded in
+  `docs/PHASE_2_EVALUATION.md`; all tools simulated). **Phase 3 has NOT been approved.** Do not
+  implement real Windows/Brave automation, cloud AI, remote access or deployment until the
+  user approves.
+- Never implement fake functionality or placeholder behaviour presented as real.
+- Update the active progress checkpoint after every milestone; never mark a milestone complete
+  just because documentation exists.
+
+## 2. Approval gates (ask the user first)
+
+- Installing any dependency (even into a project venv).
+- Downloading any model or large file (Whisper, wake-word model, new Ollama model, etc.).
+- Changing any system-wide or inference-app setting (Ollama, LM Studio), or creating autostart entries.
+- Creating cloud accounts, entering billing information, enabling cloud AI, opening tunnels, firewall changes.
+- Unloading/loading the user's running LM Studio/Ollama models for tests (ask first; restore afterwards).
+- Creating/deleting files outside the project (except runtime data under `%LOCALAPPDATA%\SUNDAY` once a phase allows it).
+- Any git remote, push, or destructive git operation.
+
+## 3. Environment facts (verified 2026-12-20; see docs/SYSTEM_REPORT.md)
+
+- Project root: `D:\Project Work\sunday` (this directory IS the SUNDAY root).
+- Windows 11 Home Single Language, build 26300, 64-bit, Acer Aspire Lite AL15-41.
+- CPU: AMD Ryzen 5 5625U, 6 cores / 12 threads. GPU: integrated AMD Radeon.
+- RAM: 15.34 GB usable; ~1.6-1.9 GB free with LM Studio (32k ctx) + Brave + OpenCode; ~4-5 GB free with one model at ctx 4096.
+- Disk: C: ~51 GB free, D: ~216 GB free.
+- Python: 3.12.10. Prefer `py -3.12` (python.org install) for the project venv. Phase 1 created
+  `.venv` (git-ignored) with runtime + dev extras installed editable; run via
+  `.\.venv\Scripts\python.exe -m sunday` / `pytest` / `ruff`.
+- **Phase 1 app facts (2026-12-21):** chat-only CustomTkinter desktop; default provider `ollama`
+  (read-only health check; verified model `llama3.2:latest` digest prefix `a80c4f17acd5`);
+  `mock` explicit test-only; LM Studio adapter deferred (clear `ConfigError`); cloud/remote rejected.
+  Measured: idle app 54.3 MB working set; UI feedback median 11.66 ms (mock); idle free RAM 4.62 GB.
+  Live Ollama smoke (user-run, `docs/phase1_live_smoke.json`): EN/HI/Hinglish all ok; cold TTFT
+  6.71 s; warm TTFT 0.536

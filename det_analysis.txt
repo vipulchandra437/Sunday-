@@ -1,0 +1,5 @@
+open notepad: det=N/A, tool=app.open, args={'app_id': 'notepad'}
+open calculator: det=N/A, tool=app.open, args={'app_id': 'calculator'}
+set volume 5: det=N/A, tool=system.volume, args={'value': 5}
+हindi notepad: det=N/A, tool=None, args=None
+calculator kholo: det=N/A, tool=app.open, args={'app_id': 'calculator'}

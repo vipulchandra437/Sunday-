@@ -1,0 +1,9 @@
+('note', 'en'): Which note would you like me to read?
+('note', 'hi'): आप कौन सा नोट पढ़ना चाहते हैं?
+('note', 'hinglish'): Kaunsa note padhna hai?
+('file', 'en'): Which file would you like me to use?
+('file', 'hi'): आप कौन सी फ़ाइल इस्तेमाल करना चाहते हैं?
+('file', 'hinglish'): Kaunsi file use karni hai?
+('app', 'en'): Which application would you like me to open?
+('app', 'hi'): आप कौन सा ऐप खोलना चाहते हैं?
+('app', 'hinglish'): Aap kaunsa app kholna chahte hain?

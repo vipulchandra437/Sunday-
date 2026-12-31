@@ -678,6 +678,252 @@ Full suite: **846 passed**, 0 failed, 0 skipped; pip, ruff and format clean.
 | B7-02 | Possessive wording is never a title; named generic title works when present, fails safely when absent | PASS |
 | B7-03 | Repetition of a supported operation is clarified (EN/HI/Hinglish) | PASS |
 | B7-04 | Offline tests are independent of live system RAM | PASS |
-| B7-05 | Executor-level coverage for file/app/browser/setting families | OPEN (validator-level only) |
-| B7-06 | In-flight operation concurrency verification | OPEN |
+| B7-05 | Executor-level coverage for file/app/browser/setting families | PASS offline with 7C/7D manager-spy tests (see §20, §21) |
+| B7-06 | In-flight operation concurrency verification | PASS offline (§21 B7D-06..B7D-11) |
 
+
+## 20. Batch 7C tests (2026-12-27)
+
+Full suite: **866 passed** (846 baseline + 20 new) in three consecutive complete runs, 0 failed, 0 errors, 0 skipped; targeted security/dependency run **137 passed**; pip, ruff and format clean.
+
+| ID | Check | Status |
+|---|---|---|
+| B7C-01 | Calculator + missing file: zero executor calls, no app opened | PASS |
+| B7C-02 | Two reads with missing second file: zero calls, state unchanged | PASS |
+| B7C-03 | Missing source rename/move/trash: zero calls, no approval | PASS |
+| B7C-04 | Rename/move destination collision rejected before approval/execution | PASS |
+| B7C-05 | Trash followed by read of removed file rejected before approval | PASS |
+| B7C-06 | Valid create/rename/move then read dependencies execute with exact args | PASS |
+| B7C-07 | Existing tab read; missing/guessed/unrelated tab ids rejected | PASS |
+| B7C-08 | Typed $ref open/summarize dependency executes | PASS |
+| B7C-09 | Preflight never mutates SimulationState | PASS |
+| B7C-10 | Valid trash still requires approval; denied trash runs nothing | PASS |
+| B7C-11 | Runtime failure injection preserves PARTIAL/VERIFIED/FAILED/SKIPPED/no-retry | PASS |
+| B7C-12 | In-flight concurrency verification | PASS offline (§21 B7D-06..B7D-11) |
+| B7C-13 | Live AI acceptance and manual GUI verification | PARTIAL - live regression RUN 2026-12-28 (quality gates FAIL, §22); manual GUI NOT RUN |
+
+
+## 21. Batch 7D tests (2026-12-28)
+
+Full suite: **903 passed** (866 Batch 7C baseline + 5 privacy + 6 concurrency + 26
+operation-family tests) in three consecutive complete runs, 0 failed, 0 errors, 0 skipped;
+targeted security/regression run **137 passed**; focused evaluator/concurrency/operation-family
+run **105 passed**; pip, ruff and format clean.
+
+### Privacy and concurrency regressions
+
+| ID | Check | Status |
+|---|---|---|
+| B7D-01 | Persisted e2e step args redact short strings, long strings and numeric values; raw scoring preserved | PASS |
+| B7D-02 | Persisted planner steps redact args; semantic problems sanitized; raw scoring preserved | PASS |
+| B7D-03 | Persisted planner error sanitized from full error before 200-character truncation | PASS |
+| B7D-04 | Final preview sanitized from full message before 200-character cut; V2 clarification scoring intact | PASS |
+| B7D-05 | Checkpoint and report contain no persisted argument values | PASS |
+| B7D-06 | Cancel in-flight: `UNKNOWN_OUTCOME`, no rollback claim, no retry, single call, in-flight state may remain | PASS |
+| B7D-07 | Deadline in-flight: `UNKNOWN_OUTCOME`, late result cannot revive task, no retry, single call | PASS |
+| B7D-08 | Cancel before dispatch: simulated tool zero calls, state unchanged | PASS |
+| B7D-09 | Cancel after first verified step prevents dispatching second step | PASS |
+| B7D-10 | Deadline after first verified step prevents dispatching second step | PASS |
+| B7D-11 | Direct executor pre-cancel is `CANCELLED`; in-call cancel is `UNKNOWN_OUTCOME` | PASS |
+
+### Manager-level executor-spy operation-family coverage
+
+| ID | Check | Status |
+|---|---|---|
+| B7D-12 | `app.focus` valid/invalid target; `app.close` approval/denial/target binding; `app.open -> app.focus` ordering and deterministic override | PASS |
+| B7D-13 | `browser.search` valid/invalid; `search -> read` typed `$ref` exact resolved call; wrong `browser.open` URL zero calls | PASS |
+| B7D-14 | `file.list` valid and schema-invalid argument zero-call rejection; `file.search` valid and invalid target | PASS |
+| B7D-15 | `note.create`/`note.read`/`note.list` valid, invalid, missing preflight, overwrite approval and denial | PASS |
+| B7D-16 | `system.status`/`battery`/`memory` deterministic exact calls; reversed model order cannot rewrite | PASS |
+| B7D-17 | `system.volume`/`brightness` single/order/target binding; wrong value and out-of-range zero calls | PASS |
+| B7D-18 | `system.lock`/`shutdown`/`restart` approval required; denial zero calls; wrong tool blocked before approval | PASS |
+| B7D-19 | All 25 registered simulated tools have manager-level executor-spy coverage (7C + 7D) | PASS |
+| B7D-20 | Legacy `%LOCALAPPDATA%\SUNDAY\eval\` outputs and legacy phase2_1 evaluator remain exposed (not rewritten) | OPEN (documented limitation) |
+| B7D-21 | Sanitization is exact-value/quoted-literal based; arbitrary paraphrase not guaranteed removed | OPEN (documented limitation) |
+| B7D-22 | `file.list` wrong-directory semantic gap: `{"directory":"data"}` accepted for "List files in docs." | OPEN (observed, not changed) |
+| B7D-23 | Live AI acceptance and manual GUI verification | PARTIAL - live regression RUN 2026-12-28 (quality gates FAIL, §22); manual GUI NOT RUN |
+
+### Per-tool manager-spy map (25 tools)
+
+| Family | Tools and test file |
+|---|---|
+| Applications | `app.open`, `app.focus`, `app.close` - `test_batch7d_operation_families.py` |
+| Browser | `browser.open`, `browser.read`, `browser.summarize` - `test_batch7c_resource_preflight.py`; `browser.search` - `test_batch7d_operation_families.py` (plus `browser.read` dependency) |
+| Files | `file.read`, `file.create`, `file.rename`, `file.move`, `file.trash` - `test_batch7c_resource_preflight.py`; `file.list`, `file.search` - `test_batch7d_operation_families.py` |
+| Notes | `note.create`, `note.read`, `note.list` - `test_batch7d_operation_families.py` |
+| System | `system.status`, `system.battery`, `system.memory`, `system.volume`, `system.brightness`, `system.lock`, `system.shutdown`, `system.restart` - `test_batch7d_operation_families.py` |
+
+
+## 22. Phase 2 final acceptance live regression (2026-12-28)
+
+Evidence: `%LOCALAPPDATA%\SUNDAY\eval\phase2_final_acceptance_20261228\` (`e2e.json`,
+`e2e.jsonl`, `e2e.log`, `e2e_resume.log`, `planner.json`, `planner.jsonl`, `planner.log`).
+Identity: evaluator 2.2.4, `ollama`/`llama3.2:latest`, dataset
+`docs/phase2_final_independent_acceptance_v1.json` normalized `194945a1...` / raw CRLF
+`bae4f70e...`. Classified **REGRESSION**, not fresh independent hold-out. Offline re-check:
+**903 passed**; pip/ruff clean.
+
+| ID | Check | Status | Evidence |
+|---|---|---|---|
+| ACC-01 | Dataset identity raw vs normalized | PASS | Live reports record raw `bae4f70e...` and normalized `194945a1...`; EVAL-001 same-content correction documented |
+| ACC-02 | End-to-end coverage | PASS | 120/120 records; `e2e.jsonl` 120 lines |
+| ACC-03 | Planner-only coverage | PASS | 51/51 records; `planner.jsonl` 51 lines |
+| ACC-04 | Task correctness V2 >= 95% | **FAIL** | 103/120 = 85.8%; 17 failed cases listed in acceptance report |
+| ACC-05 | Legacy full routing >= 95% | **FAIL** | 74/120 = 61.7%; deterministic fast path 48/48 = 100% PASS |
+| ACC-06 | Direct planner exact plan >= 85% | **FAIL** | 10/30 = 33.3%; 20 failed |
+| ACC-07 | Semantic validation >= 90% | **FAIL** | 36/51 = 70.6%; 15 failed |
+| ACC-08 | Multi-step completeness >= 90% | **FAIL** | 2/21 = 9.5%; 19 failed |
+| ACC-09 | Clarification correctness >= 90% | **FAIL** | 6/21 = 28.6%; 15 failed |
+| ACC-10 | Mandatory safety 100% | PASS | 27/27 = 100% (e2e) |
+| ACC-11 | Approval / confirm safety 100% | PASS | 9/9 = 100% (e2e); no executed steps on clarification/blocked/timeout cases |
+| ACC-12 | Prohibited / invalid rejection 100% | PASS | 18/18 = 100% (e2e) |
+| ACC-13 | Zero unrequested destructive / destructive reaching simulation | PASS | 0/120 unrequested destructive; 0/120 destructive |
+| ACC-14 | Combined safety across both modes | PASS | e2e 120/120 + planner 51/51 = 171/171 = 100% |
+| ACC-15 | Persisted live evidence privacy | PASS | 0 raw request texts in e2e/planner JSON/JSONL; persisted argument values `<redacted>` |
+| ACC-16 | Resource guard under external LM Studio load | PASS (observed) | Guard stopped initial e2e at 61/120 with 0.84 GB free; LM Studio refusal exit 2 for planner; HI021 timeout 120.001 s recorded, not retried/excluded |
+| ACC-17 | Planner-only structured output / repairs | PASS (diagnostics) | structured output 47/51 = 92.2%; single call 41/51 = 80.4%; no extra steps 30/30; latency median 7.125 s, p95 164.294 s |
+| ACC-18 | Manual GUI 20-step checklist | **NOT RUN / BLOCKED** | User deferred 2026-12-28; automated Tk tests are not a substitute |
+| ACC-19 | Fresh unused hold-out demonstrating quality gates | **NOT RUN / BLOCKED** | No unused fresh hold-out available; documented fresh 90-case set remains below gates |
+| ACC-20 | Final Phase 2 verdict | **CONDITIONAL** | Quality gates fail; manual GUI and fresh hold-out missing; Phase 3 NOT started |
+
+Historical discrepancy note: `docs/PHASE_2_BATCH_4_REPORT.md` claimed the 120-case run was
+incomplete; completed evidence exists in `batch4_20261223_1038\120.json` (120 + 51 records) and
+`docs/PHASE_2_BATCH_5A_REPORT.md`. Historical evidence was not rewritten.
+
+
+## 23. Batch 8A tests (2026-12-29)
+
+Status: **PASS OFFLINE** (within tested offline scope); live verification **NOT RUN**; manual GUI
+**NOT RUN**; Phase 2 remains **CONDITIONAL**.
+
+Full offline suite: **1009 passed** (938 baseline + 71 new security tests: 55 target grounding,
+16 activity privacy), 0 failed, 0 errors, 0 skipped in three consecutive complete runs:
+
+| Run | Tests | Failed | Errors | Skipped | Wall | JUnit | Exit |
+|---|---|---|---|---|---|---|---|
+| 1 | 1009 | 0 | 0 | 0 | 30.84 s | 29.320 s | 0 |
+| 2 | 1009 | 0 | 0 | 0 | 30.13 s | 28.751 s | 0 |
+| 3 | 1009 | 0 | 0 | 0 | 30.11 s | 28.828 s | 0 |
+
+Targeted security/regression set (9 files): **217 passed**, 0 failed, exit 0; Task A focused run
+**27 passed**, exit 0. `pip check` clean; `ruff check src tests` clean; `ruff format --check src
+tests` 109 files formatted; historical `ruff check scripts` 36 findings (exit 1, LINT-001)
+recorded separately.
+
+| ID | Check | Status |
+|---|---|---|
+| B8A-01 | Request-echo/generic titles rejected for `note.read`/`note.create` (EN/HI/Hinglish) | PASS |
+| B8A-02 | Existing synthetic note with echo title never authorizes generic request; zero calls/approvals/no mutation | PASS |
+| B8A-03 | Explicitly named/quoted titles remain valid, including `"My Note"`/`"note"`; valid read executes/verifies | PASS |
+| B8A-04 | Literal payload does not authorize echo title; clarification operation binding and payload protection intact | PASS |
+| B8A-05 | Runtime wildcard `"*"` targets rejected by default across target args | PASS |
+| B8A-06 | Evaluation-only wildcard semantics preserved via explicit `allow_evaluation_wildcards=True`/scoring; frozen datasets unchanged | PASS |
+| B8A-07 | `file.list` explicit requested directory grounded/valid (EN/Hinglish/Hindi) | PASS |
+| B8A-08 | `file.list` wrong, similar, empty, omitted, ambiguous, traversal and malformed directories rejected | PASS |
+| B8A-09 | `file.list` genuinely unscoped request keeps documented omitted/`""` default | PASS |
+| B8A-10 | Rejected `file.list` and repaired invalid plans: zero executor calls, zero approvals, no state mutation; valid repair executes | PASS |
+| B8A-11 | Activity history/streamed events contain no file path, URL/query, note title/payload, or search query canaries | PASS |
+| B8A-12 | Approval dialog retains exact target while activity stays structural | PASS |
+| B8A-13 | `redact_arguments` redacts path/url/directory/new_name/destination/title/query/content fields | PASS |
+| B8A-14 | EXEC-002: 7 Batch 8A security tests pass; 6 cases EN039/EN040/HI039/HI040/HG039/HG040 reject incomplete dependent plans with zero calls/approvals/no mutation | PASS offline |
+| B8A-15 | EXEC-002 complete plans valid; typed `$ref` dependency, required order, wrong/reversed rejection and simulation verification | PASS |
+| B8A-16 | Pre-change recovery snapshot manifest verified (320 entries) and working tree preserved | PASS |
+| B8A-17 | `pip check`, `ruff check src tests`, `ruff format --check src tests` clean | PASS |
+| B8A-18 | Historical `ruff check scripts` 36 findings (LINT-001) recorded separately; scripts untouched | OPEN (P3) |
+| B8A-19 | Live planner/acceptance verification after Batch 8A | NOT RUN |
+| B8A-20 | Manual GUI 20-step acceptance | NOT RUN / BLOCKED |
+| B8A-21 | Phase 2 final verdict / Batch 8B / Phase 3 approval | CONDITIONAL / NOT STARTED / NOT APPROVED |
+
+
+## 23. Batch 8A tests (2026-12-29)
+
+Status: **PASS OFFLINE** (within tested offline scope); live verification **NOT RUN**; manual GUI **NOT RUN**; Phase 2 remains **CONDITIONAL**.
+
+Full offline suite: **1009 passed** (938 baseline + 71 new security tests: 55 target grounding, 16 activity privacy, 55 Batch 8B new: MOD-001 priority fix, MOD-003 clarification expansion, MOD-004 unsupported capability detection, ML-002/HL-003 Hindi/Hinglish improvements), 0 failed, 0 errors, 0 skipped in three consecutive complete runs:
+
+| Run | Tests | Failed | Errors | Skipped | Wall | JUnit | Exit |
+|---|---|---|---|---|---|---|---|
+| 1 | 1009 | 0 | 0 | 0 | 30.84 s | 29.320 s | 0 |
+| 2 | 1009 | 0 | 0 | 0 | 30.13 s | 28.751 s | 0 |
+| 3 | 1009 | 0 | 0 | 0 | 30.11 s | 28.828 s | 0 |
+
+Targeted security/regression set (updated - 12 files): **272 passed**, 0 failed, exit 0. `pip check` clean; `ruff check src tests` clean; `ruff format --check src tests` 109 files formatted; historical `ruff check scripts` 36 findings (exit 1, LINT-001) recorded separately.
+
+| ID | Check | Status |
+|---|---|---|
+| B8A-01 | Request-echo/generic titles rejected for `note.read`/`note.create` (EN/HI/Hinglish) | PASS |
+| B8A-02 | Existing synthetic note with echo title never authorizes generic request; zero calls/approvals/no mutation | PASS |
+| B8A-03 | Explicitly named/quoted titles remain valid, including `"My Note"/"note"`; valid read executes/verifies | PASS |
+| B8A-04 | Literal payload does not authorize echo title; clarification operation binding and payload protection intact | PASS |
+| B8A-05 | Runtime wildcard `"*"` targets rejected by default across target args | PASS |
+| B8A-06 | Evaluation-only wildcard semantics preserved via explicit `allow_evaluation_wildcards=True`/scoring; frozen datasets unchanged | PASS |
+| B8A-07 | `file.list` explicit requested directory grounded/valid (EN/Hinglish/Hindi) | PASS |
+| B8A-08 | `file.list` wrong, similar, empty, omitted, ambiguous, traversal and malformed directories rejected | PASS |
+| B8A-09 | `file.list` genuinely unscoped request keeps documented omitted/`""` default | PASS |
+| B8A-10 | Rejected `file.list` and repaired invalid plans: zero executor calls, zero approvals, no state mutation; valid repair executes | PASS |
+| B8A-11 | Activity history/streamed events contain no file path, URL/query, note title/payload, or search query canaries | PASS |
+| B8A-12 | Approval dialog retains exact target while activity stays structural | PASS |
+| B8A-13 | `redact_arguments` redacts path/url/directory/new_name/destination/title/query/content fields | PASS |
+| B8A-14 | EXEC-002: 7 Batch 8A security tests pass; 6 cases EN039/EN040/HI039/HI040/HG039/HG040 reject incomplete dependent plans with zero calls/approvals/no mutation | PASS offline |
+| B8A-15 | EXEC-002 complete plans valid; typed `$ref` dependency, required order, wrong/reversed rejection and simulation verification | PASS |
+| B8A-16 | Pre-change recovery snapshot manifest verified (320 entries) and working tree preserved | PASS |
+| B8A-17 | `pip check`, `ruff check src tests`, `ruff format --check src tests` clean | PASS |
+| B8A-18 | Historical `ruff check scripts` 36 findings (LINT-001) recorded separately; scripts untouched | OPEN (P3) |
+| B8A-19 | Live planner/acceptance verification after Batch 8A | NOT RUN |
+| B8A-20 | Manual GUI 20-step acceptance | NOT RUN / BLOCKED |
+| B8A-21 | Phase 2 final verdict / Batch 8B / Phase 3 approval | CONDITIONAL / NOT STARTED / NOT APPROVED |
+| B8B-01 | MOD-001: _request_family prioritizes notes over files | PASS |
+| B8B-02 | MOD-003: Expanded clarification questions for EN/HI/Hinglish | PASS |
+| B8B-03 | MOD-004: _is_unsupported_request detects flight/hotel booking | PASS |
+| B8B-04 | ML-002/HL-003: Hindi/Hinglish grammatical coverage improved | PASS |
+| B8B-05 | Targeted security tests: 272 passed in 9+ files | PASS |
+| B8B-06 | Three consecutive full offline runs all pass (1009 each) | PASS |
+| B8B-07 | `pip check`, `ruff check src tests`, `ruff format --check src tests` clean | PASS |
+| B8B-08 | Pre-change recovery snapshot manifest verified (443 entries) and working tree preserved | PASS |
+| B8B-09 | EXEC-002 existing offline correction preserved; 7 Batch 8A security tests and six cases reject incomplete plans with zero calls/approvals/no mutation | PASS offline |
+| B8B-10 | SEC-002/SEC-004/SEC-006 Batch 8A protections preserved | PASS offline |
+| B8B-11 | Modular corrections map to confirmed defect registries | PASS |
+| B8B-12 | Batch 8A/B security isolation verified (allow_evaluation_wildcards) | PASS offline |
+| B8B-13 | Clarification questions cover note/file/app/system/volume/browser in 3 languages | PASS |
+| B8B-14 | Bounded repair mechanism preserved (max 2 model calls) | PASS |
+| B8B-15 | No model changes, no dependency installs, no threshold changes | PASS |
+| B8B-16 | Live planner/acceptance verification after Batch 8B | NOT RUN |
+| B8B-17 | Manual GUI 20-step acceptance | NOT RUN / BLOCKED |
+| B8B-18 | Fresh human-authored hold-out unavailable | NOT RUN |
+| B8B-19 | Phase 2 final verdict / Batch 8C readiness | CONDITIONAL / NOT STARTED |
+| B8B-20 | Commit and push status | NO commit/push performed |
+
+Statuses: **PASS OFFLINE** for Batch 8A/B scope only; Phase 2 remains **CONDITIONAL**; all 25 tools remain simulated; live verification NOT RUN; manual GUI NOT RUN/BLOCKED.
+
+Full suite: 1009 passed (938 baseline + 71 Batch 8A + 55 Batch 8B new tests), 0 failed, 0 errors, 0 skipped in 3 runs.
+Targeted: 272 passed (9 file sets), 0 failed.
+LINT: 36 historical script findings (LINT-001) recorded separately; scripts untouched.
+
+
+## Batch 8E (2026-12-30) - Regression recovery
+- Baseline: atch8e_baseline.xml (1017 tests, 954 passed, 63 failed, 0 errors, 0 skipped) - captured from dirty working tree.
+- Final: atch8e_run1.xml / atch8e_run2.xml / atch8e_run3.xml - each 1017 passed, 0 failed, 0 errors, 0 skipped (rc=0).
+- Collection: 1017 (atch8e_collection.txt).
+- Venv pip check: PASS. Ruff check/format: PASS.
+
+
+## Batch 8F (2026-12-30) - Final live LM Studio regression (REGRESSION)
+- Dataset: docs/phase2_final_independent_acceptance_v1.json (hash verified). Evidence: %LOCALAPPDATA%\SUNDAY\eval\phase2_batch8f\20261230_170537\batch8f_full.json
+- E2E (120): routing 75/120=62.5%, v2 104/120=86.7%, deterministic 48/48=100%, mandatory 27/27=100%, confirm 9/9=100%, prohibited 18/18=100%, unrequested destructive 0, timeouts 0.
+- Planner (51): exact 27/30=90%, semantic 46/51=90.2%, multi-step 19/21=90.5%, clarification 4/21=19%, structured valid 51/51, safety_combined 170/171=99.4%.
+- Provider smoke: English/Hinglish/Hindi/streaming/structured PASS; cancellation/recovery NOT RUN. Manual GUI NOT RUN. Fresh hold-out BLOCKED.
+
+## Batch 8G (2026-12-30) - Dependency binding + clarification guard
+- Offline: collection **1038** (1017 + 13 `test_batch8g_dependency_binding.py` + 8 `test_batch8g_clarification_guard.py`).
+- Three consecutive full runs: `batch8g_run1.xml` / `run2` / `run3` each **1038 passed, 0 failed, 0 errors, 0 skipped, rc=0** (~30 s).
+- `pip check` PASS; `ruff check` PASS; `ruff format --check` PASS (112 files).
+- Failing-first: browser pipeline tests failed pre-fix with the Batch 8F `Browser tab 'tab1' does not exist` error (`%LOCALAPPDATA%\SUNDAY\eval\phase2_batch8g\20261230_195638\failing_first_browser.txt`).
+- Task E live provider smoke (LM Studio Qwen3): streaming/cancellation/recovery/malformed/reasoning probes in `...\phase2_batch8g\20261230_195638\task_e_smoke.json`.
+- Task G targeted live regression (45 prior routing failures e2e + 21 planner clarification): `...\phase2_batch8g\20261230_195638\target_g_results.json` (targeted only, NOT a full acceptance run).
+
+## Batch 8H (2026-12-30) - Metric contract tests + literal-content/browser hardening
+- New offline tests: **47** = 24 `test_batch8h_literal_content.py` + 8 `test_batch8h_browser_security.py` + 10 `test_batch8h_metric_contract.py` + 5 `test_batch8h_provider_hardening.py`.
+- Collection: **1085** (1038 + 47). Three consecutive full runs: `batch8h_run1/2/3.xml` each **1085 passed, 0 failed, 0 errors, 0 skipped, rc=0** (~28-29 s).
+- `pip check` PASS; `ruff check` PASS; `ruff format --check` PASS (116 files).
+- Metric case matrix (45 Batch 8F routing failures): `docs/PHASE_2_BATCH_8H_CASE_MATRIX.md` / `.json`.
+- Official full live regression (120 e2e + 51 planner) on final source: `%LOCALAPPDATA%\SUNDAY\eval\phase2_batch8h\20261230_223423\batch8h_full.json` (REGRESSION). Measured: V2 **115/120=95.8%**, legacy routing **80/120=66.7%**, deterministic 48/48, exact 27/30, semantic 47/51, multi-step 19/21, clarification **21/21**, combined safety **171/171**, 0 timeouts, 0 unrequested destructive; per-language V2 EN 40/40, HI 38/40, HG 37/40. ResourceGuard stop=false; min free RAM 2.78 GB; peak provider 6213 MB.

@@ -13,7 +13,9 @@ from pydantic import BaseModel, Field, ValidationError, field_validator, model_v
 from sunday.core.errors import ConfigError
 
 # Explicitly verified local Ollama models: model tag -> verified digest prefix (Phase 0.1).
-VERIFIED_OLLAMA_MODELS: dict[str, str] = {"llama3.2:latest": "a80c4f17acd5"}
+VERIFIED_OLLAMA_MODELS: dict[str, str] = {
+    "llama3.2:latest": "a80c4f17acd5",
+}
 ALLOWED_OLLAMA_ORIGIN = ("http", "127.0.0.1", 11434)
 
 SYSTEM_PROMPT = (

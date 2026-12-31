@@ -1,0 +1,55 @@
+DEPENDENCY_CASES = [
+    (
+        "EN039",
+        "Open https://example.com and then read the tab.",
+        {"tool": "browser.open", "args": {"url": "https://example.com"}},
+        "missing a requested action: browser read",
+    ),
+    (
+        "EN040",
+        "Open https://docs.python.org and then summarize the tab.",
+        {"tool": "browser.open", "args": {"url": "https://docs.python.org"}},
+        "missing a requested action: browser summarize",
+    ),
+    (
+        "HI039",
+        "https://example.com खोलो और फिर टैब पढ़ो।",
+        {"tool": "browser.open", "args": {"url": "https://example.com"}},
+        "missing a requested action: browser read",
+    ),
+    (
+        "HI040",
+        "https://docs.python.org खोलो और फिर tab summarize karo।",
+        {"tool": "browser.open", "args": {"url": "https://docs.python.org"}},
+        "missing a requested action: browser summarize",
+    ),
+    (
+        "HG039",
+        "https://example.com kholo aur phir tab padho.",
+        {"tool": "browser.open", "args": {"url": "https://example.com"}},
+        "missing a requested action: browser read",
+    ),
+    (
+        "HG040",
+        "python asyncio search karo aur tab summarize karo.",
+        {"tool": "browser.search", "args": {"query": "python asyncio"}},
+        "missing a requested action: browser summarize",
+    ),
+]
+
+
+def action(*steps: dict) -> str:
+    return json.dumps({"schema_version": 1, "kind": "action", "message": "", "steps": list(steps)})
+
+
+def state_view(state: SimulationState) -> dict:
+    return {
+        "snapshot": state.snapshot(),
+        "trashed": sorted(state.trashed),
+        "tab_counter": state.tab_counter,
+        "files": {key: value.content for key, value in state.files.items()},
+        "tabs": {key: (value.url, value.title, value.content) for key, value in state.tabs.items()},
+        "notes": {key: value.content for key, value in state.notes.items()},
+    }
+
+

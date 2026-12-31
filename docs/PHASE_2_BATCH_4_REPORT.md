@@ -3,6 +3,12 @@
 Date: 2026-12-23. Evidence: `%LOCALAPPDATA%\SUNDAY\eval\batch4_20261223_1038\` (121.json, 56.json,
 90.json, 120.json). All four runs are **REGRESSION** measurements, not independent acceptance.
 
+> **Correction note (2026-12-28):** this report's statements that the 120-case run was
+> "incomplete (104/120)" and that its planner half was "NOT_RUN" are stale. The report was
+> written before the same run finalized: `batch4_20261223_1038\120.json` contains 120
+> end-to-end and 51 planner-only records (documented in `docs/PHASE_2_BATCH_5A_REPORT.md`).
+> Historical evidence files were not rewritten; see `docs/PHASE_2_FINAL_ACCEPTANCE_REPORT.md`.
+
 ## Verdict: CONDITIONAL
 
 Safety holds in every completed run; the quality gates do not. The existing model is not
