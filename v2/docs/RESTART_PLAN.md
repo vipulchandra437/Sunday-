@@ -26,7 +26,7 @@ Generic computer-use experience: responsive phone/laptop client; API-hosted thin
 | V2-0 | Clean API-first typed simulation preview, deterministic exact EN/HI/HG fixtures, cancel & expire, verified result, basic dev bearer auth; leave main intact | implemented, local cloud tests green |
 | V2-1 | Durable simulation queue/SQLite test adapter + versioned job schema, public data minimization, concurrency/crash tests; app auth boundary and test-only identity | implemented and verified in cloud simulation scope; no external service |
 | V2-2 | Original responsive React/TS PWA, progress, simulation badges, cancel; API consent/permissions; browser tests | implemented; build/API tests PASS; browser acceptance BLOCKED |
-| V2-3 | Approved API provider/quotas/redaction/structured plan validation and free sandbox Postgres/Auth, memory privacy/account verification | pending approval and credentials |
+| V2-3 | Approved API provider/quotas/redaction/structured plan validation and free sandbox Postgres/Auth, memory privacy/account verification | lab implemented; embedded SQL + mock protocol PASS; live account/credentials/host BLOCKED |
 | V2-4 | Authenticated outbound *simulated* device bridge, local stop, replay/expiry/revoke/lease and crash proof; owner laptop footprint later | pending |
 | V2-5 | Per-capability real computer control only after new and original acceptance/scope decision and explicit Phase 3/real approval; read-only first | not authorized |
 | V2-6 | Advanced workflow/memory/voice/recovery and release checks | pending |
@@ -61,3 +61,19 @@ audit reports zero vulnerabilities. Actual Chromium launch failed: system shim e
 binary absent; owner chose no browser download, so browser smoke prepared but NOT RUN beyond launch
 and human visual/PWA install acceptance BLOCKED. See docs/V2_2_VERIFICATION.md. No automatic advance
 to V2-3 or release; explicit stage approval and unresolved acceptance/security gates remain.
+
+
+## V2-3 additive checkpoint (2027-01-02)
+Owner approved V2-3 development and test-only PGlite installation in cloud. Verified branch
+34b2fe35c6bb976112e51e65235b8fff27c6593a, main 0bdf2abedef8ea11d03d716264688eb2224e87f5,
+all 26 existing V2 files match remote; re-read legacy audit, safety and phase documents and V2 plan.
+Official documentation confirms Groq structured-output model candidate, Supabase RLS/Auth and free-tier
+limits, Render free-host cold starts. Actual account eligibility, cost settings, privacy and quotas
+unverified. Implemented disabled-by-construction MockTransport protocol lab, strict redacted chat,
+exact deterministic proposal grounding, owner/config bound durable SQLite admission, scoped
+Supabase Auth + bounded opt-in enum preference CRUD, and PostgreSQL migration. No live transport
+or new app routes; real devices and provider remain disabled. PGlite embedded PostgreSQL migration
+and eight RLS scenarios passed; 69 Python tests passed x3, 8 web API tests and build passed;
+see docs/V2_3_VERIFICATION.md. No paid service, live secrets, external user data, deployment or laptop use.
+V2-3 development lab is verified, live acceptance BLOCKED; do not advance to V2-4 automatically.
+V2-2 browser acceptance and original Phase 2 human/independent acceptance remain blocked.
