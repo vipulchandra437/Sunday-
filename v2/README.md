@@ -85,3 +85,9 @@ operator attestations, fixed prompts and hosted SQL admission. It is NOT deploye
 live, and does not replace the existing simulation API. Never expose the developer-token app.
 See `docs/V2_3_SANDBOX_RUNBOOK.md` for gated account/SQL/Render setup, and
 `docs/V2_3_SANDBOX_VERIFICATION.md` for tests and blockers. No credential belongs in source.
+
+The V2-3 isolated smoke ingress now checks the actual received byte count, unambiguous JSON
+and security headers, upload deadline and disconnected uploads before existing schema/auth
+checks. Tab sign-out aborts the client wait and discards late responses, but cannot revoke the
+remote token or undo a dispatched reservation. Regression evidence:
+[hardening verification](docs/V2_3_HARDENING_VERIFICATION.md). No change to live activation gates.

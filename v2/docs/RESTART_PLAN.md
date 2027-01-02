@@ -88,3 +88,14 @@ exposure, no actual device. 79 backend/lab tests x3 and 15 embedded PostgreSQL t
 JS syntax checked only. No live hosting, keys, account inspection, migrations or inference.
 See V2_3_SANDBOX_RUNBOOK.md and V2_3_SANDBOX_VERIFICATION.md. Explicit live sandbox approval,
 free-plan/settings verification and hosted auth/SQL tests required before external request.
+
+## V2-3 ingress and sign-out hardening checkpoint (2027-01-02)
+Owner asked to complete safe offline work while cloud dashboard authentication is unresolved.
+Baseline 0ed6c403caf554ebd3f35e68f4b63bbdfb19cafb; main 0bdf2abedef8ea11d03d716264688eb2224e87f5;
+44 V2 blobs verified before edits. Fixed confirmed application-level body length/ambiguous
+JSON and header validation gap; bounded ASGI ingress/timeout and disconnect handling; fixed
+tab sign-out during pending request and stale response suppression. No remote revocation or
+provider cancellation implied. Fresh 82 Python tests x3, 8 web client tests, 3 smoke UI state
+tests, 15 embedded PostgreSQL tests, web build, pip check and AST passed. Evidence:
+docs/V2_3_HARDENING_VERIFICATION.md. Existing free-account/live smoke/browser/independent
+gates remain blocked; V2-4 not started; no original Phase 3, deployment or real Windows control.

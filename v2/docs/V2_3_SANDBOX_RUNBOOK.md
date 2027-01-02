@@ -9,7 +9,8 @@ assistant. Owner-only password sign-in with Supabase Auth, access token in brows
 server-side user lookup per smoke, explicit consent to one of three fixed synthetic greetings
 (EN/HI/Hinglish), one Groq model, structured response, no tools, no arbitrary prompt, no memory write,
 no Windows adapter. No refresh token given to browser. Sign-out clears local tab only, not global
-token revocation. Supabase's actual token expiry/revocation and password policy must be checked.
+token revocation. During a pending test it aborts the browser wait and ignores late results;
+a dispatched request may still finish and consume quota. Actual browser compatibility unverified. Supabase's actual token expiry/revocation and password policy must be checked.
 No production auth, multi-user, task engine hosting, actual cloud memory UI or streaming claims.
 
 ## Preconditions — owner + independent service verification
@@ -82,3 +83,7 @@ credentials; no automatic external calls at startup. The DB owner remains disabl
   failure never retry/refund automatically. No arbitrary input. Disable owner after test as
   needed; rotate key if exposed. Actual free-plan accounting and all live response checks remain
   unexecuted. Do not advertise production-ready public assistant or advance real Windows control.
+
+Ingress and sign-out hardening: see [verification](V2_3_HARDENING_VERIFICATION.md).
+Before the live test, additionally check duplicate/oversized/malformed bodies and late response
+handling on the actual approved host/browser. Do not dispatch live inference for negative tests.

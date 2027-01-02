@@ -1,3 +1,4 @@
+import asyncio
 import json
 import unittest
 from dataclasses import replace
@@ -104,6 +105,85 @@ class HostedSmokeTests(unittest.TestCase):
         self.assertEqual(self.calls,[])
         r=self.client.post("/smoke",headers=self.headers,json={"language":"x"*5000})
         self.assertEqual(r.status_code,413)
+
+    def raw_smoke(self, content, headers=None):
+        async def request():
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=self.client.app), base_url=ORIGIN
+            ) as client:
+                return await client.post("/smoke", headers=[
+                    *self.headers.items(), ("content-type", "application/json"),
+                    *(headers or []),
+                ], content=content)
+        return asyncio.run(request())
+
+    def test_actual_body_limit_and_declared_size_mismatch(self):
+        body = b'{"language":"en","consent_external":true}'
+        for content, declared in (
+            (body + b" " * 5000, "40"),
+            (body, str(len(body) + 1)),
+            (body, "0"),
+        ):
+            with self.subTest(declared=declared):
+                r = self.raw_smoke(content, [("content-length", declared)])
+                self.assertEqual(r.status_code, 413)
+                self.assertEqual(r.headers["cache-control"], "no-store")
+        self.assertEqual(self.calls, [])
+
+    def test_ambiguous_headers_and_json_refused(self):
+        body = b'{"language":"en","consent_external":true}'
+        for headers in (
+            [("origin", ORIGIN)],
+            [("authorization", "Bearer " + TOKEN)],
+            [("content-length", str(len(body))), ("content-length", str(len(body)))],
+            [("content-encoding", "gzip")],
+        ):
+            with self.subTest(headers=[name for name, _ in headers]):
+                self.assertIn(self.raw_smoke(body, headers).status_code, (403, 413))
+        for content in (
+            b'{"language":"en","language":"hi","consent_external":true}',
+            b'{"language":"en","consent_external":false,"consent_external":true}',
+        ):
+            self.assertEqual(self.raw_smoke(content).status_code, 422)
+        self.assertEqual(self.calls, [])
+
+    def test_chunked_asgi_delivery_timeout_and_disconnect(self):
+        body = b'{"language":"en","consent_external":true}'
+
+        async def run(messages):
+            sent = []
+            iterator = iter(messages)
+            async def receive():
+                try:
+                    return next(iterator)
+                except StopIteration:
+                    await asyncio.sleep(1)
+                    return {"type": "http.disconnect"}
+            async def send(message):
+                sent.append(message)
+            scope = {
+                "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                "method": "POST", "scheme": "https", "path": "/smoke",
+                "query_string": b"", "root_path": "",
+                "headers": [
+                    (b"origin", ORIGIN.encode()),
+                    (b"authorization", ("Bearer " + TOKEN).encode()),
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode()),
+                ],
+            }
+            with patch("sunday_v2.smoke_guard.BODY_TIMEOUT", 0.01):
+                await self.client.app(scope, receive, send)
+            return [message["status"] for message in sent
+                    if message["type"] == "http.response.start"]
+
+        first = {"type": "http.request", "body": body[:10], "more_body": True}
+        self.assertEqual(asyncio.run(run([first])), [408])
+        self.assertEqual(asyncio.run(run([first, {"type": "http.disconnect"}])), [])
+        self.assertEqual(self.calls, [])
+        last = {"type": "http.request", "body": body[10:], "more_body": False}
+        self.assertEqual(asyncio.run(run([first, last])), [200])
+        self.assertEqual(len(self.calls), 3)
 
     def test_wrong_user_and_expired_auth_no_reservation(self):
         self.owner=str(uuid4())

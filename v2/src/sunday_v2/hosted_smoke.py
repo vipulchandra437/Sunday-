@@ -10,13 +10,14 @@ from time import monotonic
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import Field, ValidationError, field_validator
 
 from sunday_v2.cloud_lab import CloudDenied, GROQ_MODEL, GROQ_URL, ChatAnswer, _decode, _request, _secret, _uuid
 from sunday_v2.contracts import Strict
+from sunday_v2.smoke_guard import SmokeIngress
 
 _PROMPTS = {
     "en": "Say hello in English in one short sentence.",
@@ -169,27 +170,7 @@ def create_sandbox_app(config: Config, *, transport: httpx.MockTransport | None 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     shell = Path(__file__).parent / "smoke_web"
 
-    @app.middleware("http")
-    async def guard(request: Request, call_next):
-        if request.method == "POST":
-            length = request.headers.get("content-length", "")
-            if request.headers.get("origin") != config.origin:
-                response = JSONResponse({"detail": "Invalid request origin."}, status_code=403)
-            elif (not length.isascii() or not length.isdecimal() or len(length) > 4
-                  or int(length) > 4096 or request.headers.get("transfer-encoding")
-                  or request.headers.get("content-type", "").split(";")[0] != "application/json"):
-                response = JSONResponse({"detail": "Invalid request body."}, status_code=413)
-            else:
-                response = await call_next(request)
-        else:
-            response = await call_next(request)
-        response.headers.update({
-            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-            "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
-            "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
-        })
-        return response
+    app.add_middleware(SmokeIngress, origin=config.origin)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_request, _exc):
