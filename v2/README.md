@@ -91,3 +91,11 @@ and security headers, upload deadline and disconnected uploads before existing s
 checks. Tab sign-out aborts the client wait and discards late responses, but cannot revoke the
 remote token or undo a dispatched reservation. Regression evidence:
 [hardening verification](docs/V2_3_HARDENING_VERIFICATION.md). No change to live activation gates.
+
+## Vercel hosting probe (no live AI)
+For the isolated Vercel hosting check only, select the V2 branch and `v2` root directory.
+`app.py` is the explicit FastAPI entrypoint: GET / and /health report hosting-only mode,
+with cloud AI, DB and device disabled. No API keys or build/start command overrides needed.
+The Render smoke sandbox is separate and not activated on Vercel. Follow the
+[deployment probe guide](docs/V2_3_VERCEL_DEPLOYMENT_PROBE.md); hosted build still
+requires verification.

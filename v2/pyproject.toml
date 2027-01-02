@@ -17,3 +17,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 sunday_v2 = ["smoke_web/*.html", "smoke_web/*.js", "smoke_web/*.css"]
+
+[tool.vercel]
+entrypoint = "app:app"

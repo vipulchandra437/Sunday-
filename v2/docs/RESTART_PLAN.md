@@ -99,3 +99,12 @@ provider cancellation implied. Fresh 82 Python tests x3, 8 web client tests, 3 s
 tests, 15 embedded PostgreSQL tests, web build, pip check and AST passed. Evidence:
 docs/V2_3_HARDENING_VERIFICATION.md. Existing free-account/live smoke/browser/independent
 gates remain blocked; V2-4 not started; no original Phase 3, deployment or real Windows control.
+
+## V2-3 Vercel deployment probe checkpoint (2027-01-02)
+Owner attempted Vercel deployment; build log cloned original main and failed with
+PYTHON_ENTRYPOINT_NOT_FOUND. Verified main unchanged and V2 base 47be831, 47 V2 blobs.
+Added v2/app.py as a safe hosting-only FastAPI entrypoint and explicit tool.vercel mapping
+to app:app. Four new local tests, full 86 Python tests x3 and pip check PASS.
+No secrets, dependencies, cloud actions or real tools. Vercel build/actual deployment NOT RUN;
+owner must select V2 branch/root. See docs/V2_3_VERCEL_DEPLOYMENT_PROBE.md. Live V2-3,
+manual/independent acceptance remain BLOCKED; no V2-4 or Phase 3.
