@@ -1,0 +1,16 @@
+[project]
+name = "sunday-v2"
+version = "0.1.0"
+description = "Cloud-first SUNDAY V2, simulation-only development foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi>=0.115,<1", "pydantic>=2.7,<3", "uvicorn>=0.30,<1"]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27,<1"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
