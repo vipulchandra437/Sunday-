@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
                                 "cloud_ai_enabled": False, "device_connected": False})
 
     def test_auth_required_on_all_routes(self):
-        for method, path in [("GET", "/health"), ("POST", "/tasks/preview"),
+        for method, path in [("GET", "/health"), ("GET", "/tasks"), ("POST", "/tasks/preview"),
                              ("GET", "/tasks/unknown"), ("POST", "/tasks/unknown/simulate"),
                              ("POST", "/tasks/unknown/cancel")]:
             self.assertEqual(self.client.request(method, path).status_code, 401)

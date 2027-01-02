@@ -124,6 +124,10 @@ class SimulationService:
         with self._lock:
             return self._view(task_id, self._get(task_id))
 
+    def list_tasks(self) -> list[TaskView]:
+        with self._lock:
+            return [self._view(task_id, task) for task_id, task in reversed(self._tasks.items())]
+
     def execute(self, task_id: str) -> TaskView:
         with self._lock:
             task = self._get(task_id)
