@@ -25,7 +25,7 @@ Generic computer-use experience: responsive phone/laptop client; API-hosted thin
 |---|---|---|
 | V2-0 | Clean API-first typed simulation preview, deterministic exact EN/HI/HG fixtures, cancel & expire, verified result, basic dev bearer auth; leave main intact | implemented, local cloud tests green |
 | V2-1 | Durable simulation queue/SQLite test adapter + versioned job schema, public data minimization, concurrency/crash tests; app auth boundary and test-only identity | implemented and verified in cloud simulation scope; no external service |
-| V2-2 | Original responsive React/TS PWA, progress, simulation badges, cancel; API consent/permissions; browser tests | pending; dependencies if approved |
+| V2-2 | Original responsive React/TS PWA, progress, simulation badges, cancel; API consent/permissions; browser tests | implemented; build/API tests PASS; browser acceptance BLOCKED |
 | V2-3 | Approved API provider/quotas/redaction/structured plan validation and free sandbox Postgres/Auth, memory privacy/account verification | pending approval and credentials |
 | V2-4 | Authenticated outbound *simulated* device bridge, local stop, replay/expiry/revoke/lease and crash proof; owner laptop footprint later | pending |
 | V2-5 | Per-capability real computer control only after new and original acceptance/scope decision and explicit Phase 3/real approval; read-only first | not authorized |
@@ -45,3 +45,19 @@ In-memory single-process lifecycle is deliberately local and ephemeral. Syntheti
 Owner said go ahead for V2-1. Baseline branch 019a1e271d238d959e97c834f5c7fee32155bef7 and main 0bdf2abedef8ea11d03d716264688eb2224e87f5 verified before changes. Re-read AGENTS, current phase status, closure issue registry, latest audit next action and this roadmap. Verified all eight local cloud files matched remote content before editing. Implemented versioned owner-bound SQLite journal and atomic simulated effect plus verified receipt; preserves state/events across restart, checks expiry/cancel and duplicate execution, rejects unknown database/version, and exposes bounded authenticated recovery list. Retains older in-memory reference for its development tests. Dev startup requires explicit private DB path, owner ID and developer token. No account, dependency install, deployment, external request, live computer control or legacy source modification.
 **40 tests passed in each of 3 fresh runs, 0 failures/errors/skips**, AST parse of 7 Python modules/test files, see docs/V2_1_VERIFICATION.md. Synthetic process exit and cross-connection race tests verify rollback and receipt durability only because fixture and receipt are in the same DB transaction. No real-adapter concurrency or production security proof.
 Next recommended: V2-2 responsive original PWA with simulation badge, authenticated previews, progress, cancellation and recovery history. No real AI or external host until separate eligibility/permissions and reviewed stage. Independent and human acceptance remain required; original Phase 2 CONDITIONAL, Phase 3 NOT AUTHORIZED.
+
+
+## V2-2 additive checkpoint (2027-01-02)
+Owner approved V2-2 and React/TypeScript build dependency installation in cloud only, then explicitly
+declined a headless browser download. Baseline branch 9145c312bb18fcb0f47acf79c4ccdf926e9d661a,
+main 0bdf2abedef8ea11d03d716264688eb2224e87f5. Read legacy AGENTS/phase status/progress/decisions/security/final
+issue registry, the current V2 checkpoint and design. Original legacy code and gates unchanged.
+Implemented original responsive preview console (no live chat inference), ephemeral dev bearer,
+same-origin explicit static build routes and restrictive headers, verified receipts, history,
+explicit simulation and cancel, pause/cancel pending previews, offline guard, network-only service worker.
+No public deployment/device/provider calls. React/TS build passes. 47 Python tests passed x3 and 8
+Node client tests passed x2. Initial Vite audit reported critical advisory; patched pinned Vite 7.3.8
+audit reports zero vulnerabilities. Actual Chromium launch failed: system shim exists but underlying
+binary absent; owner chose no browser download, so browser smoke prepared but NOT RUN beyond launch
+and human visual/PWA install acceptance BLOCKED. See docs/V2_2_VERIFICATION.md. No automatic advance
+to V2-3 or release; explicit stage approval and unresolved acceptance/security gates remain.

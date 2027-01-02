@@ -2,7 +2,7 @@
 Clean-start branch requested by owner on 2027-01-02. The original SUNDAY remains at the repository root; `v2/` is an independent implementation. The goal is an original general computer-use assistant (not a reproduction of another product's proprietary interface, assets or code).
 
 ## Status
-**V2-1: simulation-only API and durable local journal prototype. No cloud AI, real device connection, real computer execution, deployment, or production authentication service.** The fixed developer bearer token is a temporary single-owner dev control, not production authentication. Never expose this prototype to the internet. No automatic execution after preview; explicitly call the simulation endpoint. All apps/results are fixtures and visibly marked simulation-only. No dependency installation on the owner's laptop is necessary. This is not a new Phase 2 acceptance result and does not start original Phase 3.
+**V2-2: simulation-only API, durable local journal and responsive React/TypeScript web console (implemented; browser acceptance BLOCKED). No cloud AI, real device connection, real computer execution, deployment, or production authentication service.** The fixed developer bearer token is a temporary single-owner dev control, not production authentication. Never expose this prototype to the internet. No automatic execution after preview; explicitly call the simulation endpoint. All apps/results are fixtures and visibly marked simulation-only. No dependency installation on the owner's laptop is necessary. This is not a new Phase 2 acceptance result and does not start original Phase 3.
 
 Working:
 - API health, exact English/Hindi/Hinglish commands for imaginary window listing and focus of Calculator/Notepad, server-built typed plans, distinct preview and simulation step.
@@ -25,6 +25,35 @@ Then:
 PYTHONPATH=src python -m uvicorn sunday_v2.api:create_app_from_env --factory --host 127.0.0.1 --port 8000
 ```
 Use the private dev bearer token with every request. POST /tasks/preview accepts only {"command":"focus calculator"} or other supported full phrases. It returns a task ID and simulation preview. POST /tasks/{id}/simulate runs the fixture only, GET /tasks/{id} returns its receipt, authenticated GET /tasks lists recovery views, POST /tasks/{id}/cancel cancels a preview before execution. GET /health reports simulation-only, device disconnected, cloud AI disabled and checks SQLite journal readiness when using the durable backend. Do not publicly deploy this dev API.
+
+## V2-2 developer web console
+A responsive command composer, task history, exact server-generated preview, verified receipts,
+explicit Run simulation / Cancel preview, and tab-local Pause & cancel pending are implemented.
+Live chat inference, device pairing, real permissions/approval and real actions are NOT available.
+The development token is kept in tab memory, not local/session storage, cookies or the service worker.
+The shell is public on loopback only; every data API still requires the bearer. The service worker is
+network-only with an offline navigation message, never a task cache. Installability and visual UX
+remain unverified because the cloud browser executable was unavailable and owner declined download.
+
+Only with dependencies already installed or approved in an isolated cloud workspace:
+```sh
+cd web
+npm ci --ignore-scripts
+npm run build
+npm test
+npm audit --audit-level=moderate
+cd ..
+PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+```
+For loopback-only serving, set `SUNDAY_V2_WEB_DIST` to the absolute path of `v2/web/dist`, in addition
+to the three developer environment variables above. Start the same FastAPI command and visit
+`http://127.0.0.1:8000/` in the cloud development browser. No Vite network server needed.
+Never expose this developer-token prototype publicly. Do not commit build output or dependency files
+other than the package manifest and lockfile. An optional browser smoke script is
+`tests/browser_smoke.py`; it requires an explicitly approved installed Chromium and Playwright.
+Run from v2 with `PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 python tests/browser_smoke.py`
+(and optionally set `SUNDAY_CHROMIUM` to an existing browser executable).
+See `docs/V2_2_VERIFICATION.md` for executed checks, caveats and pending acceptance.
 
 ## Next
 See docs/RESTART_PLAN.md for source review, status, gates and next stages, and docs/V2_1_VERIFICATION.md for the new durable simulation evidence. New version must independently earn its own acceptance evidence. No legacy success rate is carried forward, no Phase 2 waiver, and no real adapter without explicit owner authorization and security acceptance.
