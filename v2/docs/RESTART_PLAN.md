@@ -77,3 +77,14 @@ and eight RLS scenarios passed; 69 Python tests passed x3, 8 web API tests and b
 see docs/V2_3_VERIFICATION.md. No paid service, live secrets, external user data, deployment or laptop use.
 V2-3 development lab is verified, live acceptance BLOCKED; do not advance to V2-4 automatically.
 V2-2 browser acceptance and original Phase 2 human/independent acceptance remain blocked.
+
+
+## V2-3 secure hosted smoke preparation checkpoint
+Owner reported Groq key, Supabase project URL and publishable key ready, and approved secure
+integration preparation. Baseline branch 28c9fe5, legacy main 0bdf2abe, verified 35 local V2
+files match remote. Added separate hosted synthetic smoke candidate and default-disabled owner-only
+PostgreSQL admission RPC (60s gap, 5/day, 10 lifetime). No arbitrary prompt, no developer API
+exposure, no actual device. 79 backend/lab tests x3 and 15 embedded PostgreSQL tests green; browser
+JS syntax checked only. No live hosting, keys, account inspection, migrations or inference.
+See V2_3_SANDBOX_RUNBOOK.md and V2_3_SANDBOX_VERIFICATION.md. Explicit live sandbox approval,
+free-plan/settings verification and hosted auth/SQL tests required before external request.

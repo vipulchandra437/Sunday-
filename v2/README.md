@@ -77,3 +77,11 @@ for specific checks, provider/host source links, and activation prerequisites.
 
 ## Next
 See docs/RESTART_PLAN.md for source review, status, gates and next stages, and docs/V2_1_VERIFICATION.md for the new durable simulation evidence. New version must independently earn its own acceptance evidence. No legacy success rate is carried forward, no Phase 2 waiver, and no real adapter without explicit owner authorization and security acceptance.
+
+
+## V2-3 hosted smoke candidate
+A separate secure synthetic smoke application is prepared in `hosted_smoke.py` with explicit
+operator attestations, fixed prompts and hosted SQL admission. It is NOT deployed or verified
+live, and does not replace the existing simulation API. Never expose the developer-token app.
+See `docs/V2_3_SANDBOX_RUNBOOK.md` for gated account/SQL/Render setup, and
+`docs/V2_3_SANDBOX_VERIFICATION.md` for tests and blockers. No credential belongs in source.
